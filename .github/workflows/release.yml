@@ -1,0 +1,42 @@
+# Runs when a version tag arrives on GitHub (pushed by the GitLab mirror).
+# Builds the plugin and publishes the GitHub release with family-notebook.zip
+# as its only asset, which is what the plugin's auto-updater downloads.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build plugin zip
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: bin/build-zip.sh
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/family-notebook.zip --clobber
+          else
+            gh release create "$TAG" dist/family-notebook.zip \
+              --title "$TAG" \
+              --notes-file dist/release-notes.md \
+              --verify-tag
+          fi
