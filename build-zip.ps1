@@ -1,3 +1,4 @@
+# Local Windows build. Releases are built by CI (bin/build-zip.sh); keep the file list in sync.
 # 1. Dynamically find the parent folder and define the zip file path
 $ParentDir = (Get-Item .).Parent.FullName
 $ZipName = "$ParentDir\family-notebook.zip"
@@ -14,9 +15,14 @@ Write-Host "Copying production files..." -ForegroundColor Cyan
 
 # 3. Copy files from your CURRENT directory
 Copy-Item -Path ".\family-notebook.php" -Destination $PluginFolder
+Copy-Item -Path ".\uninstall.php" -Destination $PluginFolder
+Copy-Item -Path ".\readme.txt" -Destination $PluginFolder
+Copy-Item -Path ".\LICENSE" -Destination $PluginFolder
+Copy-Item -Path ".\starter-kit.json" -Destination $PluginFolder
 Copy-Item -Path ".\readme.md" -Destination $PluginFolder -ErrorAction SilentlyContinue
 Copy-Item -Path ".\build" -Destination $PluginFolder -Recurse
 Copy-Item -Path ".\assets" -Destination $PluginFolder -Recurse -ErrorAction SilentlyContinue
+Copy-Item -Path ".\languages" -Destination $PluginFolder -Recurse -ErrorAction SilentlyContinue
 
 Write-Host "Manually compiling Linux-friendly ZIP headers..." -ForegroundColor Cyan
 

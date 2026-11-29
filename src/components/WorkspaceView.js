@@ -537,9 +537,10 @@ const WorkspaceView = ({ workspace, onBack }) => {
                                             <select 
                                                 value={user.role || (user.is_owner ? 'owner' : 'viewer')} 
                                                 onChange={(e) => handleUpdateUserRole(user.id, e.target.value)}
+                                                disabled={!isOwner && user.is_owner}
                                                 style={{ fontSize: '12px', padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', marginRight: '10px', outline: 'none', backgroundColor: '#f8fafc' }}
                                             >
-                                                <option value="owner">{__('Owner', 'family-notebook')}</option>
+                                                {(isOwner || user.is_owner) && <option value="owner">{__('Owner', 'family-notebook')}</option>}
                                                 <option value="organizer">{__('Organizer', 'family-notebook')}</option>
                                                 <option value="user">{__('User', 'family-notebook')}</option>
                                                 <option value="viewer">{__('Viewer', 'family-notebook')}</option>

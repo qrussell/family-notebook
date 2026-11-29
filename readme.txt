@@ -3,7 +3,7 @@ Contributors: qrussell, cielocloud
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.1.4
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,23 @@ Family Notebook is a private, centralized notebook for your family. It functions
 3. Place the `[family_notebook_app]` shortcode on a page to render the app.
 
 == Changelog ==
+
+= 1.2.0 =
+* Feature: New Recipe block with servings scaling and "Add to List" for shopping lists.
+* Feature: Import a recipe from a web page link (sites that publish schema.org recipe data).
+* Security: Notes are no longer readable through the public WordPress REST API or front-end URLs.
+* Security: Viewer, user, organizer and owner roles are now enforced by the server, not only in the app.
+* Security: Only owners can grant or remove owner access, and a workspace always keeps an owner.
+* Security: Template endpoints now check the workspace, and deleting a template only works on templates.
+* Security: Rich text and recipe instructions are cleaned on save to block stored scripts.
+* Security: Stronger workspace join codes, shown only to owners and organizers.
+* Fix: Deleting a folder now deletes the notes inside it.
+* Fix: The bundled starter kit now installs on activation.
+* Fix: Workspaces cloned from the starter kit no longer lose characters from note content.
+* Build: Release zips are built by GitLab CI and GitHub Actions and now include uninstall.php, readme.txt and the starter kit.
+
+= 1.1.4 =
+* Updated compatibility information for WordPress 7.0.
 
 = 1.1.3 =
 * Feature: Added automatic GitHub updater.
