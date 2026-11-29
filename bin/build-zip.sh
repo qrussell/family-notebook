@@ -4,8 +4,9 @@
 #   bin/build-zip.sh            # npm ci + npm run build, then zip
 #   bin/build-zip.sh --no-npm   # zip the existing build/ folder as-is
 #
-# Also writes dist/release-notes.md from the matching "= x.y.z =" changelog
-# entry in readme.txt. If RELEASE_TAG (e.g. v1.1.5) is set, the script fails
+# Also writes dist/release-notes.md from the matching "## x.y.z" section of
+# CHANGELOG.md (falling back to the "= x.y.z =" entry in readme.txt). GitLab
+# and GitHub both publish that file, so their release notes are identical. If RELEASE_TAG (e.g. v1.1.5) is set, the script fails
 # unless it matches the Version: header in family-notebook.php.
 set -euo pipefail
 
@@ -46,13 +47,24 @@ cp -R build assets "$STAGE/"
 ( cd dist/stage && zip -qr "../$SLUG.zip" "$SLUG" )
 rm -rf dist/stage
 
-# Release notes: the changelog block for this version in readme.txt.
-awk -v v="$VERSION" '
-    $0 ~ "^= *" v " *=" { grab = 1; next }
-    grab && /^= .* =/ { exit }
-    grab && /^== / { exit }
-    grab { print }
-' readme.txt | sed '/./,$!d' > dist/release-notes.md
+# Release notes: this version's section of CHANGELOG.md ("## 1.1.5" or
+# "## 1.1.5 (date)"), else its "= 1.1.5 =" block in readme.txt.
+VRE="$(printf '%s' "$VERSION" | sed 's/\./\\./g')"
+if [ -f CHANGELOG.md ]; then
+    awk -v v="$VRE" '
+        $0 ~ "^## +" v "([^0-9.]|$)" { grab = 1; next }
+        grab && /^## / { exit }
+        grab { sub(/^### /, "## "); print }
+    ' CHANGELOG.md | sed '/./,$!d' > dist/release-notes.md
+fi
+if [ ! -s dist/release-notes.md ]; then
+    awk -v v="$VRE" '
+        $0 ~ "^= *" v " *=" { grab = 1; next }
+        grab && /^= .* =/ { exit }
+        grab && /^== / { exit }
+        grab { print }
+    ' readme.txt | sed '/./,$!d' > dist/release-notes.md
+fi
 if [ ! -s dist/release-notes.md ]; then
     echo "Release $VERSION" > dist/release-notes.md
 fi
