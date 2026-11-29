@@ -46,10 +46,18 @@ Update from **Dashboard → Updates** as usual. No settings change and your data
 
 - Confirmed compatibility with WordPress 7.0 and added the WordPress `readme.txt` file to the release.
 
+### Upgrading
+
+If 1.1.4 doesn't appear in **Dashboard → Updates** after clicking **Check Again**, install it by hand the same way as 1.1.3.
+
 ## 1.1.3 (2026-06-23)
 
 - **Automatic updates.** New versions published on GitHub now show up in **Dashboard → Updates** like any other plugin.
 - **Release notes in the dashboard.** **View details** on the Plugins screen shows what changed in the new version.
+
+### Upgrading
+
+This is the version that adds automatic updates, so it has to be installed by hand one last time. Download `family-notebook.zip` from the [Releases page](https://github.com/qrussell/family-notebook/releases), then go to **Plugins → Add New Plugin → Upload Plugin** and choose **Replace current with uploaded**. Later versions appear in **Dashboard → Updates**.
 
 ## 1.1.2 (2026-06-22)
 
