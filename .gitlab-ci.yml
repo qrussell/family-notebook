@@ -1,5 +1,5 @@
 # Builds the plugin on every push to main and on merge requests.
-# On a version tag (v1.2.0) it also uploads the zip to the project's package
+# On a version tag (v1.1.5) it also uploads the zip to the project's package
 # registry and creates the GitLab release. GitHub builds its own release from
 # the mirrored tag (see .github/workflows/release.yml).
 

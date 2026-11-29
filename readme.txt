@@ -3,7 +3,7 @@ Contributors: qrussell, cielocloud
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,7 +21,7 @@ Family Notebook is a private, centralized notebook for your family. It functions
 
 == Changelog ==
 
-= 1.2.0 =
+= 1.1.5 =
 * Feature: New Recipe block with servings scaling and "Add to List" for shopping lists.
 * Feature: Import a recipe from a web page link (sites that publish schema.org recipe data).
 * Security: Notes are no longer readable through the public WordPress REST API or front-end URLs.
@@ -37,11 +37,22 @@ Family Notebook is a private, centralized notebook for your family. It functions
 * Build: Release zips are built by GitLab CI and GitHub Actions and now include uninstall.php, readme.txt and the starter kit.
 
 = 1.1.4 =
-* Updated compatibility information for WordPress 7.0.
+* Updated compatibility information for WordPress 7.0, and added readme.txt to the release.
 
 = 1.1.3 =
 * Feature: Added automatic GitHub updater.
 * Feature: Added in-dashboard release notes.
 
 = 1.1.2 =
-* Initial public release structure.
+* Feature: Several people can edit the same note; changes are merged automatically, and true conflicts show both versions to choose from.
+* Feature: Open notes refresh every 15 seconds.
+
+= 1.1.1 =
+* Feature: Install App guide for iPhone and iPad, and full-screen app mode.
+* Improvement: Better app install on Android and desktop browsers.
+
+= 1.1.0 =
+* Feature: Text on workspace colors switches between light and dark automatically.
+
+= 1.0.0 =
+* Initial release: workspaces, roles, folders and notes with pages, Text, Checklist and Chore Chart blocks, email invitations, templates, starter kit, backups and an installable app.

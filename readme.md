@@ -4,7 +4,7 @@
 
 Use it for grocery and packing lists, weekly chore charts, recipes, homework notes, trip plans, and anything else your household needs to keep in one place.
 
-📖 **New here?** Start with the [Quick Start](#-quick-start) below, then read the full [User Guide](docs/USER-GUIDE.md). 🌐 Website: [family-notebook.cielocloud.org](https://family-notebook.cielocloud.org)
+📖 **New here?** Start with the [Quick Start](#-quick-start) below, then read the full [User Guide](docs/USER-GUIDE.md). 🌐 Website: [family-notebook.cielocloud.org](https://family-notebook.cielocloud.org) · 📝 What's new: [CHANGELOG](CHANGELOG.md)
 
 ![A shared grocery list in Family Notebook, grouped by store aisle](docs/images/checklist.png)
 

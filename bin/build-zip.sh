@@ -5,7 +5,7 @@
 #   bin/build-zip.sh --no-npm   # zip the existing build/ folder as-is
 #
 # Also writes dist/release-notes.md from the matching "= x.y.z =" changelog
-# entry in readme.txt. If RELEASE_TAG (e.g. v1.2.0) is set, the script fails
+# entry in readme.txt. If RELEASE_TAG (e.g. v1.1.5) is set, the script fails
 # unless it matches the Version: header in family-notebook.php.
 set -euo pipefail
 

@@ -19,9 +19,9 @@ Both run `bin/build-zip.sh`, so the zips have the same contents.
 3. Commit, then tag and push:
 
    ```bash
-   git tag -a v1.2.0 -m "Family Notebook 1.2.0"
+   git tag -a v1.1.5 -m "Family Notebook 1.1.5"
    git push origin main
-   git push origin v1.2.0
+   git push origin v1.1.5
    ```
 
 The build fails if the tag doesn't match the `Version:` header.
