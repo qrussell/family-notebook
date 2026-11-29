@@ -3,7 +3,7 @@ Contributors: qrussell, cielocloud
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,7 +21,7 @@ Family Notebook is a private, centralized notebook for your family. It functions
 
 == Changelog ==
 
-= 1.2.0 =
+= 1.1.5 =
 * Feature: New Recipe block with servings scaling and "Add to List" for shopping lists.
 * Feature: Import a recipe from a web page link (sites that publish schema.org recipe data).
 * Security: Notes are no longer readable through the public WordPress REST API or front-end URLs.
