@@ -63,7 +63,7 @@ Signed-out visitors to this page see a Family Notebook login form (with a Google
 
 ### Configure the plugin
 
-Open **Family Notebook** in the admin menu.
+Open **Family Notebook** in the admin menu. (There's a screenshot of this screen under [Backups, migration and recovery](#12-backups-migration-and-recovery-administrators).)
 
 * **App Login URL:** paste the URL of your app page and save. Invitation emails link here, and the installed phone app opens here. If you skip this, links point to your site's home page instead.
 * **Starter Kit Workspace:** choose a workspace whose folders and notes are copied into every **new** workspace. This is a handy way to give each family a ready-made grocery list, chore chart and so on. Choose *None (Start Empty)* to turn it off. Existing workspaces are not changed.
@@ -80,6 +80,8 @@ The plugin hides the WordPress admin bar for everyone except administrators. Whe
 
 Open the app page and sign in with your email (or username) and password. Use **Forgot Password?** to reset it. Tick **Remember Me** on your own devices so you stay signed in.
 
+<img src="images/m-login.png" width="260" alt="The Family Notebook sign-in form on a phone">
+
 ### Installing on your home screen
 
 Family Notebook can be installed like an app. It then opens full screen, without the browser's address bar or your site's header and footer.
@@ -91,6 +93,8 @@ Family Notebook can be installed like an app. It then opens full screen, without
 3. Follow the steps shown: tap the **Share** button, then **Add to Home Screen**.
 
 The Install App button only appears on iPhone and iPad when you are not already using the installed app.
+
+<img src="images/m-ios-install.png" width="260" alt="The iPhone install guide">&nbsp;&nbsp;<img src="images/m-workspaces.png" width="260" alt="Family Notebook running as an installed app">
 
 **Android, and Chrome or Edge on a computer**
 
@@ -104,6 +108,8 @@ Open a workspace and tap **📱 Install App** in its header, then confirm. If yo
 
 After you sign in you see **Your Workspaces**, one tile per workspace you belong to. Tap a tile to open it. Inside a workspace, **← Switch Workspace** (or **← Back** on a phone) returns to this list.
 
+![Your Workspaces: one colored tile per workspace](images/workspaces.png)
+
 ### Create a workspace
 
 1. Click **+ New Workspace**.
@@ -116,10 +122,10 @@ The theme color appears throughout the workspace. Text on top of it automaticall
 
 ### Edit or delete a workspace (Owners)
 
-Owners see **Edit Workspace** in the workspace header on a computer. There you can:
+On a computer, Owners see a ✏️ (edit) and a 🗑️ (delete) icon next to the workspace name in the colored header:
 
-* Change the **Workspace Name** and **Theme Color**, then click **Save Changes**.
-* Click **Delete Workspace** to permanently delete it together with **all** its folders and notes. This cannot be undone.
+* ✏️ opens **Edit Workspace**, where you change the **Workspace Name** and **Theme Color**, then click **Save Changes**.
+* 🗑️ (**Delete Workspace**) to permanently delete it together with **all** its folders and notes. This cannot be undone.
 
 ---
 
@@ -145,6 +151,8 @@ Owners and Organizers:
 1. Open the workspace and click **Manage Access**.
 2. Type the person's email address and click **Invite**.
 
+<img src="images/manage-access.png" width="600" alt="Workspace Access: invite by email, change roles, remove members">
+
 What happens next depends on whether the email belongs to an account on your site:
 
 * **They already have an account:** they're added immediately as a **Viewer**, and they get an email saying they have access. Change their role in the member list if they should be able to edit.
@@ -160,6 +168,12 @@ In **Manage Access → Current Members**, Owners and Organizers can pick a new r
 
 ## 6. Folders and notes
 
+### Find your way around
+
+On a computer, the **Folders** list is on the left and the selected folder's notes are on the right. On a phone, tap a folder tile to open it, and use the ☰ button in the colored header to show the folder list.
+
+![A folder of notes on a computer](images/folder-view.png)
+
 ### Create a folder or note
 
 The quickest way is the round **+** button in the bottom-right corner (**Quick Add**):
@@ -167,13 +181,18 @@ The quickest way is the round **+** button in the bottom-right corner (**Quick A
 * **📁 New Folder:** type a name and click **Create Folder**.
 * **📝 New Note:** type a title, choose the destination folder, optionally pick a template to start from, and click **Create Note**.
 
-You can also select a folder and use **Create a New Note** at the top of it. Type a title (for example *Costco Trip*) and choose **Blank Note** or **Start From Template**.
+You can also:
+
+* click the **+** next to **FOLDERS** in the folder list, type a name and click **Save** to add a folder, or
+* open a folder and click **+ New Note**. Type a title (for example *Costco Trip*) and choose **Blank Note** or **Start From Template**.
+
+<img src="images/m-quick-add.png" width="260" alt="Quick Add on a phone">&nbsp;&nbsp;<img src="images/m-folder.png" width="260" alt="A folder of notes on a phone">
 
 The first time a brand-new, empty note opens, it opens straight into edit mode so you can add blocks.
 
 ### Rename or delete a folder
 
-Select the folder and use the ✎ (rename) or ✖ (delete) buttons next to its name. Deleting a folder deletes **all** the notes in it. Deleted folders and notes are removed permanently, not moved to a trash.
+Open the folder and use the ✎ (rename) or ✖ (delete) buttons next to its name. Deleting a folder deletes **all** the notes in it. Deleted folders and notes are removed permanently, not moved to a trash.
 
 ### Copy, move or delete a note
 
@@ -202,6 +221,8 @@ This is how a note opens. You can:
 
 Changes in view mode **save automatically** the moment you make them. There is no Save button to remember.
 
+![A note in view mode: tick items off as you shop](images/checklist.png)
+
 Use **🖨️ Print** to print the current page, and **← Back** to return to the folder.
 
 ### Edit Layout mode
@@ -212,7 +233,9 @@ Click **✏️ Edit Layout** to change the structure of the note:
 * **Reorder or remove blocks:** use **Move Up**, **Move Down** and **Delete Block** on each block.
 * Type into blocks, add items and categories, and change the note's title.
 
-When you're done, click **Save Changes**. In Edit Layout mode nothing is saved until you do. **💾 Save to Library** saves the layout as a reusable [template](#9-templates).
+When you're done, click **Save Changes**. In Edit Layout mode nothing is saved until you do.
+
+<img src="images/edit-layout.png" width="700" alt="Edit Layout mode: each item gets a text box and a category"> **💾 Save to Library** saves the layout as a reusable [template](#9-templates).
 
 ### Pages (tabs)
 
@@ -245,11 +268,15 @@ A weekly grid with one row per chore and a box for each day from Monday to Sunda
 * In Edit Layout mode, add tasks with **Add Task** and group them with **+ Add Category**. A category per child (*Emma*, *Jack*) works well.
 * In view mode, tap a day's box to mark the chore done.
 
+<img src="images/chore-chart.png" width="700" alt="A weekly chore chart grouped by child">
+
 To start a fresh week, copy the note, or save it as a template and create a new note from it. Templates always start with every box cleared.
 
 ### Recipe
 
 A recipe card with **Ingredients** on one side and **Instructions** on the other.
+
+<img src="images/recipe.png" width="700" alt="A recipe at 2x servings">
 
 **Import a recipe from a website**
 
@@ -263,6 +290,8 @@ The ingredients, instructions and serving count are filled in for you. The impor
 
 In Edit Layout mode, use **Add Ingredient** (each ingredient has a quantity, a name and an optional category) and type the steps under **Instructions**. Set the recipe's normal **Servings** number at the top.
 
+<img src="images/recipe-edit.png" width="700" alt="Editing a recipe: import from a URL, or enter quantities and ingredients">
+
 **Scale it**
 
 In view mode, use the **Servings** drop-down to switch between **½x**, **1x**, **2x** and **3x**. Ingredient quantities are recalculated for you. Quantities need to be numbers (like `2`, `0.5` or `1 1/2`) to scale.
@@ -273,6 +302,8 @@ In view mode, use the **Servings** drop-down to switch between **½x**, **1x**, 
 2. Click **🛒 Add to List**, choose the destination note under **Send to:** and click **Send Ingredients 🚀**.
 
 Every unticked ingredient, at the current serving size, is added to the first checklist in that note (one is created if the note has none). Each item is labeled with the recipe's name, for example *2 cups flour [Pancakes]*, and keeps its category so it lands in the right aisle.
+
+<img src="images/recipe-send.png" width="700" alt="Sending ingredients to the Weekly Groceries list">
 
 ---
 
@@ -326,6 +357,8 @@ Open a note and click **🖨️ Print** (in view mode). Buttons and toolbars are
 
 All of these are on the **Family Notebook** admin screen. Standard WordPress backup and migration plugins (such as UpdraftPlus) already include Family Notebook's data, so these tools are mainly for moving workspaces between sites or keeping a separate copy.
 
+<img src="images/admin-settings.png" width="700" alt="The Family Notebook administration screen">
+
 ### Export a backup
 
 Under **Export Backup**, tick the workspaces you want (or **Select All**) and click **Download Backup (.json)**. The file contains the workspaces, their folders, notes and templates, and each member's email address and role.
@@ -370,8 +403,8 @@ The invite link only works if they sign in within an hour, in the same browser t
 **Someone can see a note but can't tick anything.**
 They're a Viewer. An Owner or Organizer can change their role to User in **Manage Access**.
 
-**I don't see Edit Workspace or Delete Workspace.**
-Only Owners can change or delete a workspace, and the Edit Workspace button is shown on larger screens.
+**I don't see the ✏️ and 🗑️ workspace icons.**
+Only Owners can change or delete a workspace, and those icons are shown on larger screens.
 
 **The recipe importer says "No compatible recipe data found".**
 That website doesn't publish standard recipe information. Enter the recipe by hand, or try the same recipe on another site.

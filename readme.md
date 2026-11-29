@@ -4,7 +4,15 @@
 
 Use it for grocery and packing lists, weekly chore charts, recipes, homework notes, trip plans, and anything else your household needs to keep in one place.
 
-📖 **New here?** Start with the [Quick Start](#-quick-start) below, then read the full [User Guide](docs/USER-GUIDE.md).
+📖 **New here?** Start with the [Quick Start](#-quick-start) below, then read the full [User Guide](docs/USER-GUIDE.md). 🌐 Website: [family-notebook.cielocloud.org](https://family-notebook.cielocloud.org)
+
+![A shared grocery list in Family Notebook, grouped by store aisle](docs/images/checklist.png)
+
+<p align="center">
+  <img src="docs/images/m-workspaces.png" width="200" alt="Workspaces on a phone">
+  <img src="docs/images/m-checklist.png" width="200" alt="Grocery list on a phone">
+  <img src="docs/images/chore-chart.png" width="390" alt="Weekly chore chart">
+</p>
 
 ---
 
@@ -40,8 +48,10 @@ You need a WordPress site (6.0 or newer, PHP 7.4 or newer) and an administrator 
 
 1. Open your app page. Visitors who are signed out see a login form; sign in with your WordPress account.
 2. Click **+ New Workspace**, give it a name (for example *The Smith Family*), pick a color and click **Create Workspace**.
-3. Open the workspace, click **+** (Quick Add) and create a folder, then a note inside it.
+3. Open the workspace, click the round **+** button (Quick Add) and create a folder, then a note inside it.
 4. In the note, click **Edit Layout**, add a **Checklist**, **Chore Chart**, **Text** or **Recipe** block, and click **Save Changes**.
+
+![Your workspaces, each with its own color](docs/images/workspaces.png)
 
 ### 5. Invite your family
 
@@ -51,10 +61,14 @@ You need a WordPress site (6.0 or newer, PHP 7.4 or newer) and an administrator 
    - If they don't, they get an email with a **Create Account & Join** link. After they register and sign in, they join the workspace as a Viewer.
 3. For invitations to new people to work, WordPress must let visitors register (**Settings → General → Anyone can register**) or you need a social-login plugin, and your site must be able to send email.
 
+<img src="docs/images/manage-access.png" width="600" alt="Workspace Access: invite by email and set each member's role">
+
 ### 6. Put it on your phone
 
 - **iPhone / iPad:** open the app page in Safari, tap **📱 Install App** and follow the steps (Share → **Add to Home Screen**).
 - **Android / Chrome / Edge:** open the app page and tap **📱 Install App**, or use the browser menu's **Install app** option.
+
+<img src="docs/images/m-ios-install.png" width="240" alt="The iPhone install guide">&nbsp;&nbsp;<img src="docs/images/m-folder.png" width="240" alt="The installed app on a phone">
 
 That's it. See the [User Guide](docs/USER-GUIDE.md) for everything else: roles, templates, recipes, working together, backups and troubleshooting.
 
@@ -70,6 +84,8 @@ That's it. See the [User Guide](docs/USER-GUIDE.md) for everything else: roles, 
   * **Checklist** with optional categories that sort themselves, which is great for grouping a grocery list by aisle.
   * **Chore Chart** with a Monday-to-Sunday grid for each chore.
   * **Recipe** with ingredients, instructions, a ½×/1×/2×/3× servings switch, an importer that fills the recipe in from a recipe website's URL, and an **Add to List** button that sends the ingredients to a shopping list.
+
+    <img src="docs/images/recipe.png" width="600" alt="Recipe block with servings scaling and Add to List">
 * **Working together:** open notes refresh every 15 seconds, and when two people save the same note the changes are merged automatically. If the app can't merge them safely, it shows both versions side by side so you can choose.
 * **Templates:** save any note layout to the template library, start new notes from a template, and export or import whole folders as `.json` files. Administrators can publish templates to every workspace.
 * **Starter kit:** pick a workspace as the *starter kit*, and every new workspace begins with a copy of its folders and notes.
@@ -113,8 +129,9 @@ Deactivating the plugin keeps your data. **Deleting** the plugin from the Plugin
   npm start         # watch mode for development
   ```
 
-* **Release zip (Windows):** run `build-zip.ps1` from the plugin folder. It creates `family-notebook.zip` one folder up, containing `family-notebook.php`, `readme.md`, `build/` and `assets/`.
-* **Releases and updates:** installed sites check `qrussell/family-notebook` GitHub Releases. Tag releases `vX.Y.Z`, attach the built zip as the first release asset, and put the release notes in the release body (they appear in WordPress's *View details* window). Bump the version in `family-notebook.php` and the *Stable tag* in `readme.txt` to match.
+* **Release zip:** `bin/build-zip.sh` builds `dist/family-notebook.zip` (on Windows, `build-zip.ps1` copies the same files). GitLab CI and GitHub Actions run it automatically for `v*` tags.
+* **Releases and updates:** installed sites check `qrussell/family-notebook` GitHub Releases for new versions. See [docs/RELEASING.md](docs/RELEASING.md) for the full release checklist.
+* **Website:** the project site at [family-notebook.cielocloud.org](https://family-notebook.cielocloud.org) is served by GitHub Pages from the `docs/` folder (`docs/index.html`, with screenshots in `docs/images/`).
 * **Translations:** strings use `@wordpress/i18n` with the `family-notebook` text domain.
 
 ## 📜 License

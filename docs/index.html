@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Notebook for WordPress</title>
+<meta name="description" content="Private, shared notebooks for groceries, chores, recipes and everything else your family keeps track of. A free WordPress plugin that installs on every phone like an app.">
+<meta property="og:title" content="Family Notebook for WordPress">
+<meta property="og:description" content="Shared grocery lists, chore charts and recipes on your own WordPress site. Free and open source.">
+<meta property="og:image" content="https://family-notebook.cielocloud.org/images/hero-desktop.png">
+<meta property="og:url" content="https://family-notebook.cielocloud.org/">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --accent: #0d9488;
+    --accent-strong: #0f766e;
+    --accent-soft: #ccfbf1;
+    --hero-bg: #0f172a;
+    --hero-text: #f8fafc;
+    --hero-muted: #cbd5e1;
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1220;
+      --surface: #111a2e;
+      --surface-2: #17223a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #24314d;
+      --accent: #2dd4bf;
+      --accent-strong: #5eead4;
+      --accent-soft: #123d3a;
+      --hero-bg: #060b16;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b1220; --surface: #111a2e; --surface-2: #17223a; --text: #e2e8f0; --muted: #94a3b8;
+    --border: #24314d; --accent: #2dd4bf; --accent-strong: #5eead4; --accent-soft: #123d3a;
+    --hero-bg: #060b16; --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: var(--accent-strong); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* Nav */
+  .nav { background: var(--hero-bg); color: var(--hero-text); }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--hero-text); text-decoration: none; font-weight: 700; font-size: 18px; }
+  .brand img { width: 34px; height: 34px; border-radius: 8px; }
+  .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .nav-links a { color: var(--hero-muted); text-decoration: none; font-size: 15px; }
+  .nav-links a:hover { color: var(--hero-text); }
+
+  /* Hero */
+  .hero { background: var(--hero-bg); color: var(--hero-text); padding: 48px 0 0; overflow: hidden; }
+  .hero h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -0.02em; max-width: 760px; }
+  .hero p.lead { font-size: clamp(17px, 2vw, 20px); color: var(--hero-muted); max-width: 680px; margin: 0 0 28px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 16px; }
+  .btn-primary { background: #14b8a6; color: #04201d; }
+  .btn-primary:hover { background: #2dd4bf; }
+  .btn-ghost { border: 1px solid #334155; color: var(--hero-text); }
+  .btn-ghost:hover { border-color: #64748b; }
+  .meta { color: #94a3b8; font-size: 14px; margin-bottom: 36px; }
+  .hero-shots { position: relative; display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .hero-shots .desk { border-radius: 14px 14px 0 0; border: 1px solid #1e293b; border-bottom: 0; box-shadow: 0 -10px 40px rgba(45, 212, 191, 0.12); }
+  .hero-shots .phone { display: none; }
+  @media (min-width: 860px) {
+    .hero-shots { grid-template-columns: 1fr 240px; align-items: end; }
+    .hero-shots .phone { display: block; border-radius: 26px 26px 0 0; border: 6px solid #1e293b; border-bottom: 0; }
+  }
+
+  /* Sections */
+  section { padding: 72px 0; }
+  section.alt { background: var(--surface-2); }
+  h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); max-width: 720px; margin: 0 0 36px; font-size: 18px; }
+  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+  .card .ico { font-size: 28px; line-height: 1; margin-bottom: 10px; }
+  .card h3 { margin: 0 0 6px; font-size: 19px; }
+  .card p { margin: 0; color: var(--muted); font-size: 16px; }
+
+  .split { display: grid; gap: 36px; align-items: center; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .split { grid-template-columns: 1fr 1fr; } .split.flip > :first-child { order: 2; } }
+  .split ul { padding-left: 0; list-style: none; margin: 0; }
+  .split li { padding-left: 30px; position: relative; margin: 0 0 14px; }
+  .split li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--accent); font-weight: 800; }
+  .shot { border-radius: 12px; border: 1px solid var(--border); box-shadow: var(--shadow); background: #fff; }
+  .phones { display: flex; gap: 16px; justify-content: center; }
+  .phones img { width: 46%; max-width: 250px; border-radius: 22px; border: 5px solid #1e293b; box-shadow: var(--shadow); }
+  .badge { display: inline-block; background: var(--accent-soft); color: var(--accent-strong); font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 12px; }
+
+  /* Roles table */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 16px; }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface-2); font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  td.c, th.c { text-align: center; }
+  tr:last-child td { border-bottom: 0; }
+
+  /* Steps */
+  .steps { counter-reset: step; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .step { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 20px 20px; position: relative; }
+  .step::before { counter-increment: step; content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; margin-bottom: 10px; }
+  .step h3 { margin: 0 0 6px; font-size: 18px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; }
+  code { background: var(--surface-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 6px; font-size: 0.92em; }
+  .req { margin-top: 28px; background: var(--surface); border: 1px dashed var(--border); border-radius: 12px; padding: 16px 20px; color: var(--muted); font-size: 15px; }
+
+  /* FAQ */
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; }
+  summary { cursor: pointer; font-weight: 700; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+
+  /* Final CTA + footer */
+  .final { text-align: center; background: var(--hero-bg); color: var(--hero-text); }
+  .final .sub { color: var(--hero-muted); margin: 0 auto 28px; }
+  .final .cta { justify-content: center; }
+  footer { background: var(--hero-bg); color: #94a3b8; border-top: 1px solid #1e293b; padding: 26px 0; font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  footer a { color: #cbd5e1; }
+
+  @media (max-width: 600px) {
+    section { padding: 52px 0; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="images/icon.png" alt="">Family Notebook</a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#recipes">Recipes</a>
+      <a href="#roles">Roles</a>
+      <a href="#get-started">Get started</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/qrussell/family-notebook">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1>Your family's lists, chores and recipes, in one private notebook.</h1>
+    <p class="lead">Family Notebook is a free WordPress plugin that gives your household shared grocery lists, chore charts and recipes. It runs on your own site and installs on every phone like an app.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/qrussell/family-notebook/releases/latest">Download the plugin</a>
+      <a class="btn btn-ghost" href="https://github.com/qrussell/family-notebook/blob/main/docs/USER-GUIDE.md">Read the user guide</a>
+    </div>
+    <div class="meta">Free &amp; open source (GPLv2) · WordPress 6.0+ · Updates from your dashboard</div>
+    <div class="hero-shots">
+      <img class="desk" src="images/checklist.png" alt="A shared grocery list in Family Notebook, grouped by store aisle">
+      <img class="phone" src="images/m-workspaces.png" alt="Family Notebook installed on a phone">
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Everything a busy household keeps track of</h2>
+    <p class="sub">Organize life into workspaces, folders and notes, then fill your notes with the blocks you need.</p>
+    <div class="grid">
+      <div class="card"><div class="ico">🏠</div><h3>Workspaces</h3><p>Keep separate notebooks for your family, the kids' schooling or a volunteer group. Each has its own members and color.</p></div>
+      <div class="card"><div class="ico">✅</div><h3>Self-sorting lists</h3><p>Give checklist items a category and they group themselves, so you can walk the store aisle by aisle.</p></div>
+      <div class="card"><div class="ico">🧹</div><h3>Chore charts</h3><p>A Monday-to-Sunday grid for every chore. Group by child and tap a day to mark it done.</p></div>
+      <div class="card"><div class="ico">🍳</div><h3>Recipes &amp; shopping</h3><p>Import a recipe from a link, scale it from ½× to 3×, and send the ingredients to your list.</p></div>
+      <div class="card"><div class="ico">📑</div><h3>Pages inside notes</h3><p>Split a note into tabs like "Week 1" and "Week 2", and rename, reorder or duplicate them anytime.</p></div>
+      <div class="card"><div class="ico">🧩</div><h3>Templates</h3><p>Save any layout to your library, start new notes from it, and share whole folders as files.</p></div>
+      <div class="card"><div class="ico">🖨️</div><h3>Print-ready</h3><p>Every note prints cleanly without buttons, ready for the fridge door.</p></div>
+      <div class="card"><div class="ico">🎨</div><h3>Smart colors</h3><p>Pick any workspace color. Text switches between light and dark automatically to stay readable.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap split">
+    <div>
+      <span class="badge">Chore charts</span>
+      <h2>Chores the kids can actually see</h2>
+      <p class="sub">Build one chart per week, group chores by child, and let everyone tick off their own boxes.</p>
+      <ul>
+        <li>Monday-to-Sunday grid for every chore</li>
+        <li>Categories turn one chart into a section per child</li>
+        <li>Save it as a template and every new week starts fresh</li>
+        <li>Give younger kids read-only access so nothing gets deleted by accident</li>
+      </ul>
+    </div>
+    <img class="shot" src="images/chore-chart.png" alt="A weekly chore chart grouped by child" loading="lazy">
+  </div>
+</section>
+
+<section id="recipes">
+  <div class="wrap split flip">
+    <div>
+      <span class="badge">Recipe block</span>
+      <h2>Recipes that write your shopping list</h2>
+      <p class="sub">Ingredients and instructions side by side, with the tedious parts done for you.</p>
+      <ul>
+        <li><strong>Import from a link:</strong> paste a recipe page's address and the ingredients, steps and serving size are filled in for you.</li>
+        <li><strong>Scale on the fly:</strong> switch between ½×, 1×, 2× and 3× and every quantity is recalculated.</li>
+        <li><strong>Send to your list:</strong> tick off what's in the pantry, tap <em>Add to List</em>, and the rest lands on your grocery checklist, scaled and labeled.</li>
+        <li><strong>Cook from your phone or print it:</strong> the layout stacks neatly on small screens.</li>
+      </ul>
+    </div>
+    <img class="shot" src="images/recipe-send.png" alt="Sending a recipe's ingredients to the Weekly Groceries list" loading="lazy">
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap split">
+    <div>
+      <span class="badge">Real-time teamwork</span>
+      <h2>Everyone can edit at once</h2>
+      <p class="sub">Families don't take turns, so Family Notebook doesn't make you.</p>
+      <ul>
+        <li><strong>Always current:</strong> open notes refresh on their own, so the list in your hand at the store is the one your partner just added to.</li>
+        <li><strong>Automatic merging:</strong> two people adding different items at the same time both get saved.</li>
+        <li><strong>No silent overwrites:</strong> when edits truly clash, you see both versions and choose.</li>
+        <li><strong>Saves as you go:</strong> ticking an item or a chore saves instantly.</li>
+      </ul>
+    </div>
+    <img class="shot" src="images/manage-access.png" alt="Inviting family members and choosing their roles" loading="lazy">
+  </div>
+</section>
+
+<section>
+  <div class="wrap split flip">
+    <div>
+      <span class="badge">Installable app</span>
+      <h2>On every phone's home screen</h2>
+      <p class="sub">No app store needed. Family Notebook installs like a native app on iPhone, iPad and Android.</p>
+      <ul>
+        <li><strong>iPhone &amp; iPad:</strong> tap <em>Install App</em> in Safari and follow the two-step guide.</li>
+        <li><strong>Android &amp; desktop Chrome or Edge:</strong> tap <em>Install App</em> and confirm.</li>
+        <li>Opens full screen, without your website's header and footer.</li>
+      </ul>
+    </div>
+    <div class="phones">
+      <img src="images/m-ios-install.png" alt="The iPhone install guide" loading="lazy">
+      <img src="images/m-checklist.png" alt="A grocery list in the installed app" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="roles">
+  <div class="wrap">
+    <h2>The right access for everyone</h2>
+    <p class="sub">Invite people by email and give each one a role. Viewers get a clean, read-only notebook with every edit button hidden.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>What they can do</th><th class="c">Owner</th><th class="c">Organizer</th><th class="c">User</th><th class="c">Viewer</th></tr></thead>
+        <tbody>
+          <tr><td>See folders and notes, print</td><td class="c">✅</td><td class="c">✅</td><td class="c">✅</td><td class="c">✅</td></tr>
+          <tr><td>Tick off lists and chores</td><td class="c">✅</td><td class="c">✅</td><td class="c">✅</td><td class="c">—</td></tr>
+          <tr><td>Create, edit, copy, move and delete folders and notes</td><td class="c">✅</td><td class="c">✅</td><td class="c">✅</td><td class="c">—</td></tr>
+          <tr><td>Use and share templates</td><td class="c">✅</td><td class="c">✅</td><td class="c">✅</td><td class="c">—</td></tr>
+          <tr><td>Invite members, change roles, remove members</td><td class="c">✅</td><td class="c">✅</td><td class="c">—</td><td class="c">—</td></tr>
+          <tr><td>Rename, recolor or delete the workspace</td><td class="c">✅</td><td class="c">—</td><td class="c">—</td><td class="c">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div>
+      <span class="badge">Private by design</span>
+      <h2>Your data stays yours</h2>
+      <ul>
+        <li><strong>Your site, your data:</strong> everything is stored in your own WordPress database, with no outside accounts, subscriptions or tracking.</li>
+        <li><strong>Members only:</strong> each workspace is visible only to the people invited to it.</li>
+        <li><strong>One-click backups:</strong> export any or all workspaces to a file and restore them on another site. Members reconnect automatically by email.</li>
+        <li><strong>Starter kits:</strong> give every new workspace a ready-made set of folders and notes.</li>
+        <li><strong>Recovery tools:</strong> if an owner leaves, an administrator can hand the workspace to someone else.</li>
+      </ul>
+    </div>
+    <img class="shot" src="images/admin-settings.png" alt="The Family Notebook administration screen" loading="lazy">
+  </div>
+</section>
+
+<section class="alt" id="get-started">
+  <div class="wrap">
+    <h2>Get started in 5 minutes</h2>
+    <p class="sub">All you need is a WordPress site and an administrator account.</p>
+    <div class="steps">
+      <div class="step"><h3>Download</h3><p>Get <code>family-notebook.zip</code> from the <a href="https://github.com/qrussell/family-notebook/releases/latest">latest release</a>.</p></div>
+      <div class="step"><h3>Install</h3><p>Upload and activate it under <em>Plugins → Add New → Upload Plugin</em>.</p></div>
+      <div class="step"><h3>Add the app to a page</h3><p>Put the shortcode <code>[family_notebook_app]</code> on any page. In Divi, use a Code Module.</p></div>
+      <div class="step"><h3>Save the page address</h3><p>Paste the page's URL into <em>Family Notebook → App Login URL</em>.</p></div>
+      <div class="step"><h3>Invite your family</h3><p>Create a workspace, open <em>Manage Access</em> and invite everyone by email.</p></div>
+    </div>
+    <div class="req"><strong>Requirements:</strong> WordPress 6.0+ (tested up to 7.0) · PHP 7.4+ · A site that can send email, for invitations · Visitor registration or a social-login plugin, to invite people who don't have an account yet.</div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Frequently asked questions</h2>
+    <details><summary>Is it free?</summary><p>Yes. Family Notebook is free and open source under the GPLv2 license.</p></details>
+    <details><summary>Do family members need a WordPress account?</summary><p>Yes, each person signs in with their own account. Invite them by email and they'll get a link to create one, or add a Google sign-in plugin for one-tap access.</p></details>
+    <details><summary>Does it work with Divi and other page builders?</summary><p>Yes. Drop the <code>[family_notebook_app]</code> shortcode into a Code Module or any shortcode module. When the app is opened from a phone's home screen, common theme headers and footers, including Divi's, are hidden automatically.</p></details>
+    <details><summary>Can more than one family use the same site?</summary><p>Yes. Each family gets its own workspace, and nobody sees a workspace they haven't been invited to. One person can belong to several.</p></details>
+    <details><summary>How do updates work?</summary><p>New releases appear in your WordPress dashboard like any other plugin update, with the release notes one click away.</p></details>
+    <details><summary>What happens if I delete the plugin?</summary><p>Deactivating keeps your data. Deleting the plugin removes all notebooks, so export a backup first.</p></details>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Make organization a family affair</h2>
+    <p class="sub">Install Family Notebook on your WordPress site today. It's free.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/qrussell/family-notebook/releases/latest">Download the plugin</a>
+      <a class="btn btn-ghost" href="https://github.com/qrussell/family-notebook/blob/main/docs/USER-GUIDE.md">Read the user guide</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Built by <a href="https://cielocloud.org">Cielocloud.org</a></span>
+    <span><a href="https://github.com/qrussell/family-notebook">Source on GitHub</a> · <a href="https://cielocloud.org/plugins/family-notebook-plugin/">More Cielo Cloud plugins</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
