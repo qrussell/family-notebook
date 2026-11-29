@@ -4,24 +4,9 @@ import apiFetch from '@wordpress/api-fetch';
 import WorkspaceList from './components/WorkspaceList';
 import WorkspaceView from './components/WorkspaceView';
 
-// Helper function to safely format ANY database color string
-const formatColorForPicker = (hexColor) => {
-    if (!hexColor || typeof hexColor !== 'string') return '#1e293b';
-    let cleanHex = hexColor.replace(/[^0-9a-fA-F]/g, '');
-    if (cleanHex.length === 3) cleanHex = cleanHex.split('').map(char => char + char).join('');
-    if (cleanHex.length !== 6) return '#1e293b';
-    return '#' + cleanHex;
-};
-
-// Helper function to calculate accessibility contrast dynamically
-const getContrastTextColor = (hexColor) => {
-    const safeHex = formatColorForPicker(hexColor);
-    const r = parseInt(safeHex.slice(1, 3), 16);
-    const g = parseInt(safeHex.slice(3, 5), 16);
-    const b = parseInt(safeHex.slice(5, 7), 16);
-    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    return luminance > 0.5 ? '#0f172a' : '#ffffff';
-};
+// Register the REST nonce once at module load (calling apiFetch.use inside the
+// component re-registered the middleware on every render).
+apiFetch.use(apiFetch.createNonceMiddleware(window.fnAppConfig?.nonce || ''));
 
 // NEW: iOS Detection Helpers
 const isIos = () => {
@@ -39,9 +24,6 @@ const App = () => {
     const [showInstallModal, setShowInstallModal] = useState(false);
     const [needsIosInstallPrompt, setNeedsIosInstallPrompt] = useState(false);
 
-    apiFetch.use(apiFetch.createNonceMiddleware(fnAppConfig.nonce));
-
-    // Fetch existing data on load
     // Fetch existing data on load
     useEffect(() => {
         // NEW: Force-apply a standalone class to the body for iOS
@@ -80,34 +62,23 @@ const App = () => {
 
     return (
         <div className="fn-app-container">
-            {/* RESPONSIVE CSS ENGINE */}
+            {/* RESPONSIVE CSS ENGINE: Maximize space up to 1080px */}
             <style>{`
                 .fn-app-container {
                     font-family: sans-serif;
-                    padding: 20px;
-                    max-width: 1000px;
+                    width: 100%;
+                    max-width: 1080px;
                     margin: 0 auto;
-                    background-color: #f8fafc;
-                    border-radius: 8px;
-                    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
                 }
-                .fn-app-header-padding { padding: 0; }
-                .fn-app-list-padding { padding: 0; }
-                
-                /* EDGE-TO-EDGE MOBILE OVERRIDE */
+
+                /* Keep the Dashboard nicely padded since it doesn't have internal panels */
+                .fn-app-header-padding { padding: 20px 20px 10px 20px; }
+                .fn-app-list-padding { padding: 20px; }
+
+                /* Mobile edge-to-edge overrides for dashboard */
                 @media (max-width: 768px) {
-                    .fn-app-container {
-                        padding: 0 !important;
-                        margin: 0 !important;
-                        border-radius: 0 !important;
-                        box-shadow: none !important;
-                        background-color: transparent !important;
-                        width: 100% !important;
-                        max-width: 100% !important;
-                    }
-                    /* Add slight padding back ONLY to the Home Dashboard list so it doesn't touch the exact pixel edge */
-                    .fn-app-header-padding { padding: 15px 15px 0 15px !important; }
-                    .fn-app-list-padding { padding: 0 15px 15px 15px !important; }
+                    .fn-app-header-padding { padding: 15px 15px 10px 15px; }
+                    .fn-app-list-padding { padding: 15px; }
                 }
 
                 /* NEW: iOS Install Button and Modal Styles */

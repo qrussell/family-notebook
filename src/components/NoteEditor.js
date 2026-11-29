@@ -1,7 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { useState, useEffect } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
-import { RichTextBlock, ChecklistBlock, ChoreChartBlock } from './Blocks';
+import { RichTextBlock, ChecklistBlock, ChoreChartBlock, RecipePrepBlock } from './Blocks';
 
 // --- DEEP MERGE HELPER FUNCTION ---
 function mergeArrayById(baseArray, localArray, serverArray) {
@@ -54,7 +54,7 @@ function mergeArrayById(baseArray, localArray, serverArray) {
     return { mergedArray: mergedArray.filter(Boolean), conflicts };
 }
 
-const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, onNoteCreated, onNoteUpdated, onTemplateSaved }) => {
+const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, onNoteCreated, onNoteUpdated, onTemplateSaved, canEdit = true }) => {
     const [title, setTitle] = useState('');
     const [tabs, setTabs] = useState([]);
     
@@ -90,13 +90,13 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                 setLastModified(data.last_modified); // Save database timestamp
                 setActiveTabId(initialTabs[0].id);
 
-                if (!data.content || (Array.isArray(data.content) && data.content.length === 0) || (data.content.tabs && data.content.tabs.length === 0)) {
+                if (canEdit && (!data.content || (Array.isArray(data.content) && data.content.length === 0) || (data.content.tabs && data.content.tabs.length === 0))) {
                     setIsEditMode(true);
                 }
                 setIsLoading(false);
             })
             .catch(console.error);
-    }, [noteId]);
+    }, [noteId, canEdit]);
 
     // --- SMART POLLING SYNC ---
     useEffect(() => {
@@ -160,6 +160,14 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                         }
                     }
 
+                    if (localBlock?.type === 'recipe-prep' && serverBlock?.type === 'recipe-prep') {
+                        const ingMergeResult = mergeArrayById(baseBlock?.ingredients || [], localBlock.ingredients || [], serverBlock.ingredients || []);
+                        if (ingMergeResult.conflicts.length === 0) {
+                            finalMergedBlocks.push({ ...serverBlock, ingredients: ingMergeResult.mergedArray });
+                            return; // Conflict resolved!
+                        }
+                    }
+
                     if (localBlock?.type === 'chore-chart' && serverBlock?.type === 'chore-chart') {
                         const rowMergeResult = mergeArrayById(baseBlock?.rows || [], localBlock.rows || [], serverBlock.rows || []);
                         if (rowMergeResult.conflicts.length === 0) {
@@ -200,6 +208,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     };
 
     const silentAutoSave = (currentTabs) => {
+        if (!canEdit) return;
         apiFetch({
             path: `/family-notebook/v1/notes/${noteId}`,
             method: 'PUT',
@@ -218,6 +227,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     };
 
     const handleSave = (forceOverwrite = false) => {
+        if (!canEdit) return;
         setIsSaving(true);
         apiFetch({
             path: `/family-notebook/v1/notes/${noteId}`,
@@ -267,6 +277,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
 
     // --- TAB MANAGEMENT FUNCTIONS ---
     const handleAddTab = () => {
+        if (!canEdit) return;
         const newTab = { id: `tab_${Date.now()}`, title: `${__('Page', 'family-notebook')} ${tabs.length + 1}`, blocks: [] };
         const updatedTabs = [...tabs, newTab];
         setTabs(updatedTabs);
@@ -275,7 +286,8 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     };
 
     const handleDuplicateTab = (tabId, e) => {
-        e.stopPropagation(); 
+        e.stopPropagation();
+        if (!canEdit) return; 
         const tabToCopy = tabs.find(t => t.id === tabId);
         if (!tabToCopy) return;
 
@@ -308,11 +320,13 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     };
 
     const handleRenameTab = (tabId, newTitle) => {
+        if (!canEdit) return;
         setTabs(tabs.map(t => t.id === tabId ? { ...t, title: newTitle } : t));
     };
     
     const handleDeleteTab = (tabId, e) => {
         e.stopPropagation();
+        if (!canEdit) return;
         if (tabs.length === 1) return alert(__('You must have at least one page.', 'family-notebook'));
         if (!window.confirm(__('Delete this entire page and all its blocks?', 'family-notebook'))) return;
         
@@ -324,6 +338,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     
     const handleMoveTab = (tabId, direction, e) => {
         e.stopPropagation();
+        if (!canEdit) return;
         
         const currentIndex = tabs.findIndex(t => t.id === tabId);
         if (currentIndex === -1) return;
@@ -344,12 +359,14 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     
     // --- BLOCK MANAGEMENT ---
     const addBlock = (type) => {
+        if (!canEdit) return;
         let newBlock = { id: `blk_${Date.now()}`, type: type };
         const updatedTabs = tabs.map(t => t.id === activeTabId ? { ...t, blocks: [...(t.blocks || []), newBlock] } : t);
         setTabs(updatedTabs);
     };
 
     const moveBlock = (index, direction) => {
+        if (!canEdit) return;
         const newActiveBlocks = [...activeBlocks];
         if (direction === 'up' && index > 0) {
             [newActiveBlocks[index - 1], newActiveBlocks[index]] = [newActiveBlocks[index], newActiveBlocks[index - 1]];
@@ -377,6 +394,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     };
 
     const removeBlock = (blockId) => {
+        if (!canEdit) return;
         const updatedTabs = tabs.map(t => {
             if (t.id === activeTabId) {
                 return { ...t, blocks: t.blocks.filter(b => b.id !== blockId) };
@@ -446,6 +464,11 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
             
             <style>{`
+                /* GLOBAL BOX SIZING FIX FOR ALL BLOCKS */
+                .fn-print-zone, .fn-print-zone * {
+                    box-sizing: border-box !important;
+                }
+
                 /* THE SMART PRINT CSS ENGINE */
                 @media print {
                     @page { margin: 0.5in; }
@@ -488,9 +511,10 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                 <button onClick={onClose} style={{ background: 'transparent', border: '1px solid #cbd5e1', color: '#475569', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>&larr; {__('Back', 'family-notebook')}</button>
                 <div style={{ display: 'flex', gap: '10px' }}>
                     {!isEditMode && <button onClick={() => window.print()} style={{ backgroundColor: 'white', color: '#475569', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>🖨️ {__('Print', 'family-notebook')}</button>}
-                    {!isEditMode ? (
+                    {!isEditMode && canEdit && (
                         <button onClick={() => setIsEditMode(true)} style={{ backgroundColor: 'white', color: '#475569', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>✏️ {__('Edit Layout', 'family-notebook')}</button>
-                    ) : (
+                    )}
+                    {isEditMode && canEdit && (
                         <div style={{ display: 'flex', gap: '10px' }}>
                             <button onClick={handleSaveToLibrary} style={{ backgroundColor: 'white', color: workspaceColor, border: `1px solid ${workspaceColor}`, padding: '8px 16px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>💾 {__('Save to Library', 'family-notebook')}</button>
                             <button onClick={() => handleSave(false)} disabled={isSaving} style={{ backgroundColor: workspaceColor, color: 'white', border: 'none', padding: '8px 20px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>{isSaving ? __('Saving...', 'family-notebook') : __('Save Changes', 'family-notebook')}</button>
@@ -514,21 +538,26 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                                 onChange={(e) => handleRenameTab(tab.id, e.target.value)} 
                                 onBlur={() => { if (!isEditMode) silentAutoSave(tabs); }}
                                 onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
+                                readOnly={!canEdit}
                                 style={{ border: 'none', background: 'transparent', outline: 'none', width: `${Math.max(tab.title.length, 6)}ch`, color: 'inherit', fontWeight: 'inherit', fontSize: '14px' }} 
                             />
                             
-                            {activeTabId === tab.id && index > 0 && (
+                            {canEdit && activeTabId === tab.id && index > 0 && (
                                 <button onClick={(e) => handleMoveTab(tab.id, 'left', e)} title={__("Move Left", 'family-notebook')} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '0 2px', fontSize: '16px' }}>&larr;</button>
                             )}
-                            {activeTabId === tab.id && index < tabs.length - 1 && (
+                            {canEdit && activeTabId === tab.id && index < tabs.length - 1 && (
                                 <button onClick={(e) => handleMoveTab(tab.id, 'right', e)} title={__("Move Right", 'family-notebook')} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '0 2px', fontSize: '16px' }}>&rarr;</button>
                             )}
 
-                            <button onClick={(e) => handleDuplicateTab(tab.id, e)} title={__("Duplicate Page", 'family-notebook')} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '0 4px', fontSize: '16px' }}>⎘</button>
-                            {tabs.length > 1 && <button onClick={(e) => handleDeleteTab(tab.id, e)} title={__("Delete Page", 'family-notebook')} style={{ background: 'none', border: 'none', color: '#cbd5e1', cursor: 'pointer', padding: '0 4px', fontSize: '16px' }}>&times;</button>}
+                            {canEdit && (
+                                <>
+                                <button onClick={(e) => handleDuplicateTab(tab.id, e)} title={__("Duplicate Page", 'family-notebook')} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '0 4px', fontSize: '16px' }}>⎘</button>
+                                {tabs.length > 1 && <button onClick={(e) => handleDeleteTab(tab.id, e)} title={__("Delete Page", 'family-notebook')} style={{ background: 'none', border: 'none', color: '#cbd5e1', cursor: 'pointer', padding: '0 4px', fontSize: '16px' }}>&times;</button>}
+                                </>
+                            )}
                         </div>
                     ))}
-                    <button onClick={handleAddTab} style={{ background: 'none', border: 'none', color: workspaceColor, cursor: 'pointer', padding: '0 20px', fontWeight: 'bold', fontSize: '14px' }}>+ {__('Add Page', 'family-notebook')}</button>
+                    {canEdit && <button onClick={handleAddTab} style={{ background: 'none', border: 'none', color: workspaceColor, cursor: 'pointer', padding: '0 20px', fontWeight: 'bold', fontSize: '14px' }}>+ {__('Add Page', 'family-notebook')}</button>}
                 </div>
                 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '40px' }}>
@@ -537,8 +566,9 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                             {block.type === 'rich-text' && <RichTextBlock block={block} updateBlock={updateBlock} isEditMode={isEditMode} />}
                             {block.type === 'checklist' && <ChecklistBlock block={block} updateBlock={updateBlock} isEditMode={isEditMode} availableCategories={availableCategories} />}
                             {block.type === 'chore-chart' && <ChoreChartBlock block={block} updateBlock={updateBlock} isEditMode={isEditMode} availableCategories={availableCategories} />}
-                            
-                            {isEditMode && (
+                            {block.type === 'recipe-prep' && <RecipePrepBlock block={block} updateBlock={updateBlock} isEditMode={isEditMode} workspaceId={workspaceId} noteTitle={title} canEdit={canEdit} />}
+
+                            {isEditMode && canEdit && (
                                 <div 
                                     className="fn-hide-print" 
                                     style={{ 
@@ -564,12 +594,13 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                 </div>
             </div>
 
-            {isEditMode && (
+            {isEditMode && canEdit && (
                 <div className="fn-hide-print" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', padding: '15px', backgroundColor: '#f1f5f9', borderRadius: '8px', justifyContent: 'center', alignItems: 'center' }}>
                     <span style={{ color: '#64748b', fontWeight: 'bold', width: '100%', textAlign: 'center', marginBottom: '5px' }}>{__('Add Block:', 'family-notebook')}</span>
                     <button onClick={() => addBlock('rich-text')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>📝 {__('Text', 'family-notebook')}</button>
                     <button onClick={() => addBlock('checklist')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>✅ {__('Checklist', 'family-notebook')}</button>
                     <button onClick={() => addBlock('chore-chart')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>💰 {__('Chore Chart', 'family-notebook')}</button>
+                    <button onClick={() => addBlock('recipe-prep')} style={{ flex: '1 1 auto', minWidth: '120px', backgroundColor: 'white', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}>🍳 {__('Recipe', 'family-notebook')}</button>
                 </div>
             )}
         </div>

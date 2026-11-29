@@ -1,15 +1,14 @@
 import { __ } from '@wordpress/i18n';
 import { useRef, useEffect, useState } from '@wordpress/element';
+import apiFetch from '@wordpress/api-fetch';
 
 // -----------------------------
 // 1. CHECKLIST BLOCK
 // -----------------------------
 export const ChecklistBlock = ({ block, updateBlock, isEditMode }) => {
-    // 1. State to track which item's category dropdown is open
     const [focusedCatId, setFocusedCatId] = useState(null);
     const items = block.items || [];
 
-    // 2. Get categories ONLY from this specific block
     const blockCategories = [...new Set(
         items.map(i => i.category).filter(cat => cat && cat.trim() !== '')
     )].sort();
@@ -108,7 +107,6 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode }) => {
                                 style={{ width: '100%', border: 'none', borderBottom: '1px dashed #cbd5e1', background: 'transparent', outline: 'none', fontSize: '16px', padding: '4px 0', color: '#0f172a' }}
                             />
                             
-                            {/* CUSTOM DROPDOWN CONTAINER */}
                             <div style={{ position: 'relative', width: '100%', maxWidth: '180px' }}>
                                 <input 
                                     type="text" 
@@ -120,7 +118,6 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode }) => {
                                     style={{ width: '100%', fontSize: '12px', border: '1px solid #e2e8f0', borderRadius: '4px', padding: '4px 8px', outline: 'none', backgroundColor: '#f1f5f9', color: '#64748b', boxSizing: 'border-box' }}
                                 />
 
-                                {/* THE FLOATING MENU */}
                                 {focusedCatId === item.id && blockCategories.length > 0 && (
                                     <div style={{ position: 'absolute', top: '100%', left: 0, width: '100%', backgroundColor: 'white', border: '1px solid #cbd5e1', borderRadius: '4px', marginTop: '4px', zIndex: 100, boxShadow: '0 4px 10px rgba(0,0,0,0.1)', maxHeight: '150px', overflowY: 'auto' }}>
                                         {blockCategories
@@ -146,7 +143,7 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode }) => {
                                     </div>
                                 )}
                             </div>
-						</div>
+                        </div>
                     </div>
                 ))
             ) : (
@@ -180,11 +177,9 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode }) => {
     );
 };
 
-
 // -----------------------------
 // 2. CHORE CHART BLOCK
 // -----------------------------
-
 export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
     const [focusedCatId, setFocusedCatId] = useState(null);
     const inputRefs = useRef({}); 
@@ -196,7 +191,6 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
         rows.map(r => r.category).filter(cat => cat && cat.trim() !== '')
     )].sort();
 
-    // --- DATA MANAGEMENT ---
     const handleAddRow = (inheritedCategory = '') => {
         const newRowId = `row_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
         const newRow = { id: newRowId, text: '', category: inheritedCategory, days: Array(7).fill(false) };
@@ -239,7 +233,6 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
         }
     };
 
-    // --- GROUPING LOGIC (For View Mode Only) ---
     const groupedRows = rows.reduce((acc, row) => {
         const cat = row.category || '';
         if (!acc[cat]) acc[cat] = [];
@@ -256,7 +249,6 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
     return (
         <div style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '15px', backgroundColor: '#f8fafc' }}>
             
-            {/* NEW RESPONSIVE ENGINE FOR INLINE DESKTOP / STICKY MOBILE */}
             <style>{`
                 .fn-chore-row-layout {
                     display: flex;
@@ -280,7 +272,7 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
                     align-items: center;
                     width: 100%;
                     overflow-x: auto;
-                    padding-bottom: 8px; /* Safe space for mobile scrollbars */
+                    padding-bottom: 8px;
                 }
                 .fn-chore-day-item {
                     display: flex;
@@ -288,7 +280,7 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
                     align-items: center;
                     gap: 6px;
                     flex: 0 0 auto;
-                    min-width: 45px; /* Ensures circles don't squish on mobile */
+                    min-width: 45px;
                 }
                 
                 @media (min-width: 768px) {
@@ -299,7 +291,7 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
                     }
                     .fn-chore-task-title {
                         flex: 1;
-                        position: static; /* Release sticky on desktop */
+                        position: static;
                         padding: 0;
                         margin-right: 20px;
                     }
@@ -390,7 +382,6 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
                             {groupedRows[cat].map(row => (
                                 <div key={row.id} style={{ backgroundColor: 'white', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '15px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
                                     
-                                    {/* APPLIED THE NEW RESPONSIVE CLASSES HERE */}
                                     <div className="fn-chore-row-layout">
                                         <div className="fn-chore-task-title">
                                             {row.text || __('Untitled Task', 'family-notebook')}
@@ -493,7 +484,6 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode }) => {
     return (
         <div style={{ backgroundColor: 'white', border: '1px solid #e2e8f0', borderRadius: '8px', overflow: 'hidden', marginBottom: '10px' }}>
             
-            {/* RICH TEXT TOOLBAR (Only shown in Edit Mode) */}
             {isEditMode && (
                 <div className="fn-hide-print" style={{ backgroundColor: '#f8fafc', padding: '10px', borderBottom: '1px solid #e2e8f0', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                     <ToolbarButton command="bold" title={__('Bold', 'family-notebook')}><b>B</b></ToolbarButton>
@@ -523,7 +513,6 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode }) => {
                 </div>
             )}
             
-            {/* EDITABLE CONTENT AREA */}
             <div
                 ref={editorRef}
                 contentEditable={isEditMode} 
@@ -540,6 +529,389 @@ export const RichTextBlock = ({ block, updateBlock, isEditMode }) => {
                     cursor: isEditMode ? 'text' : 'default'
                 }}
             />
+        </div>
+    );
+};
+
+// -----------------------------
+// 4. RECIPE PREP BLOCK
+// -----------------------------
+
+// Escape text from imported recipes before it goes into the instructions HTML.
+const escapeHtml = (str) => String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+// Parse "2", "1.5", "1/2" or "1 1/2" at the start of a quantity string.
+const parseLeadingQty = (qty) => {
+    const m = String(qty || '').trim().match(/^(\d+)\s+(\d+)\/(\d+)|^(\d+)\/(\d+)|^(\d*\.?\d+)/);
+    if (!m) return null;
+    let value;
+    if (m[1] !== undefined) value = Number(m[1]) + Number(m[2]) / Number(m[3]);
+    else if (m[4] !== undefined) value = Number(m[4]) / Number(m[5]);
+    else value = Number(m[6]);
+    if (!isFinite(value)) return null;
+    return { value, rest: String(qty).trim().slice(m[0].length) };
+};
+
+// Scale a quantity like "1/2 cup" by the yield multiplier, keeping the unit text.
+export const scaleQty = (qty, multiplier) => {
+    if (!qty) return '';
+    if (multiplier === 1) return String(qty);
+    const parsed = parseLeadingQty(qty);
+    if (!parsed) return String(qty);
+    const scaled = Math.round(parsed.value * multiplier * 100) / 100;
+    return `${scaled}${parsed.rest}`;
+};
+
+export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, noteTitle, canEdit = true }) => {
+    const ingredients = block.ingredients || [];
+    const instructions = block.instructions || '<p><br></p>';
+    const yieldMultiplier = block.yieldMultiplier || 1;
+    const baseServings = block.baseServings || 4;
+
+    const [showTargetSelector, setShowTargetSelector] = useState(false);
+    const [availableNotes, setAvailableNotes] = useState([]);
+    const [targetNoteId, setTargetNoteId] = useState('');
+    const [isPushing, setIsPushing] = useState(false);
+
+    const [scrapeUrl, setScrapeUrl] = useState('');
+    const [isScraping, setIsScraping] = useState(false);
+    const [scrapedOptions, setScrapedOptions] = useState([]);
+
+    const handleUpdateIngredient = (id, field, value) => {
+        const newIngredients = ingredients.map(ing => 
+            ing.id === id ? { ...ing, [field]: value } : ing
+        );
+        updateBlock(block.id, { ingredients: newIngredients });
+    };
+
+    const handleAddIngredient = () => {
+        const newIngredient = { id: Date.now(), text: '', qty: '', category: '', completed: false };
+        updateBlock(block.id, { ingredients: [...ingredients, newIngredient] });
+    };
+
+    const handleDeleteIngredient = (id) => {
+        updateBlock(block.id, { ingredients: ingredients.filter(ing => ing.id !== id) });
+    };
+
+    const handleScrape = (e) => {
+        e.preventDefault();
+        if (!scrapeUrl.trim()) return;
+        setIsScraping(true);
+        setScrapedOptions([]);
+
+        apiFetch({
+            path: '/family-notebook/v1/scrape-recipe',
+            method: 'POST',
+            data: { url: scrapeUrl, workspace_id: workspaceId }
+        }).then(recipes => {
+            setIsScraping(false);
+            if (!recipes || recipes.length === 0) {
+                return alert(__('No compatible recipe data found on this page.', 'family-notebook'));
+            }
+            if (recipes.length === 1) {
+                applyScrapedRecipe(recipes[0]);
+            } else {
+                setScrapedOptions(recipes);
+            }
+        }).catch(err => {
+            setIsScraping(false);
+            alert((err && err.message) || __('Failed to fetch URL.', 'family-notebook'));
+        });
+    };
+
+    const applyScrapedRecipe = (recipe) => {
+        // Split a leading amount ("1 1/2", "2", "0.5") into qty so servings scaling works on imports.
+        const parsedIngredients = (recipe.ingredients || []).map((ingText, idx) => {
+            const m = String(ingText).match(/^((?:\d+\s+)?\d+\/\d+|\d*\.?\d+)\s+(.+)$/);
+            return {
+                id: Date.now() + idx,
+                text: m ? m[2] : String(ingText),
+                qty: m ? m[1] : '',
+                category: '',
+                completed: false
+            };
+        });
+
+        // Imported text comes from a third-party site, so escape it before it becomes HTML.
+        let htmlInstructions = '';
+        (recipe.instructions || []).forEach(step => {
+            const text = typeof step === 'string' ? step : (step && step.text) || '';
+            if (text.trim()) htmlInstructions += `<p>${escapeHtml(text)}</p>`;
+        });
+
+        const updates = {
+            ingredients: [...ingredients, ...parsedIngredients],
+            instructions: instructions === '<p><br></p>' ? htmlInstructions : instructions + htmlInstructions
+        };
+        // Take the recipe's own serving count when this block is still empty.
+        if (recipe.servings && ingredients.length === 0 && !block.baseServings) updates.baseServings = recipe.servings;
+        updateBlock(block.id, updates);
+        
+        setScrapeUrl('');
+        setScrapedOptions([]);
+    };
+
+    const handleOpenPusher = () => {
+        setShowTargetSelector(!showTargetSelector);
+        if (!showTargetSelector && availableNotes.length === 0) {
+            apiFetch({ path: `/family-notebook/v1/notes?workspace_id=${workspaceId}` })
+                .then(notes => setAvailableNotes(notes.filter(n => n.parent_id !== 0)))
+                .catch(console.error);
+        }
+    };
+
+    const pushToNote = () => {
+        if (!targetNoteId) return alert(__('Please select a destination list.', 'family-notebook'));
+        setIsPushing(true);
+
+        // Read the list, append the items and save with its last_modified stamp so a
+        // concurrent edit to the list is detected (409) instead of overwritten. Retry once.
+        const attemptPush = (retriesLeft) => apiFetch({ path: `/family-notebook/v1/notes/${targetNoteId}` })
+            .then(targetNote => {
+                let content = targetNote.content || [];
+                let tabs = content.tabs ? content.tabs : (Array.isArray(content) ? [{id: 'tab_1', title: 'Page 1', blocks: content}] : []);
+                let checklistFound = false;
+                
+                const itemsToPush = ingredients.filter(ing => (ing.text || '').trim() !== '' && !ing.completed).map(ing => {
+                    const qtyString = ing.qty ? `${scaleQty(ing.qty, yieldMultiplier)} ` : '';
+
+                    return {
+                        id: `item_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
+                        text: `${qtyString}${ing.text} [${noteTitle || __('Recipe', 'family-notebook')}]`,
+                        category: ing.category || '',
+                        completed: false
+                    };
+                });
+
+                if (itemsToPush.length === 0) throw new Error(__('No pending ingredients to push.', 'family-notebook'));
+
+                tabs = tabs.map(tab => {
+                    if (checklistFound) return tab;
+                    let newBlocks = tab.blocks || [];
+                    const checklistIndex = newBlocks.findIndex(b => b.type === 'checklist');
+                    if (checklistIndex !== -1) {
+                        newBlocks[checklistIndex].items = [...(newBlocks[checklistIndex].items || []), ...itemsToPush];
+                        checklistFound = true;
+                    }
+                    return { ...tab, blocks: newBlocks };
+                });
+
+                if (!checklistFound) {
+                    if (tabs.length === 0) tabs = [{ id: `tab_${Date.now()}`, title: __('Page 1', 'family-notebook'), blocks: [] }];
+                    tabs[0] = { ...tabs[0], blocks: [...(tabs[0].blocks || []), { id: `blk_${Date.now()}`, type: 'checklist', items: itemsToPush }] };
+                }
+
+                return apiFetch({
+                    path: `/family-notebook/v1/notes/${targetNoteId}`,
+                    method: 'PUT',
+                    data: { content: { tabs: tabs }, last_modified: targetNote.last_modified }
+                });
+            })
+            .catch(err => {
+                if (retriesLeft > 0 && (err.code === 'conflict' || err.status === 409)) return attemptPush(retriesLeft - 1);
+                throw err;
+            });
+
+        attemptPush(1)
+            .then(() => {
+                setIsPushing(false);
+                setShowTargetSelector(false);
+                alert(__('Ingredients successfully added to your shopping list!', 'family-notebook'));
+            })
+            .catch(err => {
+                setIsPushing(false);
+                alert(err.message || __('Failed to push ingredients.', 'family-notebook'));
+            });
+    };
+
+    return (
+        <div style={{ backgroundColor: 'white', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '20px', marginBottom: '15px', boxSizing: 'border-box' }}>
+            
+            {/* CSS Engine completely decouples the flex collapse on mobile */}
+            <style>{`
+                .fn-recipe-layout { display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; }
+                .fn-recipe-col-1, .fn-recipe-col-2 { width: 100%; box-sizing: border-box; }
+                
+                /* Only apply flex row ratios on desktop view mode */
+                @media (min-width: 768px) { 
+                    .fn-recipe-layout:not(.is-editing) { flex-direction: row; } 
+                    .fn-recipe-layout:not(.is-editing) .fn-recipe-col-1 { flex: 1; width: auto; }
+                    .fn-recipe-layout:not(.is-editing) .fn-recipe-col-2 { flex: 2; width: auto; }
+                }
+            `}</style>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #f1f5f9', paddingBottom: '15px', marginBottom: '15px', flexWrap: 'wrap', gap: '10px' }}>
+                <h3 style={{ margin: 0, color: '#0f172a' }}>{__('Recipe Prep', 'family-notebook')}</h3>
+                
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span style={{ fontSize: '14px', color: '#64748b', fontWeight: 'bold' }}>{__('Servings:', 'family-notebook')}</span>
+                    {isEditMode ? (
+                        <input type="number" value={baseServings} onChange={(e) => updateBlock(block.id, { baseServings: Number(e.target.value) })} style={{ width: '60px', padding: '5px', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
+                    ) : (
+                        <select value={yieldMultiplier} onChange={(e) => updateBlock(block.id, { yieldMultiplier: Number(e.target.value) })} style={{ padding: '5px 10px', border: '1px solid #cbd5e1', borderRadius: '4px', backgroundColor: '#f8fafc', fontWeight: 'bold' }}>
+                            <option value={0.5}>½x ({Math.max(1, baseServings * 0.5)})</option>
+                            <option value={1}>1x ({baseServings})</option>
+                            <option value={2}>2x ({baseServings * 2})</option>
+                            <option value={3}>3x ({baseServings * 3})</option>
+                        </select>
+                    )}
+
+                    {!isEditMode && canEdit && (
+                        <button onClick={handleOpenPusher} style={{ backgroundColor: '#10b981', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '12px' }}>
+                            🛒 {__('Add to List', 'family-notebook')}
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            {/* URL IMPORT UI */}
+            {isEditMode && (
+                <div className="fn-hide-print" style={{ marginBottom: '20px', padding: '15px', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0', boxSizing: 'border-box' }}>
+                    <form onSubmit={handleScrape} style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                        <input 
+                            type="url" 
+                            placeholder={__("Paste a recipe URL to auto-fill...", 'family-notebook')}
+                            value={scrapeUrl}
+                            onChange={(e) => setScrapeUrl(e.target.value)}
+                            style={{ flex: 1, minWidth: '200px', padding: '10px', border: '1px solid #cbd5e1', borderRadius: '4px', boxSizing: 'border-box' }}
+                        />
+                        <button 
+                            type="submit" 
+                            disabled={isScraping || !scrapeUrl}
+                            style={{ backgroundColor: '#0284c7', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}
+                        >
+                            {isScraping ? __('Scanning...', 'family-notebook') : __('Import Recipe', 'family-notebook')}
+                        </button>
+                    </form>
+
+                    {scrapedOptions.length > 0 && (
+                        <div style={{ marginTop: '15px', borderTop: '1px dashed #cbd5e1', paddingTop: '15px' }}>
+                            <p style={{ margin: '0 0 10px 0', fontSize: '14px', color: '#0f172a', fontWeight: 'bold' }}>
+                                {__('Multiple recipes found! Select which one to import:', 'family-notebook')}
+                            </p>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                {scrapedOptions.map((recipe, idx) => (
+                                    <button 
+                                        key={idx} 
+                                        onClick={() => applyScrapedRecipe(recipe)}
+                                        style={{ textAlign: 'left', padding: '10px', backgroundColor: 'white', border: '1px solid #cbd5e1', borderRadius: '4px', cursor: 'pointer', color: '#0284c7', fontWeight: 'bold' }}
+                                    >
+                                        + {recipe.name}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {showTargetSelector && !isEditMode && (
+                <div className="fn-hide-print" style={{ backgroundColor: '#f8fafc', padding: '15px', borderRadius: '8px', border: '1px solid #10b981', marginBottom: '15px', display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', boxSizing: 'border-box' }}>
+                    <span style={{ fontSize: '14px', fontWeight: 'bold', color: '#0f172a' }}>{__('Send to:', 'family-notebook')}</span>
+                    <select value={targetNoteId} onChange={(e) => setTargetNoteId(e.target.value)} style={{ flex: 1, minWidth: '150px', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px' }}>
+                        <option value="" disabled>{__('-- Select Shopping List --', 'family-notebook')}</option>
+                        {availableNotes.map(n => <option key={n.id} value={n.id}>{n.title}</option>)}
+                    </select>
+                    <button onClick={pushToNote} disabled={isPushing || !targetNoteId} style={{ backgroundColor: '#0284c7', color: 'white', border: 'none', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>
+                        {isPushing ? __('Sending...', 'family-notebook') : __('Send Ingredients 🚀', 'family-notebook')}
+                    </button>
+                </div>
+            )}
+
+            <div className={`fn-recipe-layout ${isEditMode ? 'is-editing' : ''}`}>
+                
+                {/* Ingredients Column */}
+                <div className="fn-recipe-col-1" style={{ backgroundColor: '#f8fafc', padding: '15px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                    <h4 style={{ margin: '0 0 15px 0', color: '#334155', textTransform: 'uppercase', fontSize: '12px' }}>{__('Ingredients', 'family-notebook')}</h4>
+                    
+                    {ingredients.map((ing) => (
+                        <div key={ing.id} style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '12px', backgroundColor: isEditMode ? 'white' : 'transparent', padding: isEditMode ? '10px' : '0', border: isEditMode ? '1px solid #e2e8f0' : 'none', borderRadius: '6px', boxSizing: 'border-box' }}>
+                            {isEditMode ? (
+                                <>
+                                    {/* Added flexWrap: wrap so they naturally stack on very narrow phones */}
+                                    <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                                        <input 
+                                            type="text" 
+                                            placeholder="Qty" 
+                                            value={ing.qty || ''} 
+                                            onChange={(e) => handleUpdateIngredient(ing.id, 'qty', e.target.value)} 
+                                            style={{ flex: '1 1 80px', minWidth: '80px', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '14px', boxSizing: 'border-box' }} 
+                                        />
+                                        <textarea 
+                                            placeholder="Ingredient text..." 
+                                            value={ing.text || ''} 
+                                            onChange={(e) => handleUpdateIngredient(ing.id, 'text', e.target.value)} 
+                                            style={{ flex: '3 1 150px', minWidth: '150px', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '14px', minHeight: '38px', resize: 'vertical', fontFamily: 'inherit', boxSizing: 'border-box' }} 
+                                        />
+                                        <button 
+                                            onClick={() => handleDeleteIngredient(ing.id)} 
+                                            style={{ flex: '0 0 auto', color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', fontSize: '24px', padding: '0 4px', lineHeight: '1' }}
+                                        >
+                                            &times;
+                                        </button>
+                                    </div>
+                                    <div style={{ width: '100%', paddingTop: '5px' }}>
+                                        <input 
+                                            type="text" 
+                                            placeholder="+ Add Category (e.g. Produce)" 
+                                            value={ing.category || ''} 
+                                            onChange={(e) => handleUpdateIngredient(ing.id, 'category', e.target.value)} 
+                                            style={{ width: '100%', padding: '8px', border: '1px dashed #cbd5e1', borderRadius: '4px', fontSize: '13px', backgroundColor: '#f8fafc', color: '#64748b', boxSizing: 'border-box' }} 
+                                        />
+                                    </div>
+                                </>
+                            ) : (
+                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', width: '100%', boxSizing: 'border-box' }}>
+                                    <input 
+                                        type="checkbox" 
+                                        checked={!!ing.completed} 
+                                        onChange={() => handleUpdateIngredient(ing.id, 'completed', !ing.completed)} 
+                                        style={{ transform: 'scale(1.2)', cursor: 'pointer', marginTop: '4px', flexShrink: 0 }} 
+                                    />
+                                    <span style={{ fontSize: '16px', color: ing.completed ? '#94a3b8' : '#334155', textDecoration: ing.completed ? 'line-through' : 'none', wordBreak: 'break-word', whiteSpace: 'pre-wrap' }}>
+                                        <strong>{ing.qty ? `${scaleQty(ing.qty, yieldMultiplier)} ` : ''}</strong>{ing.text}
+                                    </span>
+                                </div>
+                            )}
+                        </div>
+                    ))}
+                    
+                    {isEditMode && (
+                        <button 
+                            onClick={handleAddIngredient} 
+                            style={{ marginTop: '10px', background: 'white', border: '1px dashed #cbd5e1', color: '#64748b', padding: '8px', borderRadius: '4px', cursor: 'pointer', width: '100%', fontWeight: 'bold', boxSizing: 'border-box' }}
+                        >
+                            + {__('Add Ingredient', 'family-notebook')}
+                        </button>
+                    )}
+                </div>
+
+                {/* Instructions Column */}
+                <div className="fn-recipe-col-2" style={{ padding: '10px' }}>
+                    <h4 style={{ margin: '0 0 15px 0', color: '#334155', textTransform: 'uppercase', fontSize: '12px' }}>{__('Instructions', 'family-notebook')}</h4>
+                    <div 
+                        contentEditable={isEditMode} 
+                        onBlur={(e) => updateBlock(block.id, { instructions: e.target.innerHTML })} 
+                        dangerouslySetInnerHTML={{ __html: instructions }} 
+                        style={{ 
+                            minHeight: '150px', 
+                            outline: 'none', 
+                            lineHeight: '1.6', 
+                            color: '#334155', 
+                            padding: isEditMode ? '10px' : '0', 
+                            border: isEditMode ? '1px dashed #cbd5e1' : 'none', 
+                            borderRadius: '4px', 
+                            boxSizing: 'border-box', 
+                            wordBreak: 'break-word' 
+                        }} 
+                    />
+                </div>
+            </div>
         </div>
     );
 };

@@ -5,34 +5,20 @@ import NoteEditor from './NoteEditor';
 
 // Helper function to safely format ANY database color string into a valid HTML5 picker color
 const formatColorForPicker = (hexColor) => {
-    if (!hexColor || typeof hexColor !== 'string') return '#1e293b'; // Default to dark slate if missing
-    
-    // Aggressively strip out everything except valid hex characters (fixes missing #, spaces, etc.)
+    if (!hexColor || typeof hexColor !== 'string') return '#1e293b'; 
     let cleanHex = hexColor.replace(/[^0-9a-fA-F]/g, '');
-    
-    // Convert 3-digit shorthand to 6-digit (e.g. FFF -> FFFFFF)
-    if (cleanHex.length === 3) {
-        cleanHex = cleanHex.split('').map(char => char + char).join('');
-    }
-    
-    // If it's corrupted beyond repair, return default
+    if (cleanHex.length === 3) cleanHex = cleanHex.split('').map(char => char + char).join('');
     if (cleanHex.length !== 6) return '#1e293b';
-    
     return '#' + cleanHex;
 };
 
 // Helper function to calculate accessibility contrast dynamically
 const getContrastTextColor = (hexColor) => {
     const safeHex = formatColorForPicker(hexColor);
-    
     const r = parseInt(safeHex.slice(1, 3), 16);
     const g = parseInt(safeHex.slice(3, 5), 16);
     const b = parseInt(safeHex.slice(5, 7), 16);
-
-    // Standard Relative Luminance Calculation
     const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    
-    // Return Dark Slate for light backgrounds, White for dark backgrounds
     return luminance > 0.5 ? '#0f172a' : '#ffffff';
 };
 
@@ -58,8 +44,10 @@ const WorkspaceView = ({ workspace, onBack }) => {
     const [quickAddTargetFolder, setQuickAddTargetFolder] = useState('');
     const [actionNote, setActionNote] = useState(null);
     
-    // Mobile & PWA
-    const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+    // Responsive Engine States
+    const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+    const isMobile = windowWidth < 768;
+    const isEdgeToEdge = windowWidth <= 1080; // Triggers edge-to-edge panels below 1080px
     const [showMobileSidebar, setShowMobileSidebar] = useState(false);
     const [installPrompt, setInstallPrompt] = useState(null);
     
@@ -82,12 +70,18 @@ const WorkspaceView = ({ workspace, onBack }) => {
     // EDIT WORKSPACE STATE
     const [isEditingWorkspace, setIsEditingWorkspace] = useState(false);
     const [editWorkspaceName, setEditWorkspaceName] = useState(workspace.name);
-    // Initialize color picker safely
     const [editWorkspaceColor, setEditWorkspaceColor] = useState(formatColorForPicker(workspace.color));
     
-    // --- LIVE PREVIEW LOGIC ---
+    // LIVE PREVIEW LOGIC
     const displayColor = isEditingWorkspace ? editWorkspaceColor : formatColorForPicker(workspace.color);
     const headerTextColor = getContrastTextColor(displayColor);
+
+    // Live Resize Event Listener
+    useEffect(() => {
+        const handleResize = () => setWindowWidth(window.innerWidth);
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
     
     useEffect(() => {
         apiFetch({ path: `/family-notebook/v1/templates?workspace_id=${workspace.id}` })
@@ -389,16 +383,17 @@ const WorkspaceView = ({ workspace, onBack }) => {
     const folders = items.filter(item => item.parent_id === 0);
     const activeNotes = selectedFolder ? items.filter(item => item.parent_id === selectedFolder.id) : [];
 
-    // Shared Styles
+    // --- RESPONSIVE EDGE-TO-EDGE CSS ENGINE ---
     const headerStyle = { 
         backgroundColor: displayColor, 
-        padding: '20px', 
-        borderRadius: isMobile ? '0' : '8px',
+        color: headerTextColor, 
+        padding: isEdgeToEdge ? '15px 20px' : '20px', 
+        borderRadius: isEdgeToEdge ? '0' : '8px',
         display: 'flex', 
         justifyContent: 'space-between', 
         alignItems: 'center', 
-        marginBottom: isMobile ? '0' : '20px',
-        transition: 'background-color 0.3s ease'
+        marginBottom: isEdgeToEdge ? '0' : '20px',
+        transition: 'all 0.3s ease'
     };
     
     const sidebarItemStyle = (isActive) => ({
@@ -414,12 +409,20 @@ const WorkspaceView = ({ workspace, onBack }) => {
         transition: 'transform 0.3s ease-in-out',
         overflowY: 'auto'
     } : {
-        width: '250px', backgroundColor: '#f1f5f9', padding: '15px', borderRadius: '8px', display: 'flex', flexDirection: 'column'
+        width: '250px', 
+        backgroundColor: '#f1f5f9', 
+        padding: '15px', 
+        borderRadius: isEdgeToEdge ? '0' : '8px', 
+        display: 'flex', 
+        flexDirection: 'column',
+        boxSizing: 'border-box'
     };
+    
     const noteCardStyle = { border: '1px solid #e2e8f0', borderRadius: '8px', padding: '15px', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', backgroundColor: '#f8fafc' };
 
     return (
-        <div style={{ position: 'relative', overflowX: 'hidden', minHeight: '100vh' }}>
+        <div style={{ position: 'relative', overflowX: 'hidden', minHeight: '100vh', width: '100%' }}>
+            
             {/* QUICK ADD FAB */}
             {canEdit && !activeNoteId && (
                 <>
@@ -598,7 +601,6 @@ const WorkspaceView = ({ workspace, onBack }) => {
                             &#9776;
                         </button>
                     )}
-                    {/* EXPLICITLY APPLYING THE CALCULATED CONTRAST COLOR HERE TO AVOID CSS OVERRIDES */}
                     <h2 style={{ margin: 0, fontSize: isMobile ? '20px' : '24px', color: headerTextColor, transition: 'color 0.3s ease' }}>{workspace.name}</h2>
                     
                     {isOwner && !isMobile && (
@@ -616,7 +618,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                                     if(window.confirm(__("Are you sure you want to delete this workspace and ALL notes? This cannot be undone.", 'family-notebook'))) {
                                         apiFetch({ path: `/family-notebook/v1/workspaces/${workspace.id}`, method: 'DELETE' })
                                             .then(() => window.location.reload())
-                                            .catch(err => alert("Failed to delete"));
+                                            .catch(err => alert(__('Failed to delete workspace.', 'family-notebook')));
                                     }
                                 }} 
                                 style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '20px', padding: 0 }} 
@@ -635,7 +637,8 @@ const WorkspaceView = ({ workspace, onBack }) => {
                 </button>
             </div>
             
-            <div style={{ display: 'flex', gap: '10px', marginBottom: '15px', padding: '0 20px' }}>
+            {/* ACTION BUTTONS ROW */}
+            <div style={{ display: 'flex', gap: '10px', marginBottom: '15px', padding: isEdgeToEdge ? '10px 20px' : '0' }}>
                 {installPrompt && (
                     <button 
                         style={{ backgroundColor: '#10b981', color: 'white', border: 'none', padding: isMobile ? '6px 10px' : '8px 16px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: isMobile ? '12px' : '14px', boxShadow: '0 4px 6px -1px rgba(16, 185, 129, 0.4)' }} 
@@ -655,7 +658,9 @@ const WorkspaceView = ({ workspace, onBack }) => {
                 )}
             </div>
 
-            <div style={{ display: 'flex', gap: '20px', minHeight: '500px', padding: '0 20px' }}>
+            {/* MAIN APP WRAPPER */}
+            <div style={{ display: 'flex', gap: isMobile ? '0' : '20px', minHeight: '500px', padding: 0 }}>
+                
                 {/* SIDEBAR: FOLDERS */}
                 <div style={sidebarStyle} className="fn-hide-print">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -727,15 +732,17 @@ const WorkspaceView = ({ workspace, onBack }) => {
                     )}
                 </div>
 
-                {/* MAIN CANVAS */}
+                {/* MAIN CANVAS: Adjusts inner padding but strips outer margins */}
                 <div style={{ 
                     flex: 1, 
                     backgroundColor: 'white', 
                     padding: isMobile ? '15px' : '30px', 
-                    borderRadius: isMobile ? '0' : '8px',  
-                    border: isMobile ? 'none' : '1px solid #e2e8f0',
+                    borderRadius: isEdgeToEdge ? '0' : '8px',  
+                    border: isEdgeToEdge ? 'none' : '1px solid #e2e8f0',
                     minHeight: '500px', 
-                    width: '100%' 
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    minWidth: 0
                 }}>
                     
                     {activeNoteId ? (

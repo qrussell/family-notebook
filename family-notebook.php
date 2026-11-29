@@ -123,6 +123,11 @@ function fn_register_api_endpoints() {
         'callback' => 'fn_api_copy_note', 
         'permission_callback' => 'is_user_logged_in'
     ]);
+    register_rest_route( 'family-notebook/v1', '/scrape-recipe', [
+        'methods' => 'POST', 
+        'callback' => 'fn_api_scrape_recipe', 
+        'permission_callback' => 'is_user_logged_in'
+    ]);
 }
 
 // 6. Callback Functions
@@ -1341,4 +1346,127 @@ function fn_template_column_content($column, $post_id) {
             echo esc_html($name ? "📁 " . $name : __('Unknown Workspace', 'family-notebook'));
         }
     }
+}
+/**
+ * Recipe importer: fetch a public recipe page and pull out its schema.org Recipe data (JSON-LD).
+ */
+function fn_api_scrape_recipe( $request ) {
+    $params = $request->get_json_params();
+    $ws     = intval( $params['workspace_id'] ?? 0 );
+
+    // Only workspace members may use the importer, so the endpoint can't be used as an open URL fetcher.
+    if ( ! fn_is_user_authorized_for_workspace( $ws ) ) {
+        return new WP_Error( 'forbidden', __( 'Unauthorized', 'family-notebook' ), [ 'status' => 403 ] );
+    }
+
+    $url = esc_url_raw( trim( (string) ( $params['url'] ?? '' ) ), [ 'http', 'https' ] );
+    if ( empty( $url ) || ! wp_http_validate_url( $url ) ) {
+        return new WP_Error( 'invalid_url', __( 'Please enter a valid http or https URL.', 'family-notebook' ), [ 'status' => 400 ] );
+    }
+
+    // wp_safe_remote_get refuses private/loopback hosts and unsafe ports (SSRF protection).
+    $response = wp_safe_remote_get( $url, [
+        'timeout'             => 15,
+        'redirection'         => 3,
+        'limit_response_size' => 3 * MB_IN_BYTES,
+        'user-agent'          => 'Mozilla/5.0 (compatible; FamilyNotebook recipe importer)',
+    ] );
+    if ( is_wp_error( $response ) ) {
+        return new WP_Error( 'fetch_failed', __( 'Could not reach that page.', 'family-notebook' ), [ 'status' => 502 ] );
+    }
+    $code = (int) wp_remote_retrieve_response_code( $response );
+    if ( $code < 200 || $code >= 300 ) {
+        /* translators: %d: HTTP status code */
+        return new WP_Error( 'fetch_failed', sprintf( __( 'The page returned an error (HTTP %d).', 'family-notebook' ), $code ), [ 'status' => 502 ] );
+    }
+
+    $html = wp_remote_retrieve_body( $response );
+    preg_match_all( '#<script[^>]+type\s*=\s*["\']?application/ld\+json["\']?[^>]*>(.*?)</script>#is', $html, $matches );
+
+    $recipes = [];
+    foreach ( $matches[1] as $json_string ) {
+        $data = json_decode( trim( html_entity_decode( $json_string, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ), true );
+        if ( ! is_array( $data ) ) {
+            $data = json_decode( trim( $json_string ), true );
+        }
+        if ( ! is_array( $data ) ) continue;
+
+        foreach ( fn_find_recipe_nodes( $data ) as $item ) {
+            $ingredients = array_values( array_filter( array_map( 'fn_recipe_clean_text', (array) ( $item['recipeIngredient'] ?? $item['ingredients'] ?? [] ) ) ) );
+            $recipes[] = [
+                'name'         => fn_recipe_clean_text( $item['name'] ?? '' ) ?: __( 'Imported Recipe', 'family-notebook' ),
+                'servings'     => fn_recipe_parse_servings( $item['recipeYield'] ?? null ),
+                'ingredients'  => $ingredients,
+                'instructions' => fn_recipe_flatten_instructions( $item['recipeInstructions'] ?? [] ),
+            ];
+        }
+    }
+
+    return rest_ensure_response( $recipes );
+}
+
+/** Walk a JSON-LD document (arrays, @graph, nested nodes) and return every Recipe node. */
+function fn_find_recipe_nodes( $node, $depth = 0 ) {
+    if ( ! is_array( $node ) || $depth > 6 ) return [];
+    $found = [];
+    $type  = $node['@type'] ?? '';
+    if ( ( is_array( $type ) && in_array( 'Recipe', $type, true ) ) || 'Recipe' === $type ) {
+        $found[] = $node;
+        return $found;
+    }
+    foreach ( $node as $child ) {
+        if ( is_array( $child ) ) {
+            $found = array_merge( $found, fn_find_recipe_nodes( $child, $depth + 1 ) );
+        }
+    }
+    return $found;
+}
+
+/** Strip tags and entities from imported text so only plain text reaches the app. */
+function fn_recipe_clean_text( $value ) {
+    if ( ! is_scalar( $value ) ) return '';
+    $text = html_entity_decode( (string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+    return trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $text ) ) );
+}
+
+/** Turn recipeInstructions (string, HowToStep list or HowToSection list) into a flat list of strings. */
+function fn_recipe_flatten_instructions( $instructions, $depth = 0 ) {
+    if ( $depth > 4 ) return [];
+    if ( is_string( $instructions ) ) {
+        $parts = preg_split( '#(?:</p>|<br\s*/?>|\r?\n)+#i', $instructions );
+        return array_values( array_filter( array_map( 'fn_recipe_clean_text', $parts ) ) );
+    }
+    if ( ! is_array( $instructions ) ) return [];
+
+    // A single HowToStep / HowToSection object rather than a list.
+    if ( isset( $instructions['@type'] ) || isset( $instructions['text'] ) || isset( $instructions['itemListElement'] ) ) {
+        $instructions = [ $instructions ];
+    }
+
+    $steps = [];
+    foreach ( $instructions as $step ) {
+        if ( is_string( $step ) ) {
+            $steps = array_merge( $steps, fn_recipe_flatten_instructions( $step, $depth + 1 ) );
+        } elseif ( is_array( $step ) ) {
+            if ( isset( $step['itemListElement'] ) ) {
+                $section = fn_recipe_clean_text( $step['name'] ?? '' );
+                if ( $section ) $steps[] = $section . ':';
+                $steps = array_merge( $steps, fn_recipe_flatten_instructions( $step['itemListElement'], $depth + 1 ) );
+            } else {
+                $text = fn_recipe_clean_text( $step['text'] ?? $step['name'] ?? '' );
+                if ( $text ) $steps[] = $text;
+            }
+        }
+    }
+    return $steps;
+}
+
+/** recipeYield can be "4", "4 servings", ["4", "4 servings"] or a number. Return an int or null. */
+function fn_recipe_parse_servings( $yield ) {
+    foreach ( (array) $yield as $value ) {
+        if ( is_scalar( $value ) && preg_match( '/\d+/', (string) $value, $m ) ) {
+            return max( 1, (int) $m[0] );
+        }
+    }
+    return null;
 }
