@@ -1,0 +1,81 @@
+# Changelog
+
+All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
+
+## 1.1.5 (unreleased)
+
+A security and reliability update. **Everyone should update.** It also adds a Recipe block.
+
+### New
+
+- **Recipe block.** Keep ingredients and instructions side by side, switch between ½×, 1×, 2× and 3× servings, and tap **Add to List** to send the ingredients you still need to a shopping list, scaled and labeled with the recipe's name.
+- **Import a recipe from a link.** Paste the address of a recipe page and the ingredients, steps and serving size are filled in for you. This works on sites that publish standard recipe data, which most recipe sites do.
+
+### Security
+
+- Notes can no longer be read through WordPress's public REST API or front-end URLs. The app is now the only way in.
+- Roles are enforced by the server, not only hidden in the app. Viewers can only read, Users and above can edit, and Owners and Organizers manage members.
+- Only Owners can grant, change or remove Owner access, and every workspace always keeps at least one Owner.
+- Template actions check the workspace, and deleting a template can no longer remove other kinds of content.
+- Formatted text and recipe instructions are cleaned when saved, which blocks stored scripts.
+- Workspace join codes are stronger and are only shown to Owners and Organizers.
+- The recipe importer is limited to members who can edit the workspace, and it can't be used to reach private network addresses.
+
+### Fixes
+
+- Formatted text saved by family members who aren't site administrators is no longer corrupted.
+- Deleting a folder now also deletes the notes inside it, instead of leaving hidden orphaned notes.
+- The bundled starter kit now installs when the plugin is activated.
+- Notes copied from the starter kit into a new workspace no longer lose characters.
+- Deleting a workspace now also deletes its workspace templates.
+- Invitation emails no longer switch the site's other emails to HTML.
+- Non-owners no longer see the Owner choice in the member list.
+
+### Under the hood
+
+- Release zips are now built automatically by GitLab CI and GitHub Actions, and they now include `uninstall.php`, `readme.txt`, the license and the starter kit.
+- New documentation: a Quick Start in the README, a full [User Guide](docs/USER-GUIDE.md) with screenshots, a [release guide](docs/RELEASING.md), and a project website at [family-notebook.cielocloud.org](https://family-notebook.cielocloud.org).
+
+### Upgrading
+
+Update from **Dashboard → Updates** as usual. No settings change and your data is untouched. Members who were only kept out of editing by the app's hidden buttons are now also blocked by the server, so if someone suddenly can't edit, check their role in **Manage Access**.
+
+## 1.1.4 (2026-06-23)
+
+- Confirmed compatibility with WordPress 7.0 and added the WordPress `readme.txt` file to the release.
+
+## 1.1.3 (2026-06-23)
+
+- **Automatic updates.** New versions published on GitHub now show up in **Dashboard → Updates** like any other plugin.
+- **Release notes in the dashboard.** **View details** on the Plugins screen shows what changed in the new version.
+
+## 1.1.2 (2026-06-22)
+
+- **Editing together.** When two people save the same note, their changes are merged automatically. If the same item was changed by both, the app shows both versions so you can choose which to keep.
+- Open notes refresh on their own every 15 seconds and when you return to the app.
+
+## 1.1.1 (2026-06-19)
+
+- **Better iPhone support.** An **Install App** button walks iPhone and iPad users through adding Family Notebook to the home screen, and the installed app now uses the full screen.
+- Improved installing the app on Android and desktop browsers.
+- Added a script for building the release zip.
+
+## 1.1.0 (2026-06-15)
+
+- **Readable workspace colors.** Text on a workspace's color now switches between light and dark automatically, so any color stays readable.
+
+## 1.0.0 (2026-06-13)
+
+The first release.
+
+- Private, shared **workspaces**, each with its own members and color.
+- **Roles:** Owner, Organizer, User and Viewer.
+- **Folders and notes**, with several pages (tabs) per note.
+- **Blocks:** Text, Checklist with self-sorting categories, and Chore Chart.
+- **Invite by email**, including people who don't have an account yet.
+- **Copy and move** notes between folders.
+- **Templates:** save note layouts, and export or import whole folders.
+- **Starter kit:** new workspaces can start with a ready-made set of folders and notes.
+- **Backups:** export and import workspaces from the admin screen, and reassign a workspace to a new owner.
+- **Installable app** for phones, with a mobile-friendly layout.
+- Ready for translation.
