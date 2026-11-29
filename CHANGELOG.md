@@ -17,6 +17,7 @@ A security and reliability update. **Everyone should update.** It also adds a Re
 - Roles are enforced by the server, not only hidden in the app. Viewers can only read, Users and above can edit, and Owners and Organizers manage members.
 - Only Owners can grant, change or remove Owner access, and every workspace always keeps at least one Owner.
 - Template actions check the workspace, and deleting a template can no longer remove other kinds of content.
+- Notes and folders can't be moved, copied or created outside their workspace, and new notes can only use templates from that workspace or the global library.
 - Formatted text and recipe instructions are cleaned when saved, which blocks stored scripts.
 - Workspace join codes are stronger and are only shown to Owners and Organizers.
 - The recipe importer is limited to members who can edit the workspace, and it can't be used to reach private network addresses.
@@ -30,11 +31,12 @@ A security and reliability update. **Everyone should update.** It also adds a Re
 - Deleting a workspace now also deletes its workspace templates.
 - Invitation emails no longer switch the site's other emails to HTML.
 - Non-owners no longer see the Owner choice in the member list.
+- Permission errors now return a proper "forbidden" status instead of looking like a server error.
 
 ### Under the hood
 
 - Release zips are now built automatically by GitLab CI and GitHub Actions, and they now include `uninstall.php`, `readme.txt`, the license and the starter kit.
-- New documentation: a Quick Start in the README, a full [User Guide](docs/USER-GUIDE.md) with screenshots, a [release guide](docs/RELEASING.md), and a project website at [family-notebook.cielocloud.org](https://family-notebook.cielocloud.org).
+- New documentation: a Quick Start in the README, a full [User Guide](https://github.com/qrussell/family-notebook/blob/main/docs/USER-GUIDE.md) with screenshots, a [release guide](https://github.com/qrussell/family-notebook/blob/main/docs/RELEASING.md), and a project website at [family-notebook.cielocloud.org](https://family-notebook.cielocloud.org).
 
 ### Upgrading
 
@@ -44,10 +46,18 @@ Update from **Dashboard → Updates** as usual. No settings change and your data
 
 - Confirmed compatibility with WordPress 7.0 and added the WordPress `readme.txt` file to the release.
 
+### Upgrading
+
+If 1.1.4 doesn't appear in **Dashboard → Updates** after clicking **Check Again**, install it by hand the same way as 1.1.3.
+
 ## 1.1.3 (2026-06-23)
 
 - **Automatic updates.** New versions published on GitHub now show up in **Dashboard → Updates** like any other plugin.
 - **Release notes in the dashboard.** **View details** on the Plugins screen shows what changed in the new version.
+
+### Upgrading
+
+This is the version that adds automatic updates, so it has to be installed by hand one last time. Download `family-notebook.zip` from the [Releases page](https://github.com/qrussell/family-notebook/releases), then go to **Plugins → Add New Plugin → Upload Plugin** and choose **Replace current with uploaded**. Later versions appear in **Dashboard → Updates**.
 
 ## 1.1.2 (2026-06-22)
 

@@ -28,13 +28,20 @@ Family Notebook is a private, centralized notebook for your family. It functions
 * Security: Viewer, user, organizer and owner roles are now enforced by the server, not only in the app.
 * Security: Only owners can grant or remove owner access, and a workspace always keeps an owner.
 * Security: Template endpoints now check the workspace, and deleting a template only works on templates.
+* Security: Notes and folders can't be moved, copied or created outside their workspace, and new notes only use templates from that workspace or the global library.
 * Security: Rich text and recipe instructions are cleaned on save to block stored scripts.
 * Security: Stronger workspace join codes, shown only to owners and organizers.
+* Security: The recipe importer is limited to members who can edit the workspace and can't reach private network addresses.
 * Fix: Formatted text saved by non-admin family members no longer gets corrupted.
 * Fix: Deleting a folder now deletes the notes inside it.
 * Fix: The bundled starter kit now installs on activation.
 * Fix: Workspaces cloned from the starter kit no longer lose characters from note content.
-* Build: Release zips are built by GitLab CI and GitHub Actions and now include uninstall.php, readme.txt and the starter kit.
+* Fix: Deleting a workspace now also deletes its workspace templates.
+* Fix: Invitation emails no longer switch the site's other emails to HTML.
+* Fix: Non-owners no longer see the Owner choice in the member list.
+* Fix: Permission errors now return a proper forbidden status.
+* Build: Release zips are built by GitLab CI and GitHub Actions and now include uninstall.php, readme.txt, the license and the starter kit.
+* Docs: Quick Start in the README, a full User Guide with screenshots, a release guide, a CHANGELOG.md and the project website family-notebook.cielocloud.org.
 
 = 1.1.4 =
 * Updated compatibility information for WordPress 7.0, and added readme.txt to the release.

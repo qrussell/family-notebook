@@ -15,7 +15,11 @@ Both run `bin/build-zip.sh`, so the zips have the same contents.
    - `Version:` in `family-notebook.php`
    - `Stable tag:` in `readme.txt`
    - `version` in `package.json`
-2. Add a `= x.y.z =` entry under `== Changelog ==` in `readme.txt`. It becomes the release notes on both sites.
+2. Write the release notes in two places, with the same changes in each:
+   - a `## x.y.z (YYYY-MM-DD)` section at the top of `CHANGELOG.md`. This section becomes the release notes on **both** GitLab and GitHub, word for word, so use full links (not `docs/...` paths).
+   - a short `= x.y.z =` entry under `== Changelog ==` in `readme.txt`, for WordPress.
+
+   `bin/release-notes.sh x.y.z` prints exactly what the release pages will show. If you later edit an old CHANGELOG section, run the **Sync release notes** workflow on GitHub (Actions tab) to update the GitHub release pages.
 3. Commit, then tag and push:
 
    ```bash
