@@ -2,7 +2,7 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
-## 1.1.5 (unreleased)
+## 1.1.5 (2026-11-29)
 
 A security and reliability update. **Everyone should update.** It also adds a Recipe block.
 
