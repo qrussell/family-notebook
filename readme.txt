@@ -30,6 +30,7 @@ Family Notebook is a private, centralized notebook for your family. It functions
 * Security: Template endpoints now check the workspace, and deleting a template only works on templates.
 * Security: Rich text and recipe instructions are cleaned on save to block stored scripts.
 * Security: Stronger workspace join codes, shown only to owners and organizers.
+* Fix: Formatted text saved by non-admin family members no longer gets corrupted.
 * Fix: Deleting a folder now deletes the notes inside it.
 * Fix: The bundled starter kit now installs on activation.
 * Fix: Workspaces cloned from the starter kit no longer lose characters from note content.
