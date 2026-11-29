@@ -148,13 +148,22 @@ function fn_sanitize_note_content( $content, $depth = 0 ) {
     return $content;
 }
 
-/** Note content as stored JSON: sanitize, encode, slash for wp_insert_post. */
+/**
+ * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
+ *
+ * The JSON_HEX_* flags store < > & ' " as \u003C-style escapes. Without them,
+ * wp_insert_post runs kses over post_content for users without unfiltered_html
+ * (every non-admin) and mangles the HTML inside the JSON, corrupting the note.
+ */
 function fn_encode_note_content( $content ) {
-    if ( is_string( $content ) ) {
+    if ( is_string( $content ) && '' === trim( $content ) ) {
+        $content = [];
+    } elseif ( is_string( $content ) ) {
         $decoded = json_decode( $content, true );
         $content = ( JSON_ERROR_NONE === json_last_error() ) ? $decoded : [ [ 'id' => uniqid( 'blk_' ), 'type' => 'rich-text', 'content' => $content ] ];
     }
-    return wp_slash( wp_json_encode( fn_sanitize_note_content( $content ) ) );
+    $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+    return wp_slash( wp_json_encode( fn_sanitize_note_content( $content ), $flags ) );
 }
 
 function fn_set_html_mail_content_type() {
@@ -267,7 +276,7 @@ function fn_api_create_workspace($request) {
         foreach ($folders as $folder) {
             $new_folder_id = wp_insert_post([
                 'post_title'   => $folder->post_title,
-                'post_content' => wp_slash($folder->post_content),
+                'post_content' => fn_encode_note_content($folder->post_content),
                 'post_type'    => 'fn_note_page',
                 'post_status'  => 'publish'
             ]);
@@ -282,7 +291,7 @@ function fn_api_create_workspace($request) {
             foreach ($notes as $note) {
                 $new_note_id = wp_insert_post([
                     'post_title'   => $note->post_title,
-                    'post_content' => wp_slash($note->post_content),
+                    'post_content' => fn_encode_note_content($note->post_content),
                     'post_type'    => 'fn_note_page',
                     'post_parent'  => $new_folder_id,
                     'post_status'  => 'publish'
@@ -422,7 +431,7 @@ function fn_api_copy_note($request) {
     
     $new_post_id = wp_insert_post([
         'post_title'   => $original_post->post_title . ' ' . __('(Copy)', 'family-notebook'),
-        'post_content' => wp_slash($original_post->post_content),
+        'post_content' => fn_encode_note_content($original_post->post_content),
         'post_status'  => 'publish',
         'post_type'    => 'fn_note_page',
         'post_parent'  => $new_parent_id,
@@ -1266,7 +1275,7 @@ function fn_install_bundled_starter_kit() {
             if ($t['workspace_id'] == $ws['id'] || $t['workspace_id'] == 0) {
                 $new_template_id = wp_insert_post([
                     'post_title'   => sanitize_text_field($t['title']), 
-                    'post_content' => wp_slash($t['content']), 
+                    'post_content' => fn_encode_note_content($t['content']), 
                     'post_type'    => 'fn_template', 
                     'post_status'  => 'publish'
                 ]);
@@ -1280,7 +1289,7 @@ function fn_install_bundled_starter_kit() {
             if ($n['workspace_id'] == $ws['id']) {
                 $new_note_id = wp_insert_post([
                     'post_title'   => sanitize_text_field($n['title']), 
-                    'post_content' => wp_slash($n['content']), 
+                    'post_content' => fn_encode_note_content($n['content']), 
                     'post_type'    => 'fn_note_page', 
                     'post_status'  => 'publish', 
                     'post_parent'  => 0 
