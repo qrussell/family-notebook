@@ -1,0 +1,393 @@
+# Family Notebook User Guide
+
+This guide covers everything in Family Notebook, for the people who use it every day and for the site administrator who sets it up. If you only want to get running, the [Quick Start in the README](../readme.md#-quick-start) is shorter.
+
+**Contents**
+
+1. [How Family Notebook is organized](#1-how-family-notebook-is-organized)
+2. [Setting up (administrators)](#2-setting-up-administrators)
+3. [Signing in and installing the app](#3-signing-in-and-installing-the-app)
+4. [Workspaces](#4-workspaces)
+5. [Members and roles](#5-members-and-roles)
+6. [Folders and notes](#6-folders-and-notes)
+7. [Editing a note](#7-editing-a-note)
+8. [Blocks](#8-blocks)
+9. [Templates](#9-templates)
+10. [Working together](#10-working-together)
+11. [Printing](#11-printing)
+12. [Backups, migration and recovery (administrators)](#12-backups-migration-and-recovery-administrators)
+13. [Updating and uninstalling](#13-updating-and-uninstalling)
+14. [Troubleshooting and FAQ](#14-troubleshooting-and-faq)
+
+---
+
+## 1. How Family Notebook is organized
+
+| Level | What it is | Example |
+| --- | --- | --- |
+| **Workspace** | A private notebook shared by a group of people. Each workspace has its own members, roles and color. | *Smith Family*, *Kids' Schooling*, *Scout Troop 12* |
+| **Folder** | A container for notes inside a workspace. | *Groceries*, *Chores*, *Recipes*, *Trip to Maine* |
+| **Note** | A single document inside a folder. | *Costco Run*, *Weekly Chores*, *Grandma's Lasagna* |
+| **Page** | A tab inside a note. A note always has at least one page. | *Week 1 / Week 2*, *Monday / Tuesday* |
+| **Block** | A piece of content on a page: Text, Checklist, Chore Chart or Recipe. | A grocery checklist, a chore grid |
+
+One person can belong to many workspaces and switch between them. What you can do in each one depends on your [role](#5-members-and-roles) there.
+
+---
+
+## 2. Setting up (administrators)
+
+### Requirements
+
+* WordPress 6.0 or newer (tested up to 7.0) and PHP 7.4 or newer.
+* An administrator account.
+* For invitations: your site must be able to send email. Many hosts need an SMTP plugin for reliable delivery.
+* For inviting people who don't have an account yet: visitor registration turned on (**Settings → General → Membership → Anyone can register**), or a social-login plugin.
+
+### Install
+
+1. Download `family-notebook.zip` from the [latest release](https://github.com/qrussell/family-notebook/releases/latest). Use the attached zip, not GitHub's "Source code" archive, which doesn't include the built app.
+2. Go to **Plugins → Add New → Upload Plugin**, upload the zip and click **Activate**.
+
+Activating the plugin creates its database tables.
+
+### Create the app page
+
+1. Create a new page (for example *Notebook*).
+2. Add the shortcode `[family_notebook_app]` to the page content. In the block editor use a **Shortcode** block; in Divi use a **Code Module**; other builders have a text or shortcode module.
+3. Publish the page.
+
+The shortcode must be in the page's own content. If you put it in a theme-builder template, a global header or a widget, the app will not load.
+
+Signed-out visitors to this page see a Family Notebook login form (with a Google button if the *Nextend Social Login* plugin is installed). Signed-in users see the app.
+
+### Configure the plugin
+
+Open **Family Notebook** in the admin menu.
+
+* **App Login URL:** paste the URL of your app page and save. Invitation emails link here, and the installed phone app opens here. If you skip this, links point to your site's home page instead.
+* **Starter Kit Workspace:** choose a workspace whose folders and notes are copied into every **new** workspace. This is a handy way to give each family a ready-made grocery list, chore chart and so on. Choose *None (Start Empty)* to turn it off. Existing workspaces are not changed.
+
+### A tip for a cleaner look
+
+The plugin hides the WordPress admin bar for everyone except administrators. When the app is opened from a phone's home screen, it also hides common theme headers and footers (including Divi's) and shows its own slim title bar. If you want the same distraction-free look in a normal browser, give the app page a blank template with no header or footer.
+
+---
+
+## 3. Signing in and installing the app
+
+### Signing in
+
+Open the app page and sign in with your email (or username) and password. Use **Forgot Password?** to reset it. Tick **Remember Me** on your own devices so you stay signed in.
+
+### Installing on your home screen
+
+Family Notebook can be installed like an app. It then opens full screen, without the browser's address bar or your site's header and footer.
+
+**iPhone and iPad**
+
+1. Open the app page in **Safari**.
+2. Tap **📱 Install App** at the top of the screen.
+3. Follow the steps shown: tap the **Share** button, then **Add to Home Screen**.
+
+The Install App button only appears on iPhone and iPad when you are not already using the installed app.
+
+**Android, and Chrome or Edge on a computer**
+
+Open a workspace and tap **📱 Install App** in its header, then confirm. If you don't see the button, use your browser's menu and choose **Install app** or **Add to Home screen**.
+
+---
+
+## 4. Workspaces
+
+### Your workspaces
+
+After you sign in you see **Your Workspaces**, one tile per workspace you belong to. Tap a tile to open it. Inside a workspace, **← Switch Workspace** (or **← Back** on a phone) returns to this list.
+
+### Create a workspace
+
+1. Click **+ New Workspace**.
+2. Enter a name and pick a **Theme Color**.
+3. Click **Create Workspace**.
+
+You become the workspace's **Owner**. If your administrator set up a starter kit, the new workspace already contains its folders and notes.
+
+The theme color appears throughout the workspace. Text on top of it automatically switches between light and dark so it stays readable, so any color works.
+
+### Edit or delete a workspace (Owners)
+
+Owners see **Edit Workspace** in the workspace header on a computer. There you can:
+
+* Change the **Workspace Name** and **Theme Color**, then click **Save Changes**.
+* Click **Delete Workspace** to permanently delete it together with **all** its folders and notes. This cannot be undone.
+
+---
+
+## 5. Members and roles
+
+### What each role can do
+
+| | Owner | Organizer | User | Viewer |
+| --- | :---: | :---: | :---: | :---: |
+| See folders and notes, print | ✅ | ✅ | ✅ | ✅ |
+| Tick checklist items and chores | ✅ | ✅ | ✅ | — |
+| Create, edit, copy, move and delete folders and notes | ✅ | ✅ | ✅ | — |
+| Use, save, export and upload templates | ✅ | ✅ | ✅ | — |
+| Invite members, change roles, remove members | ✅ | ✅ | — | — |
+| Rename, recolor or delete the workspace | ✅ | — | — | — |
+
+Viewers get a clean, read-only notebook. The add, edit and delete buttons are hidden, so nothing can be changed by accident. This works well for younger children or extended family who just need to see the list or schedule.
+
+### Invite someone
+
+Owners and Organizers:
+
+1. Open the workspace and click **Manage Access**.
+2. Type the person's email address and click **Invite**.
+
+What happens next depends on whether the email belongs to an account on your site:
+
+* **They already have an account:** they're added immediately as a **Viewer**, and they get an email saying they have access. Change their role in the member list if they should be able to edit.
+* **They don't have an account:** they get an email with a **Create Account & Join** button. The link remembers which workspace they were invited to for one hour. Once they register and sign in, they're added as a **Viewer**. This requires visitor registration or a social-login plugin (see [Requirements](#requirements)).
+
+Ask new people to sign in for the first time from the same browser they opened the invitation link in, and within an hour. Otherwise just invite them again after they've created their account.
+
+### Change a role or remove someone
+
+In **Manage Access → Current Members**, Owners and Organizers can pick a new role from the drop-down next to each person, or click **Remove**. The Owner can't be removed from the list. To hand a workspace over, first make the other person an Owner.
+
+---
+
+## 6. Folders and notes
+
+### Create a folder or note
+
+The quickest way is the round **+** button in the bottom-right corner (**Quick Add**):
+
+* **📁 New Folder:** type a name and click **Create Folder**.
+* **📝 New Note:** type a title, choose the destination folder, optionally pick a template to start from, and click **Create Note**.
+
+You can also select a folder and use **Create a New Note** at the top of it. Type a title (for example *Costco Trip*) and choose **Blank Note** or **Start From Template**.
+
+The first time a brand-new, empty note opens, it opens straight into edit mode so you can add blocks.
+
+### Rename or delete a folder
+
+Select the folder and use the ✎ (rename) or ✖ (delete) buttons next to its name. Deleting a folder deletes **all** the notes in it. Deleted folders and notes are removed permanently, not moved to a trash.
+
+### Copy, move or delete a note
+
+Each note in a folder has **Copy**, **Move** and **Delete** buttons:
+
+* **Copy Note:** choose a destination folder. You can change the title of the copy.
+* **Move Note:** choose a destination folder.
+* **Delete Note:** removes it permanently after you confirm.
+
+A good habit is to keep a master note (say *Weekly Groceries*) and copy it each week instead of editing the original.
+
+---
+
+## 7. Editing a note
+
+A note has two modes.
+
+### View mode (the everyday mode)
+
+This is how a note opens. You can:
+
+* tick checklist items, chores and recipe ingredients,
+* change a recipe's servings,
+* rename a page by clicking its tab name,
+* add, reorder, duplicate or delete pages.
+
+Changes in view mode **save automatically** the moment you make them. There is no Save button to remember.
+
+Use **🖨️ Print** to print the current page, and **← Back** to return to the folder.
+
+### Edit Layout mode
+
+Click **✏️ Edit Layout** to change the structure of the note:
+
+* **Add Block:** click **Text**, **Checklist**, **Chore Chart** or **Recipe** at the bottom of the page.
+* **Reorder or remove blocks:** use **Move Up**, **Move Down** and **Delete Block** on each block.
+* Type into blocks, add items and categories, and change the note's title.
+
+When you're done, click **Save Changes**. In Edit Layout mode nothing is saved until you do. **💾 Save to Library** saves the layout as a reusable [template](#9-templates).
+
+### Pages (tabs)
+
+Use pages to split a long note, for example one page per week or one per child.
+
+* **+ Add Page** adds a page.
+* On the selected tab you can **Move Left**, **Move Right**, **Duplicate Page** or **Delete Page**.
+* A note must keep at least one page.
+
+---
+
+## 8. Blocks
+
+### Text
+
+A rich-text area for notes, instructions or journaling. In Edit Layout mode the toolbar gives you **Bold**, **Italic**, **Underline**, **Heading 2**, **Heading 3**, **Paragraph**, **Bullet List**, **Numbered List**, alignment (left, center, right) and **Clear Formatting**.
+
+### Checklist
+
+Perfect for groceries, packing lists and to-dos.
+
+* In Edit Layout mode, type an item and press **Enter** to start the next one. Press **Backspace** on an empty item to remove it.
+* Give items a **category** (for example *Produce*, *Dairy*, *Frozen*). Items are automatically grouped under their category headings, sorted alphabetically, with uncategorized items at the end. That turns a grocery list into an aisle-by-aisle list without any dragging. Use **+ Add Category** to start a new group; new items added inside a group inherit its category.
+* In view mode, tap an item to tick it off. It's crossed out and saved immediately for everyone.
+
+### Chore Chart
+
+A weekly grid with one row per chore and a box for each day from Monday to Sunday.
+
+* In Edit Layout mode, add tasks with **Add Task** and group them with **+ Add Category**. A category per child (*Emma*, *Jack*) works well.
+* In view mode, tap a day's box to mark the chore done.
+
+To start a fresh week, copy the note, or save it as a template and create a new note from it. Templates always start with every box cleared.
+
+### Recipe
+
+A recipe card with **Ingredients** on one side and **Instructions** on the other.
+
+**Import a recipe from a website**
+
+1. Click **Edit Layout**.
+2. Paste the recipe page's address into **Paste a recipe URL to auto-fill...** and click **Import Recipe**.
+3. If the page has more than one recipe, pick the one you want.
+
+The ingredients, instructions and serving count are filled in for you. The importer reads the standard recipe information that most recipe websites publish. If a site doesn't publish it, you'll see *No compatible recipe data found on this page*, and you can type the recipe in yourself.
+
+**Enter a recipe by hand**
+
+In Edit Layout mode, use **Add Ingredient** (each ingredient has a quantity, a name and an optional category) and type the steps under **Instructions**. Set the recipe's normal **Servings** number at the top.
+
+**Scale it**
+
+In view mode, use the **Servings** drop-down to switch between **½x**, **1x**, **2x** and **3x**. Ingredient quantities are recalculated for you. Quantities need to be numbers (like `2`, `0.5` or `1 1/2`) to scale.
+
+**Send ingredients to a shopping list**
+
+1. In view mode, tick off anything you already have.
+2. Click **🛒 Add to List**, choose the destination note under **Send to:** and click **Send Ingredients 🚀**.
+
+Every unticked ingredient, at the current serving size, is added to the first checklist in that note (one is created if the note has none). Each item is labeled with the recipe's name, for example *2 cups flour [Pancakes]*, and keeps its category so it lands in the right aisle.
+
+---
+
+## 9. Templates
+
+Templates let you reuse a layout instead of rebuilding it each time.
+
+### Save a note as a template
+
+Open the note, click **Edit Layout**, then **💾 Save to Library** and give the template a name. Ticked checklist items and chore boxes are cleared in the saved template, so it always starts fresh. Templates you save are available to everyone in the same workspace.
+
+### Start a note from a template
+
+When creating a note (from Quick Add or **Create a New Note**), pick a template under **Start From Template**.
+
+### Share a whole folder
+
+* **↓ Export Template** downloads the selected folder and all its notes as a `.json` file.
+* **↑ Upload Template** imports such a file into the current workspace as a new folder named *(Imported)*.
+
+This is an easy way to share a folder between your own workspaces, or with friends who run Family Notebook on their own sites.
+
+### Templates for every workspace (administrators)
+
+In the WordPress admin, open **Templates**. Each template has a **Template Scope** box: choose **🌎 Global (All Workspaces)** to make it available everywhere, or a single workspace to limit it. Templates are deleted here too.
+
+---
+
+## 10. Working together
+
+Family Notebook is built for several people using the same notes at once.
+
+* **Live refresh:** while a note is open in view mode, it checks for other people's changes every 15 seconds and whenever you come back to the tab or app.
+* **Automatic merge:** if someone else saved the note while you were working on it, the app combines both sets of changes, for example two people adding different grocery items. You'll see *Changes from another user were automatically merged safely!*
+* **Edit conflicts:** if you both changed the **same** thing, you'll see **⚠️ Edit Conflict Detected!** with the server's version and your version side by side. You can:
+  * **Discard My Changes & Reload** to keep the other person's version,
+  * **Force Save (Overwrite Server)** to keep yours and replace theirs, or
+  * **Cancel (Keep Editing)** to go back and adjust before saving.
+
+Sending recipe ingredients to a list is merge-safe too. If the list changes at the same moment, the app re-reads it and tries again.
+
+---
+
+## 11. Printing
+
+Open a note and click **🖨️ Print** (in view mode). Buttons and toolbars are left out of the printout, so you get a clean grocery list, chore chart or recipe card to stick on the fridge.
+
+---
+
+## 12. Backups, migration and recovery (administrators)
+
+All of these are on the **Family Notebook** admin screen. Standard WordPress backup and migration plugins (such as UpdraftPlus) already include Family Notebook's data, so these tools are mainly for moving workspaces between sites or keeping a separate copy.
+
+### Export a backup
+
+Under **Export Backup**, tick the workspaces you want (or **Select All**) and click **Download Backup (.json)**. The file contains the workspaces, their folders, notes and templates, and each member's email address and role.
+
+### Import a backup
+
+Under **Import Data**, choose a `.json` backup file and click **Upload & Import**. The data is **added** as new workspaces; nothing existing is overwritten.
+
+* Members whose email address matches an account on this site are added back automatically with their original roles.
+* If no owner could be matched, you (the administrator) become the Owner. Invite anyone else again from **Manage Access**.
+
+### Emergency Workspace Reassignment
+
+If a workspace's owner leaves or their account is deleted, choose the workspace, enter the new owner's email and click **Assign New Owner**. That person becomes an Owner of the workspace (they must already have an account on the site).
+
+---
+
+## 13. Updating and uninstalling
+
+### Updates
+
+Family Notebook checks its GitHub releases for new versions. When one is available it appears in **Dashboard → Updates** and on the **Plugins** screen like any other plugin. Click **View details** to read the release notes, then **Update now**.
+
+### Deactivating vs. deleting
+
+* **Deactivate** stops the app but keeps all your data.
+* **Delete** (from the Plugins screen, after deactivating) **permanently removes** every workspace, member list, folder, note, template and setting. Export a backup first if there's any chance you'll want it.
+
+---
+
+## 14. Troubleshooting and FAQ
+
+**The page just says "Loading..." or shows the shortcode as text.**
+Make sure the plugin is active and that `[family_notebook_app]` is in the page's own content (not a theme-builder template or widget). If you installed from GitHub's "Source code" download, reinstall using the attached `family-notebook.zip`, which contains the built app.
+
+**Invitation emails never arrive.**
+Your site probably can't send email reliably. Install and configure an SMTP plugin, then invite again. Also ask the person to check their spam folder.
+
+**An invited person signed up but isn't in the workspace.**
+The invite link only works if they sign in within an hour, in the same browser they opened the link in. Since they now have an account, just invite their email again. They'll be added immediately.
+
+**Someone can see a note but can't tick anything.**
+They're a Viewer. An Owner or Organizer can change their role to User in **Manage Access**.
+
+**I don't see Edit Workspace or Delete Workspace.**
+Only Owners can change or delete a workspace, and the Edit Workspace button is shown on larger screens.
+
+**The recipe importer says "No compatible recipe data found".**
+That website doesn't publish standard recipe information. Enter the recipe by hand, or try the same recipe on another site.
+
+**Recipe quantities don't change when I change servings.**
+Only numeric quantities scale. Write `2` or `1 1/2` in the quantity box rather than *two* or *a handful*.
+
+**The Install App button doesn't appear.**
+On iPhone it only appears in Safari and disappears once you're using the installed app. On Android and desktop it appears when the browser offers installation. You can also use the browser's own menu.
+
+**I see an Edit Conflict screen.**
+Someone else changed the same part of the note at the same time. See [Working together](#10-working-together) for what each button does.
+
+**Can I recover a deleted note or folder?**
+Not from the app; deletions are permanent. Restore from a site backup, or import a Family Notebook export if you made one.
+
+---
+
+*Family Notebook is built by [Cielocloud.org](https://cielocloud.org). Source code and releases: [github.com/qrussell/family-notebook](https://github.com/qrussell/family-notebook).*

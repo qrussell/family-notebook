@@ -1,74 +1,133 @@
 # Family Notebook for WordPress
 
-**Family Notebook** is a high-performance, decoupled React Single Page Application (SPA) that transforms your WordPress site into a private, secure, and mobile-first organization hub. Designed specifically for families and small groups, it bridges the gap between complex project management tools and simple note-taking apps.
+**Family Notebook** turns your WordPress site into a private, shared notebook for your family or small group. It runs as a fast React app inside a normal WordPress page, works on phones, tablets and desktops, and can be installed on a home screen like a native app.
 
-## 🚀 Features
+Use it for grocery and packing lists, weekly chore charts, recipes, homework notes, trip plans, and anything else your household needs to keep in one place.
 
-* **Decoupled SPA Architecture:** Experience lightning-fast, app-like navigation within WordPress.
-* **Workspace Management:** Organize data into multiple, isolated workspaces (e.g., "Kitchen Notes," "Kids Schooling," "Financial Planning").
-* **Role-Based Access Control:** Secure your data with granular permissions (Owner, Organizer, User, Viewer).
-* **Modern Block Editor:** Built-in modular blocks:
-* **Rich Text:** Standard note-taking with full formatting.
-* **Checklists:** Track shopping lists or task completion.
-* **Chore Charts:** Gamified, weekly chore tracking with status management.
+📖 **New here?** Start with the [Quick Start](#-quick-start) below, then read the full [User Guide](docs/USER-GUIDE.md).
 
+---
 
-* **PWA-Ready:** Installable on mobile devices as a native application for seamless daily access.
-* **Template Library:** Export folder structures and note templates to reuse across workspaces or share with other WordPress installations.
-* **Data Portability:** Full JSON-based import/export system for complete control over your family data.
+## 🚀 Quick Start
 
-## 📱 Mobile-First Experience
+You need a WordPress site (6.0 or newer, PHP 7.4 or newer) and an administrator account.
 
-Family Notebook is optimized for the modern family on the go. When installed as a Progressive Web App (PWA), it provides an edge-to-edge native interface, stripping away theme headers and footers to ensure the focus remains entirely on your content.
+### 1. Install the plugin
 
-## 🛡️ Security & Integrity
+1. Download `family-notebook.zip` from the latest release on the [Releases page](https://github.com/qrussell/family-notebook/releases/latest).
+   Use the attached `family-notebook.zip`, not GitHub's "Source code" download, which does not contain the built app.
+2. In WordPress, go to **Plugins → Add New → Upload Plugin**, choose the zip and click **Install Now**.
+3. Click **Activate**.
 
-* **IDOR Protection:** Built-in verification (`fn_is_user_authorized_for_workspace`) ensures users only access workspaces they are explicitly members of.
-* **Data Serialization Safety:** Uses `wp_slash()` and `wp_json_encode` to prevent WordPress database layer corruption of complex rich-text block data.
-* **Responsive Access Control:** The UI contextually hides destructive actions (delete, edit, invite) for users without sufficient permissions.
+### 2. Create the app page
 
-## 📥 Installation
+1. Go to **Pages → Add New** and give the page a title such as *Notebook*.
+2. Add the shortcode below to the page content (a Shortcode block, or a Code/Text module in Divi and other page builders):
 
-1. Download the latest release from the [Releases page](https://www.google.com/search?q=https://github.com/qrussell/family-notebook/releases).
-2. Upload the `.zip` file via your WordPress Admin (**Plugins > Add New > Upload Plugin**).
-3. Activate the plugin.
-4. Create a new page and add the shortcode `[family_notebook_app]` to a Code or Text module.
+   ```
+   [family_notebook_app]
+   ```
 
-## ⚙️ Configuration
+3. Publish the page and copy its URL.
 
-The plugin includes a global administration panel under **Family Notebook > Settings**:
+### 3. Point the plugin at your page
 
-* **App Login URL:** Define the page path where your shortcode is located.
-* **Starter Kit Workspace:** Select a master template workspace. New workspaces will automatically clone this kit, making it easy to onboard new family members with pre-populated notes.
+1. Go to **Family Notebook** in the WordPress admin menu.
+2. Paste the page URL into **App Login URL** and click **Save Changes**.
+   This URL is used in invitation emails and as the start page of the installed phone app.
 
-## 🛠️ Data Management
+### 4. Create your first workspace
 
-* **Backup:** Generate a full JSON backup of all workspaces, notes, and templates directly from the settings panel.
-* **Restore:** Import data from other instances and use the "Re-link Members" tool to automatically map imported members to existing site users via their email addresses.
+1. Open your app page. Visitors who are signed out see a login form; sign in with your WordPress account.
+2. Click **+ New Workspace**, give it a name (for example *The Smith Family*), pick a color and click **Create Workspace**.
+3. Open the workspace, click **+** (Quick Add) and create a folder, then a note inside it.
+4. In the note, click **Edit Layout**, add a **Checklist**, **Chore Chart**, **Text** or **Recipe** block, and click **Save Changes**.
 
-## 💻 Developer & Contributor Guide
+### 5. Invite your family
 
-* **Stack:** Built with React, WordPress REST API, and native WordPress database tables.
-* **Localization:** Fully translatable using `@wordpress/i18n`. To contribute a translation, please use the provided `.pot` file in the `/languages` directory.
-* **Building:** Ensure you have Node.js installed, then run:
+1. In the workspace, click **Manage Access**.
+2. Enter a family member's email and click **Invite**.
+   - If they already have an account on your site, they are added right away as a **Viewer**. Change their role to **User**, **Organizer** or **Owner** in the member list.
+   - If they don't, they get an email with a **Create Account & Join** link. After they register and sign in, they join the workspace as a Viewer.
+3. For invitations to new people to work, WordPress must let visitors register (**Settings → General → Anyone can register**) or you need a social-login plugin, and your site must be able to send email.
 
-```bash
-npm install
-npm run build
+### 6. Put it on your phone
 
-```
+- **iPhone / iPad:** open the app page in Safari, tap **📱 Install App** and follow the steps (Share → **Add to Home Screen**).
+- **Android / Chrome / Edge:** open the app page and tap **📱 Install App**, or use the browser menu's **Install app** option.
+
+That's it. See the [User Guide](docs/USER-GUIDE.md) for everything else: roles, templates, recipes, working together, backups and troubleshooting.
+
+---
+
+## ✨ Features
+
+* **Workspaces:** keep separate notebooks for separate groups, such as *Smith Family*, *Kids' Schooling* or *Church Volunteers*. Each has its own members and theme color, and text automatically switches between light and dark to stay readable on that color.
+* **Roles:** Owner, Organizer, User and Viewer. Viewers get a clean, read-only view with the edit buttons hidden.
+* **Folders, notes and pages:** folders hold notes, and each note can have several pages (tabs) that you can rename, reorder, duplicate and delete.
+* **Content blocks:**
+  * **Text** with headings, bold/italic/underline, lists and alignment.
+  * **Checklist** with optional categories that sort themselves, which is great for grouping a grocery list by aisle.
+  * **Chore Chart** with a Monday-to-Sunday grid for each chore.
+  * **Recipe** with ingredients, instructions, a ½×/1×/2×/3× servings switch, an importer that fills the recipe in from a recipe website's URL, and an **Add to List** button that sends the ingredients to a shopping list.
+* **Working together:** open notes refresh every 15 seconds, and when two people save the same note the changes are merged automatically. If the app can't merge them safely, it shows both versions side by side so you can choose.
+* **Templates:** save any note layout to the template library, start new notes from a template, and export or import whole folders as `.json` files. Administrators can publish templates to every workspace.
+* **Starter kit:** pick a workspace as the *starter kit*, and every new workspace begins with a copy of its folders and notes.
+* **Installable app (PWA):** add it to a phone's home screen for a full-screen experience without your theme's header and footer, with a guided install prompt on iPhone.
+* **Print-friendly notes:** a Print button gives you a clean copy without the buttons.
+* **Backups and migration:** export some or all workspaces to JSON from the admin screen and import them on another site. Members are re-linked by email address automatically.
+* **Automatic updates:** new versions published on GitHub Releases show up in **Dashboard → Updates** like any other plugin.
+
+## ⚙️ Administrator settings
+
+Found under **Family Notebook** in the WordPress admin menu:
+
+| Setting / tool | What it does |
+| --- | --- |
+| **App Login URL** | The page that holds the `[family_notebook_app]` shortcode. Used in invitation emails and as the installed app's start page. |
+| **Starter Kit Workspace** | New workspaces automatically receive a copy of this workspace's folders and notes. Choose *None* to start empty. |
+| **Export Backup** | Downloads the selected workspaces (folders, notes, templates and member list) as a `.json` file. |
+| **Import Data** | Restores a backup file as new workspaces. Members whose email address exists on this site are added back with their roles; you become Owner of any workspace that would otherwise have no owner. |
+| **Emergency Workspace Reassignment** | Makes any user the Owner of a workspace, for example when the original owner's account was deleted. |
+
+Templates that every workspace can see are managed under **Templates** in the admin menu (set *Template Scope* to *Global*).
+
+## 🛡️ Security and privacy
+
+* Everything lives in your own WordPress database. Nothing is sent to a third-party service, except that the recipe importer fetches the page whose URL you paste.
+* Every request requires a signed-in WordPress user, and workspace data is only returned to that workspace's members.
+* The WordPress admin bar is hidden for non-administrators so the app feels like an app.
+
+## 🗑️ Uninstalling
+
+Deactivating the plugin keeps your data. **Deleting** the plugin from the Plugins screen permanently removes all workspaces, notes, templates and settings. Export a backup first if you might want it back.
+
+## 💻 Developer guide
+
+* **Stack:** React (via `@wordpress/scripts`), the WordPress REST API (`family-notebook/v1`), two custom tables (`fn_workspaces`, `fn_workspace_members`) and two custom post types (`fn_note_page`, `fn_template`).
+* **Build:**
+
+  ```bash
+  npm install
+  npm run build     # production build into /build
+  npm start         # watch mode for development
+  ```
+
+* **Release zip (Windows):** run `build-zip.ps1` from the plugin folder. It creates `family-notebook.zip` one folder up, containing `family-notebook.php`, `readme.md`, `build/` and `assets/`.
+* **Releases and updates:** installed sites check `qrussell/family-notebook` GitHub Releases. Tag releases `vX.Y.Z`, attach the built zip as the first release asset, and put the release notes in the release body (they appear in WordPress's *View details* window). Bump the version in `family-notebook.php` and the *Stable tag* in `readme.txt` to match.
+* **Translations:** strings use `@wordpress/i18n` with the `family-notebook` text domain.
 
 ## 📜 License
 
-This plugin is licensed under the **GPLv2** (or later) license, consistent with WordPress development standards.
+GPLv2 or later, consistent with WordPress.
 
 ---
 
-### Pro-Tips for Divi Users
+### Tips for Divi and other page builders
 
-* **Shortcode Integration:** Use the `[family_notebook_app]` shortcode in any Divi Code Module.
-* **Blank Canvas:** For a truly immersive "App" experience, use a Divi Page Template that removes the header/footer, or use CSS to hide the site header when the PWA `display-mode` is `standalone`.
+* Put `[family_notebook_app]` in a Divi **Code Module** (or any text/shortcode module). The shortcode must be in the page's own content, not in a theme builder template, global header or widget, or the app won't load.
+* When the app is opened from the home screen, the plugin already hides common theme headers and footers (including Divi's). For a distraction-free page in a normal browser too, use a blank page template without a header and footer.
 
 ---
 
-*Built by [Cielocloud.org*](https://cielocloud.org)
+*Built by [Cielocloud.org](https://cielocloud.org)*
