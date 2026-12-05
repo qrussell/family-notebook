@@ -9,7 +9,18 @@
 <meta property="og:description" content="Shared grocery lists, chore charts and recipes on your own WordPress site. Free and open source.">
 <meta property="og:image" content="https://family-notebook.cielocloud.org/images/hero-desktop.png">
 <meta property="og:url" content="https://family-notebook.cielocloud.org/">
-<meta name="theme-color" content="#0f172a">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f0fdfa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#060b16" media="(prefers-color-scheme: dark)">
+<script>
+  /* Apply a saved theme choice before first paint (no flash). */
+  (function () {
+    try {
+      var t = localStorage.getItem('fn-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/icon.png">
 <style>
@@ -23,9 +34,21 @@
     --accent: #0d9488;
     --accent-strong: #0f766e;
     --accent-soft: #ccfbf1;
-    --hero-bg: #0f172a;
-    --hero-text: #f8fafc;
-    --hero-muted: #cbd5e1;
+    --hero-bg: #f0fdfa;
+    --hero-text: #0f172a;
+    --hero-muted: #334155;
+    --hero-meta: #475569;
+    --hero-line: #cbd5e1;
+    --hero-line-strong: #64748b;
+    --nav-bg: #ffffff;
+    --footer-bg: #f1f5f9;
+    --footer-text: #475569;
+    --footer-link: #0f766e;
+    --btn-bg: #0f766e;
+    --btn-text: #ffffff;
+    --btn-hover: #115e59;
+    --on-accent: #ffffff;
+    color-scheme: light;
     --shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
   }
   @media (prefers-color-scheme: dark) {
@@ -39,14 +62,21 @@
       --accent: #2dd4bf;
       --accent-strong: #5eead4;
       --accent-soft: #123d3a;
-      --hero-bg: #060b16;
+      --hero-bg: #060b16; --hero-text: #f8fafc; --hero-muted: #cbd5e1; --hero-meta: #94a3b8;
+      --hero-line: #1e293b; --hero-line-strong: #64748b; --nav-bg: #060b16; --footer-bg: #060b16;
+      --footer-text: #94a3b8; --footer-link: #cbd5e1; --btn-bg: #14b8a6; --btn-text: #04201d;
+      --btn-hover: #2dd4bf; --on-accent: #04201d; color-scheme: dark;
       --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
   }
   :root[data-theme="dark"] {
     --bg: #0b1220; --surface: #111a2e; --surface-2: #17223a; --text: #e2e8f0; --muted: #94a3b8;
     --border: #24314d; --accent: #2dd4bf; --accent-strong: #5eead4; --accent-soft: #123d3a;
-    --hero-bg: #060b16; --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    --hero-bg: #060b16; --hero-text: #f8fafc; --hero-muted: #cbd5e1; --hero-meta: #94a3b8;
+    --hero-line: #1e293b; --hero-line-strong: #64748b; --nav-bg: #060b16; --footer-bg: #060b16;
+    --footer-text: #94a3b8; --footer-link: #cbd5e1; --btn-bg: #14b8a6; --btn-text: #04201d;
+    --btn-hover: #2dd4bf; --on-accent: #04201d; color-scheme: dark;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   }
 
   * { box-sizing: border-box; }
@@ -62,13 +92,18 @@
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 
   /* Nav */
-  .nav { background: var(--hero-bg); color: var(--hero-text); }
+  .nav { background: var(--nav-bg); color: var(--hero-text); border-bottom: 1px solid var(--hero-line); }
   .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
   .brand { display: flex; align-items: center; gap: 10px; color: var(--hero-text); text-decoration: none; font-weight: 700; font-size: 18px; }
   .brand img { width: 34px; height: 34px; border-radius: 8px; }
   .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
   .nav-links a { color: var(--hero-muted); text-decoration: none; font-size: 15px; }
   .nav-links a:hover { color: var(--hero-text); }
+  .nav-right { display: flex; align-items: center; gap: 18px; }
+  .theme-toggle { display: inline-flex; align-items: center; gap: 6px; background: transparent; color: var(--hero-muted); border: 1px solid var(--hero-line-strong); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
+  .theme-toggle:hover { color: var(--hero-text); border-color: var(--hero-text); }
+  .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .theme-toggle svg { width: 16px; height: 16px; }
   @media (min-width: 860px) {
     html { scroll-padding-top: 72px; }
     .nav { position: sticky; top: 0; z-index: 50; box-shadow: 0 1px 0 rgba(255,255,255,0.08), 0 4px 16px rgba(0,0,0,0.18); }
@@ -80,13 +115,13 @@
   .hero p.lead { font-size: clamp(17px, 2vw, 20px); color: var(--hero-muted); max-width: 680px; margin: 0 0 28px; }
   .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
   .btn { display: inline-block; padding: 12px 22px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 16px; }
-  .btn-primary { background: #14b8a6; color: #04201d; }
-  .btn-primary:hover { background: #2dd4bf; }
-  .btn-ghost { border: 1px solid #334155; color: var(--hero-text); }
-  .btn-ghost:hover { border-color: #64748b; }
-  .meta { color: #94a3b8; font-size: 14px; margin-bottom: 36px; }
+  .btn-primary { background: var(--btn-bg); color: var(--btn-text); }
+  .btn-primary:hover { background: var(--btn-hover); }
+  .btn-ghost { border: 1px solid var(--hero-line-strong); color: var(--hero-text); }
+  .btn-ghost:hover { border-color: var(--hero-text); }
+  .meta { color: var(--hero-meta); font-size: 14px; margin-bottom: 36px; }
   .hero-shots { position: relative; display: grid; grid-template-columns: 1fr; gap: 16px; }
-  .hero-shots .desk { border-radius: 14px 14px 0 0; border: 1px solid #1e293b; border-bottom: 0; box-shadow: 0 -10px 40px rgba(45, 212, 191, 0.12); }
+  .hero-shots .desk { border-radius: 14px 14px 0 0; border: 1px solid var(--hero-line); border-bottom: 0; box-shadow: 0 -10px 40px rgba(45, 212, 191, 0.12); }
   .hero-shots .phone { display: none; }
   @media (min-width: 860px) {
     .hero-shots { grid-template-columns: 1fr 240px; align-items: end; }
@@ -125,7 +160,7 @@
   /* Steps */
   .steps { counter-reset: step; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
   .step { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 20px 20px; position: relative; }
-  .step::before { counter-increment: step; content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; margin-bottom: 10px; }
+  .step::before { counter-increment: step; content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 800; margin-bottom: 10px; }
   .step h3 { margin: 0 0 6px; font-size: 18px; }
   .step p { margin: 0; color: var(--muted); font-size: 15px; }
   code { background: var(--surface-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 6px; font-size: 0.92em; }
@@ -140,9 +175,9 @@
   .final { text-align: center; background: var(--hero-bg); color: var(--hero-text); }
   .final .sub { color: var(--hero-muted); margin: 0 auto 28px; }
   .final .cta { justify-content: center; }
-  footer { background: var(--hero-bg); color: #94a3b8; border-top: 1px solid #1e293b; padding: 26px 0; font-size: 14px; }
+  footer { background: var(--footer-bg); color: var(--footer-text); border-top: 1px solid var(--hero-line); padding: 26px 0; font-size: 14px; }
   footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-  footer a { color: #cbd5e1; }
+  footer a { color: var(--footer-link); }
 
   @media (max-width: 600px) {
     section { padding: 52px 0; }
@@ -155,13 +190,19 @@
 <nav class="nav" aria-label="Main">
   <div class="wrap">
     <a class="brand" href="#top"><img src="images/icon.png" alt="">Family Notebook</a>
-    <div class="nav-links">
-      <a href="#features">Features</a>
-      <a href="#recipes">Recipes</a>
-      <a href="#roles">Roles</a>
-      <a href="#get-started">Get started</a>
-      <a href="#faq">FAQ</a>
-      <a href="https://github.com/qrussell/family-notebook">GitHub</a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#recipes">Recipes</a>
+        <a href="#roles">Roles</a>
+        <a href="#get-started">Get started</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/qrussell/family-notebook">GitHub</a>
+      </div>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Color theme: match system. Click to change.">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        <span>Auto</span>
+      </button>
     </div>
   </div>
 </nav>
@@ -351,5 +392,44 @@
   </div>
 </footer>
 
+<script>
+  /* Theme toggle: Auto (follow system) -> Light -> Dark. */
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    var root = document.documentElement;
+    var order = ['auto', 'light', 'dark'];
+    var labels = { auto: 'Auto', light: 'Light', dark: 'Dark' };
+    var names = { auto: 'match system', light: 'light', dark: 'dark' };
+    var icons = {
+      auto: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>',
+      light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+      dark: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
+    };
+    function current() { return root.getAttribute('data-theme') || 'auto'; }
+    function syncThemeColor() {
+      /* Auto: each meta keeps its own media color. Forced: both use the chosen color. */
+      var t = current();
+      document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+        var isDarkMeta = (m.getAttribute('media') || '').indexOf('dark') !== -1;
+        var dark = t === 'auto' ? isDarkMeta : t === 'dark';
+        m.setAttribute('content', dark ? '#060b16' : '#f0fdfa');
+      });
+    }
+    function render() {
+      var t = current();
+      btn.querySelector('svg').innerHTML = icons[t];
+      btn.querySelector('span').textContent = labels[t];
+      btn.setAttribute('aria-label', 'Color theme: ' + names[t] + '. Click to change.');
+      syncThemeColor();
+    }
+    btn.addEventListener('click', function () {
+      var next = order[(order.indexOf(current()) + 1) % order.length];
+      if (next === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', next);
+      try { if (next === 'auto') localStorage.removeItem('fn-theme'); else localStorage.setItem('fn-theme', next); } catch (e) {}
+      render();
+    });
+    render();
+  })();
+</script>
 </body>
 </html>
