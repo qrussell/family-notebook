@@ -9,7 +9,9 @@
 <meta property="og:description" content="Shared grocery lists, chore charts and recipes on your own WordPress site. Free and open source.">
 <meta property="og:image" content="https://family-notebook.cielocloud.org/images/hero-desktop.png">
 <meta property="og:url" content="https://family-notebook.cielocloud.org/">
-<meta name="theme-color" content="#0f172a">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f0fdfa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#060b16" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/icon.png">
 <style>
@@ -23,9 +25,20 @@
     --accent: #0d9488;
     --accent-strong: #0f766e;
     --accent-soft: #ccfbf1;
-    --hero-bg: #0f172a;
-    --hero-text: #f8fafc;
-    --hero-muted: #cbd5e1;
+    --hero-bg: #f0fdfa;
+    --hero-text: #0f172a;
+    --hero-muted: #334155;
+    --hero-meta: #475569;
+    --hero-line: #cbd5e1;
+    --hero-line-strong: #64748b;
+    --nav-bg: #ffffff;
+    --footer-bg: #f1f5f9;
+    --footer-text: #475569;
+    --footer-link: #0f766e;
+    --btn-bg: #0f766e;
+    --btn-text: #ffffff;
+    --btn-hover: #115e59;
+    --on-accent: #ffffff;
     --shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
   }
   @media (prefers-color-scheme: dark) {
@@ -39,14 +52,21 @@
       --accent: #2dd4bf;
       --accent-strong: #5eead4;
       --accent-soft: #123d3a;
-      --hero-bg: #060b16;
+      --hero-bg: #060b16; --hero-text: #f8fafc; --hero-muted: #cbd5e1; --hero-meta: #94a3b8;
+      --hero-line: #1e293b; --hero-line-strong: #64748b; --nav-bg: #060b16; --footer-bg: #060b16;
+      --footer-text: #94a3b8; --footer-link: #cbd5e1; --btn-bg: #14b8a6; --btn-text: #04201d;
+      --btn-hover: #2dd4bf; --on-accent: #04201d;
       --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
   }
   :root[data-theme="dark"] {
     --bg: #0b1220; --surface: #111a2e; --surface-2: #17223a; --text: #e2e8f0; --muted: #94a3b8;
     --border: #24314d; --accent: #2dd4bf; --accent-strong: #5eead4; --accent-soft: #123d3a;
-    --hero-bg: #060b16; --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    --hero-bg: #060b16; --hero-text: #f8fafc; --hero-muted: #cbd5e1; --hero-meta: #94a3b8;
+    --hero-line: #1e293b; --hero-line-strong: #64748b; --nav-bg: #060b16; --footer-bg: #060b16;
+    --footer-text: #94a3b8; --footer-link: #cbd5e1; --btn-bg: #14b8a6; --btn-text: #04201d;
+    --btn-hover: #2dd4bf; --on-accent: #04201d;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   }
 
   * { box-sizing: border-box; }
@@ -62,7 +82,7 @@
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 
   /* Nav */
-  .nav { background: var(--hero-bg); color: var(--hero-text); }
+  .nav { background: var(--nav-bg); color: var(--hero-text); border-bottom: 1px solid var(--hero-line); }
   .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
   .brand { display: flex; align-items: center; gap: 10px; color: var(--hero-text); text-decoration: none; font-weight: 700; font-size: 18px; }
   .brand img { width: 34px; height: 34px; border-radius: 8px; }
@@ -80,13 +100,13 @@
   .hero p.lead { font-size: clamp(17px, 2vw, 20px); color: var(--hero-muted); max-width: 680px; margin: 0 0 28px; }
   .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
   .btn { display: inline-block; padding: 12px 22px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 16px; }
-  .btn-primary { background: #14b8a6; color: #04201d; }
-  .btn-primary:hover { background: #2dd4bf; }
-  .btn-ghost { border: 1px solid #334155; color: var(--hero-text); }
-  .btn-ghost:hover { border-color: #64748b; }
-  .meta { color: #94a3b8; font-size: 14px; margin-bottom: 36px; }
+  .btn-primary { background: var(--btn-bg); color: var(--btn-text); }
+  .btn-primary:hover { background: var(--btn-hover); }
+  .btn-ghost { border: 1px solid var(--hero-line-strong); color: var(--hero-text); }
+  .btn-ghost:hover { border-color: var(--hero-text); }
+  .meta { color: var(--hero-meta); font-size: 14px; margin-bottom: 36px; }
   .hero-shots { position: relative; display: grid; grid-template-columns: 1fr; gap: 16px; }
-  .hero-shots .desk { border-radius: 14px 14px 0 0; border: 1px solid #1e293b; border-bottom: 0; box-shadow: 0 -10px 40px rgba(45, 212, 191, 0.12); }
+  .hero-shots .desk { border-radius: 14px 14px 0 0; border: 1px solid var(--hero-line); border-bottom: 0; box-shadow: 0 -10px 40px rgba(45, 212, 191, 0.12); }
   .hero-shots .phone { display: none; }
   @media (min-width: 860px) {
     .hero-shots { grid-template-columns: 1fr 240px; align-items: end; }
@@ -125,7 +145,7 @@
   /* Steps */
   .steps { counter-reset: step; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
   .step { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 20px 20px; position: relative; }
-  .step::before { counter-increment: step; content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; margin-bottom: 10px; }
+  .step::before { counter-increment: step; content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 800; margin-bottom: 10px; }
   .step h3 { margin: 0 0 6px; font-size: 18px; }
   .step p { margin: 0; color: var(--muted); font-size: 15px; }
   code { background: var(--surface-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 6px; font-size: 0.92em; }
@@ -140,9 +160,9 @@
   .final { text-align: center; background: var(--hero-bg); color: var(--hero-text); }
   .final .sub { color: var(--hero-muted); margin: 0 auto 28px; }
   .final .cta { justify-content: center; }
-  footer { background: var(--hero-bg); color: #94a3b8; border-top: 1px solid #1e293b; padding: 26px 0; font-size: 14px; }
+  footer { background: var(--footer-bg); color: var(--footer-text); border-top: 1px solid var(--hero-line); padding: 26px 0; font-size: 14px; }
   footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-  footer a { color: #cbd5e1; }
+  footer a { color: var(--footer-link); }
 
   @media (max-width: 600px) {
     section { padding: 52px 0; }
