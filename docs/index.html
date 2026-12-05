@@ -12,6 +12,15 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f0fdfa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#060b16" media="(prefers-color-scheme: dark)">
+<script>
+  /* Apply a saved theme choice before first paint (no flash). */
+  (function () {
+    try {
+      var t = localStorage.getItem('fn-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/icon.png">
 <style>
@@ -39,6 +48,7 @@
     --btn-text: #ffffff;
     --btn-hover: #115e59;
     --on-accent: #ffffff;
+    color-scheme: light;
     --shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
   }
   @media (prefers-color-scheme: dark) {
@@ -55,7 +65,7 @@
       --hero-bg: #060b16; --hero-text: #f8fafc; --hero-muted: #cbd5e1; --hero-meta: #94a3b8;
       --hero-line: #1e293b; --hero-line-strong: #64748b; --nav-bg: #060b16; --footer-bg: #060b16;
       --footer-text: #94a3b8; --footer-link: #cbd5e1; --btn-bg: #14b8a6; --btn-text: #04201d;
-      --btn-hover: #2dd4bf; --on-accent: #04201d;
+      --btn-hover: #2dd4bf; --on-accent: #04201d; color-scheme: dark;
       --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
   }
@@ -65,7 +75,7 @@
     --hero-bg: #060b16; --hero-text: #f8fafc; --hero-muted: #cbd5e1; --hero-meta: #94a3b8;
     --hero-line: #1e293b; --hero-line-strong: #64748b; --nav-bg: #060b16; --footer-bg: #060b16;
     --footer-text: #94a3b8; --footer-link: #cbd5e1; --btn-bg: #14b8a6; --btn-text: #04201d;
-    --btn-hover: #2dd4bf; --on-accent: #04201d;
+    --btn-hover: #2dd4bf; --on-accent: #04201d; color-scheme: dark;
     --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   }
 
@@ -89,6 +99,11 @@
   .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
   .nav-links a { color: var(--hero-muted); text-decoration: none; font-size: 15px; }
   .nav-links a:hover { color: var(--hero-text); }
+  .nav-right { display: flex; align-items: center; gap: 18px; }
+  .theme-toggle { display: inline-flex; align-items: center; gap: 6px; background: transparent; color: var(--hero-muted); border: 1px solid var(--hero-line-strong); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
+  .theme-toggle:hover { color: var(--hero-text); border-color: var(--hero-text); }
+  .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .theme-toggle svg { width: 16px; height: 16px; }
   @media (min-width: 860px) {
     html { scroll-padding-top: 72px; }
     .nav { position: sticky; top: 0; z-index: 50; box-shadow: 0 1px 0 rgba(255,255,255,0.08), 0 4px 16px rgba(0,0,0,0.18); }
@@ -175,13 +190,19 @@
 <nav class="nav" aria-label="Main">
   <div class="wrap">
     <a class="brand" href="#top"><img src="images/icon.png" alt="">Family Notebook</a>
-    <div class="nav-links">
-      <a href="#features">Features</a>
-      <a href="#recipes">Recipes</a>
-      <a href="#roles">Roles</a>
-      <a href="#get-started">Get started</a>
-      <a href="#faq">FAQ</a>
-      <a href="https://github.com/qrussell/family-notebook">GitHub</a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#recipes">Recipes</a>
+        <a href="#roles">Roles</a>
+        <a href="#get-started">Get started</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/qrussell/family-notebook">GitHub</a>
+      </div>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Color theme: match system. Click to change.">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        <span>Auto</span>
+      </button>
     </div>
   </div>
 </nav>
@@ -371,5 +392,44 @@
   </div>
 </footer>
 
+<script>
+  /* Theme toggle: Auto (follow system) -> Light -> Dark. */
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    var root = document.documentElement;
+    var order = ['auto', 'light', 'dark'];
+    var labels = { auto: 'Auto', light: 'Light', dark: 'Dark' };
+    var names = { auto: 'match system', light: 'light', dark: 'dark' };
+    var icons = {
+      auto: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>',
+      light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+      dark: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
+    };
+    function current() { return root.getAttribute('data-theme') || 'auto'; }
+    function syncThemeColor() {
+      /* Auto: each meta keeps its own media color. Forced: both use the chosen color. */
+      var t = current();
+      document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+        var isDarkMeta = (m.getAttribute('media') || '').indexOf('dark') !== -1;
+        var dark = t === 'auto' ? isDarkMeta : t === 'dark';
+        m.setAttribute('content', dark ? '#060b16' : '#f0fdfa');
+      });
+    }
+    function render() {
+      var t = current();
+      btn.querySelector('svg').innerHTML = icons[t];
+      btn.querySelector('span').textContent = labels[t];
+      btn.setAttribute('aria-label', 'Color theme: ' + names[t] + '. Click to change.');
+      syncThemeColor();
+    }
+    btn.addEventListener('click', function () {
+      var next = order[(order.indexOf(current()) + 1) % order.length];
+      if (next === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', next);
+      try { if (next === 'auto') localStorage.removeItem('fn-theme'); else localStorage.setItem('fn-theme', next); } catch (e) {}
+      render();
+    });
+    render();
+  })();
+</script>
 </body>
 </html>
