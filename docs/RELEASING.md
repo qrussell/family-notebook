@@ -30,6 +30,8 @@ Both run `bin/build-zip.sh`, so the zips have the same contents.
 
 The build fails if the tag doesn't match the `Version:` header.
 
+4. After the tag is pushed, update the website in a separate MR: set `data-version` on `<html>` in `docs/index.html` to the new version (every version shown on the page is filled from it). The `site-version` CI job flags the page when it differs from the latest tag. The site is live as soon as that MR merges.
+
 To build a zip locally, run `bin/build-zip.sh` on Linux, macOS or Git Bash, or `build-zip.ps1` on Windows.
 
 ## One-time setup
