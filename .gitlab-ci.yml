@@ -40,6 +40,19 @@ build:
       - dist/
     expire_in: 30 days
 
+site-version:
+  stage: build
+  image: node:22-bookworm
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables:
+    GIT_DEPTH: "0"
+  # Flags a website that lags a release (or runs ahead of it) without blocking the pipeline.
+  allow_failure: true
+  script:
+    - bin/check-site-version.sh
+
 release:
   stage: release
   image: registry.gitlab.com/gitlab-org/release-cli:latest
