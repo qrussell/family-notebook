@@ -18,4 +18,9 @@ if [ "$PAGE" != "$TAG" ]; then
     echo "docs/index.html shows $PAGE but the latest release tag is v$TAG. Update data-version on <html>." >&2
     exit 1
 fi
-echo "Website version $PAGE matches the latest tag."
+GUIDE="$(sed -n 's/.*<html[^>]*data-version="\([^"]*\)".*/\1/p' docs/guide/index.html | head -n1)"
+if [ "$GUIDE" != "$PAGE" ]; then
+    echo "docs/guide/index.html shows '$GUIDE' but docs/index.html shows $PAGE. Run: python3 bin/build-guide-page.py" >&2
+    exit 1
+fi
+echo "Website version $PAGE (home page and user guide) matches the latest tag."
