@@ -156,9 +156,9 @@ export const uiStyles = `
 .fn-btn:active { transform: scale(.97); }
 .fn-btn:disabled { opacity: .55; cursor: default; }
 .fn-btn-primary { background: var(--fn-accent); color: var(--fn-accent-text); border-color: transparent; box-shadow: 0 1px 2px rgba(15,23,42,.12); }
-.fn-btn-primary:hover { background: var(--fn-accent); filter: brightness(1.07); border-color: transparent; }
+.fn-btn.fn-btn-primary:hover { background: var(--fn-accent); filter: brightness(1.07); border-color: transparent; }
 .fn-btn-danger { color: #dc2626; border-color: #fecaca; }
-.fn-btn-danger:hover { background: #fef2f2; border-color: #fca5a5; }
+.fn-btn.fn-btn-danger:hover { background: #fef2f2; border-color: #fca5a5; }
 .fn-btn-block { width: 100%; }
 .fn-btn-lg { min-height: 48px; font-size: 16px; }
 .fn-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; border: none; background: transparent; color: inherit; cursor: pointer; transition: background .15s, transform .1s; flex-shrink: 0; padding: 0; }
