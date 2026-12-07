@@ -3,7 +3,7 @@ Contributors: qrussell, cielocloud
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.1.6
+Stable tag: 1.1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,11 @@ Family Notebook is a private, centralized notebook for your family. It functions
 3. Place the `[family_notebook_app]` shortcode on a page to render the app.
 
 == Changelog ==
+
+= 1.1.7 =
+* Fix: Changes by another user no longer show a popup or force the open note into edit mode; they merge and save quietly.
+* Fix: Ticking several items quickly no longer causes conflicts, and someone else's note rename is no longer undone.
+* Fix: Merging keeps page and block setting changes from both people.
 
 = 1.1.6 =
 * Feature: Optional offline mode. Admins enable it; each person turns it on per device after a notice that data is stored locally.

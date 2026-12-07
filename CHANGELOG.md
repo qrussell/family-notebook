@@ -2,6 +2,18 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## 1.1.7 (2026-12-07)
+
+Shared notes now update quietly when someone else changes them.
+
+### Fixes
+
+- **No more popup or forced edit mode.** When someone else changed a note you were viewing, ticking an item could show a "Changes from another user were automatically merged safely!" popup and switch the note into Edit Layout. Both sets of changes are now combined and saved quietly, and the note stays in view mode.
+- **Quick taps save reliably.** Ticking several items in a row no longer trips over your own earlier taps.
+- **Renames are kept.** A note renamed by someone else now shows up on the next refresh, and your next tick no longer changes the name back.
+- **Same item changed by two people.** If you and someone else change the very same item at the same moment while viewing, their version is shown with a short notice. The Edit Conflict screen is now only for clashes while you are editing the layout.
+- **Merging keeps more of your changes.** A renamed page or a changed block setting is kept when it is combined with someone else's edits, including offline edits that sync later.
+
 ## 1.1.6 (2026-12-07)
 
 Adds an optional offline mode, so your lists still open in the back of the grocery store or anywhere the signal drops.
