@@ -5,6 +5,7 @@ import { RichTextBlock, ChecklistBlock, ChoreChartBlock, RecipePrepBlock } from 
 import { mergeNoteTabs, toTabs } from '../offline/merge';
 import * as offline from '../offline';
 import { setLeaveGuard } from '../nav';
+import PageTabs, { pageTabStyles, pageChipStyles } from './PageTabs';
 
 const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, onNoteCreated, onNoteUpdated, onTemplateSaved, canEdit = true }) => {
     const [title, setTitle] = useState('');
@@ -315,7 +316,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     };
 
     const handleDuplicateTab = (tabId, e) => {
-        e.stopPropagation();
+        if (e) e.stopPropagation();
         if (!canEdit) return; 
         const tabToCopy = tabs.find(t => t.id === tabId);
         if (!tabToCopy) return;
@@ -350,11 +351,13 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
 
     const handleRenameTab = (tabId, newTitle) => {
         if (!canEdit) return;
-        setTabs(tabs.map(t => t.id === tabId ? { ...t, title: newTitle } : t));
+        const updatedTabs = tabs.map(t => t.id === tabId ? { ...t, title: newTitle } : t);
+        setTabs(updatedTabs);
+        if (!isEditMode) silentAutoSave(updatedTabs);
     };
     
     const handleDeleteTab = (tabId, e) => {
-        e.stopPropagation();
+        if (e) e.stopPropagation();
         if (!canEdit) return;
         if (tabs.length === 1) return alert(__('You must have at least one page.', 'family-notebook'));
         if (!window.confirm(__('Delete this entire page and all its blocks?', 'family-notebook'))) return;
@@ -366,7 +369,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     };
     
     const handleMoveTab = (tabId, direction, e) => {
-        e.stopPropagation();
+        if (e) e.stopPropagation();
         if (!canEdit) return;
         
         const currentIndex = tabs.findIndex(t => t.id === tabId);
@@ -493,6 +496,8 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
             
             <style>{`
+                ${pageTabStyles}
+                ${pageChipStyles}
                 /* GLOBAL BOX SIZING FIX FOR ALL BLOCKS */
                 .fn-print-zone, .fn-print-zone * {
                     box-sizing: border-box !important;
@@ -518,13 +523,6 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                         padding-right: 0 !important;
                         margin-left: 0 !important;
                         margin-right: 0 !important;
-                    }
-                    .fn-tab-bar { 
-                        border-radius: 0 !important; 
-                        padding-left: 5px !important; 
-                        padding-right: 5px !important; 
-                        border-left: none !important;
-                        border-right: none !important;
                     }
                     .fn-note-title-view { display: none; }
                     .fn-print-zone h2, .fn-print-zone input[placeholder="Untitled Note"] { 
@@ -564,36 +562,18 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                     <h2 className="fn-note-title-view" style={{ fontSize: '28px', margin: '0 0 20px 0', color: '#0f172a' }}>{title}</h2>
                 )}
                 
-                <div className="fn-hide-print fn-tab-bar" style={{ display: 'flex', borderBottom: '2px solid #e2e8f0', marginBottom: '20px', overflowX: 'auto', backgroundColor: '#f8fafc', borderRadius: '8px 8px 0 0' }}>
-                    {tabs.map((tab, index) => (
-                        <div key={tab.id} onClick={() => setActiveTabId(tab.id)} style={{ padding: '12px 20px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: activeTabId === tab.id ? 'white' : 'transparent', borderTop: activeTabId === tab.id ? `3px solid ${workspaceColor}` : '3px solid transparent', borderRight: '1px solid #e2e8f0', fontWeight: activeTabId === tab.id ? 'bold' : 'normal', color: activeTabId === tab.id ? '#0f172a' : '#64748b' }}>
-                            <input 
-                                value={tab.title} 
-                                onChange={(e) => handleRenameTab(tab.id, e.target.value)} 
-                                onBlur={() => { if (!isEditMode) silentAutoSave(tabs); }}
-                                onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
-                                readOnly={!canEdit}
-                                style={{ border: 'none', background: 'transparent', outline: 'none', width: `${Math.max(tab.title.length, 6)}ch`, color: 'inherit', fontWeight: 'inherit', fontSize: '14px' }} 
-                            />
-                            
-                            {canEdit && activeTabId === tab.id && index > 0 && (
-                                <button onClick={(e) => handleMoveTab(tab.id, 'left', e)} title={__("Move Left", 'family-notebook')} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '0 2px', fontSize: '16px' }}>&larr;</button>
-                            )}
-                            {canEdit && activeTabId === tab.id && index < tabs.length - 1 && (
-                                <button onClick={(e) => handleMoveTab(tab.id, 'right', e)} title={__("Move Right", 'family-notebook')} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '0 2px', fontSize: '16px' }}>&rarr;</button>
-                            )}
+                <PageTabs
+                    tabs={tabs}
+                    activeTabId={activeTab ? activeTab.id : null}
+                    onSelect={setActiveTabId}
+                    canEdit={canEdit}
+                    onRename={handleRenameTab}
+                    onMove={(id, dir) => handleMoveTab(id, dir)}
+                    onDuplicate={(id) => handleDuplicateTab(id)}
+                    onDelete={(id) => handleDeleteTab(id)}
+                    onAdd={handleAddTab}
+                />
 
-                            {canEdit && (
-                                <>
-                                <button onClick={(e) => handleDuplicateTab(tab.id, e)} title={__("Duplicate Page", 'family-notebook')} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '0 4px', fontSize: '16px' }}>⎘</button>
-                                {tabs.length > 1 && <button onClick={(e) => handleDeleteTab(tab.id, e)} title={__("Delete Page", 'family-notebook')} style={{ background: 'none', border: 'none', color: '#cbd5e1', cursor: 'pointer', padding: '0 4px', fontSize: '16px' }}>&times;</button>}
-                                </>
-                            )}
-                        </div>
-                    ))}
-                    {canEdit && <button onClick={handleAddTab} style={{ background: 'none', border: 'none', color: workspaceColor, cursor: 'pointer', padding: '0 20px', fontWeight: 'bold', fontSize: '14px' }}>+ {__('Add Page', 'family-notebook')}</button>}
-                </div>
-                
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '40px' }}>
                     {activeBlocks.map((block, index) => (
                         <div key={block.id} style={{ position: 'relative' }}>
