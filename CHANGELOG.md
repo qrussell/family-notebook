@@ -2,6 +2,16 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## 1.1.9 (2026-12-07)
+
+Page tabs inside a note are easier to use on phones.
+
+### New
+
+- **Tap to open, press and hold for options.** Tapping a page tab now just opens that page. Press and hold a tab (or tap the ⋯ on the open tab, or right-click on a computer) to rename, move, duplicate or delete it. Renaming uses its own box instead of typing into the tab.
+- **Tabs made for phones.** On a phone the tabs are large rounded buttons in one row that slides sideways, and the open page scrolls into view.
+- **Pages list.** A new Pages button shows every page of the note. Tap a page to jump to it, or tap Reorder to move pages up and down; each move is saved straight away.
+
 ## 1.1.8 (2026-12-07)
 
 The app is easier to get around on phones and looks cleaner on desktop.
