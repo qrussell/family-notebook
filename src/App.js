@@ -3,10 +3,19 @@ import { useState, useEffect } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import WorkspaceList from './components/WorkspaceList';
 import WorkspaceView from './components/WorkspaceView';
+import { OfflineToggleButton, OfflinePrompt, OfflineDialog, OfflineStatusBar, offlineStyles } from './components/OfflineBar';
+import * as offline from './offline';
 
 // Register the REST nonce once at module load (calling apiFetch.use inside the
 // component re-registered the middleware on every render).
-apiFetch.use(apiFetch.createNonceMiddleware(window.fnAppConfig?.nonce || ''));
+// WordPress core already sets one up (and refreshes it when it expires, e.g. after a
+// long time offline); a second one would keep sending the expired nonce.
+if (!apiFetch.nonceMiddleware) {
+    apiFetch.use(apiFetch.createNonceMiddleware(window.fnAppConfig?.nonce || ''));
+}
+// Registered last so it runs first: answers from the device copy when offline.
+apiFetch.use(offline.offlineMiddleware);
+offline.init();
 
 // NEW: iOS Detection Helpers
 const isIos = () => {
@@ -23,6 +32,7 @@ const App = () => {
     // NEW: iOS Install Modal State
     const [showInstallModal, setShowInstallModal] = useState(false);
     const [needsIosInstallPrompt, setNeedsIosInstallPrompt] = useState(false);
+    const [showOfflineDialog, setShowOfflineDialog] = useState(false);
 
     // Fetch existing data on load
     useEffect(() => {
@@ -115,11 +125,14 @@ const App = () => {
                     box-shadow: 0 10px 25px rgba(0,0,0,0.2);
                     animation: slideUp 0.3s ease-out forwards;
                 }
+                ${offlineStyles}
                 @keyframes slideUp {
                     from { transform: translateY(100%); opacity: 0; }
                     to { transform: translateY(0); opacity: 1; }
                 }
             `}</style>
+
+            <OfflineStatusBar />
 
             {!activeWorkspace && (
                 <div className="fn-app-header-padding" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #e2e8f0', paddingBottom: '10px', marginBottom: '20px' }}>
@@ -127,12 +140,15 @@ const App = () => {
                         {__('Family Notebook', 'family-notebook')}
                     </h1>
                     
-                    {/* NEW: iOS Install Button renders in the top right corner */}
-                    {needsIosInstallPrompt && (
-                        <button className="fn-ios-install-btn" onClick={() => setShowInstallModal(true)}>
-                            📱 {__('Install App', 'family-notebook')}
-                        </button>
-                    )}
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                        <OfflineToggleButton onClick={() => setShowOfflineDialog(true)} />
+                        {/* NEW: iOS Install Button renders in the top right corner */}
+                        {needsIosInstallPrompt && (
+                            <button className="fn-ios-install-btn" onClick={() => setShowInstallModal(true)}>
+                                📱 {__('Install App', 'family-notebook')}
+                            </button>
+                        )}
+                    </div>
                 </div>
             )}
             
@@ -146,6 +162,7 @@ const App = () => {
                     />
                 ) : (
                     <div className="fn-app-list-padding">
+                        <OfflinePrompt onOpen={() => setShowOfflineDialog(true)} />
                         <WorkspaceList 
                             workspaces={workspaces} 
                             onSelect={(workspace) => setActiveWorkspace(workspace)} 
@@ -154,6 +171,8 @@ const App = () => {
                     </div>
                 )
             )}
+
+            {showOfflineDialog && <OfflineDialog onClose={() => setShowOfflineDialog(false)} />}
 
             {/* NEW: iOS Install Modal Overlay */}
             {showInstallModal && (

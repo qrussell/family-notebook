@@ -67,6 +67,8 @@ Open **Family Notebook** in the admin menu. (There's a screenshot of this screen
 
 * **App Login URL:** paste the URL of your app page and save. Invitation emails link here, and the installed phone app opens here. If you skip this, links point to your site's home page instead.
 * **Starter Kit Workspace:** choose a workspace whose folders and notes are copied into every **new** workspace. This is a handy way to give each family a ready-made grocery list, chore chart and so on. Choose *None (Start Empty)* to turn it off. Existing workspaces are not changed.
+* **Offline Use:** tick *Let people use the app without a connection* to let each person keep a copy on their device (see [Using the app offline](#using-the-app-offline)). It is off until you turn it on. Turning it off later removes the copy from each device the next time the app opens there.
+* **Offline Notice:** the message people see before they turn offline use on, telling them their data will be stored on the device. Leave it empty to use the built-in wording.
 
 ### A tip for a cleaner look
 
@@ -344,6 +346,23 @@ Family Notebook is built for several people using the same notes at once.
   * **Cancel (Keep Editing)** to go back and adjust before saving.
 
 Sending recipe ingredients to a list is merge-safe too. If the list changes at the same moment, the app re-reads it and tries again.
+
+### Using the app offline
+
+If your administrator allows it, you can keep Family Notebook on your phone or computer so it still works in the back of the grocery store or anywhere the signal drops.
+
+1. On the workspace screen, tap **Set up offline use** (or the **Use offline** button at the top).
+2. Read the notice: your notebooks will be stored locally on this device. Only do this on a device you trust.
+3. Tap **Store data on this device**. The button changes to **✓ Available offline**.
+
+What happens then:
+
+* **With a connection** the app works as usual and keeps the device copy up to date. If the connection is slow, it shows the device copy straight away instead of waiting.
+* **Without a connection** the app opens from the device copy. You can read every note and tick, edit and add items in your notes. A bar at the top says *Offline* and how many notes are waiting to sync.
+* **When the connection returns** your changes are sent automatically and combined with anything other people changed meanwhile, the same way as the automatic merge above. If someone changed the very same item, the bar names the note; open it to see the **Edit Conflict** screen and choose what to keep.
+* Creating or deleting folders, notes and workspaces, managing members and importing recipes need a connection.
+
+To stop, tap **✓ Available offline** and then **Turn off and delete local copy**. Logging out also deletes the copy from the device. Changes that have not synced yet are lost if you log out or turn it off while offline, so reconnect first.
 
 ---
 

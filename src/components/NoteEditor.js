@@ -2,57 +2,8 @@ import { __ } from '@wordpress/i18n';
 import { useState, useEffect } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { RichTextBlock, ChecklistBlock, ChoreChartBlock, RecipePrepBlock } from './Blocks';
-
-// --- DEEP MERGE HELPER FUNCTION ---
-function mergeArrayById(baseArray, localArray, serverArray) {
-    const mergedArray = [];
-    const conflicts = [];
-
-    const allIds = new Set([
-        ...(baseArray || []).map(item => item.id),
-        ...(localArray || []).map(item => item.id),
-        ...(serverArray || []).map(item => item.id)
-    ]);
-
-    allIds.forEach(id => {
-        const base = (baseArray || []).find(item => item.id === id);
-        const local = (localArray || []).find(item => item.id === id);
-        const server = (serverArray || []).find(item => item.id === id);
-
-        const strBase = JSON.stringify(base || null);
-        const strLocal = JSON.stringify(local || null);
-        const strServer = JSON.stringify(server || null);
-
-        // No changes, or both deleted cleanly
-        if (strLocal === strBase && strServer === strBase) {
-            if (base) mergedArray.push(base);
-            return;
-        }
-
-        // Only Local (User 1) changed/added/deleted
-        if (strServer === strBase && strLocal !== strBase) {
-            if (local) mergedArray.push(local);
-            return;
-        }
-
-        // Only Server (User 2) changed/added/deleted
-        if (strLocal === strBase && strServer !== strBase) {
-            if (server) mergedArray.push(server);
-            return;
-        }
-
-        // Both changed it to the exact same thing
-        if (strLocal === strServer) {
-            if (local) mergedArray.push(local);
-            return;
-        }
-
-        // HARD CONFLICT on this specific item
-        conflicts.push({ id, localItem: local, serverItem: server, baseItem: base });
-    });
-
-    return { mergedArray: mergedArray.filter(Boolean), conflicts };
-}
+import { mergeNoteTabs, toTabs } from '../offline/merge';
+import * as offline from '../offline';
 
 const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, onNoteCreated, onNoteUpdated, onTemplateSaved, canEdit = true }) => {
     const [title, setTitle] = useState('');
@@ -94,9 +45,36 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                     setIsEditMode(true);
                 }
                 setIsLoading(false);
+                // Offline edits to this note that could not be merged automatically.
+                return offline.getConflict(Number(noteId)).then(openOfflineConflict);
             })
             .catch(console.error);
     }, [noteId, canEdit]);
+
+    // --- OFFLINE SYNC EVENTS ---
+    useEffect(() => {
+        const onSynced = (e) => {
+            const d = e.detail;
+            if (d.noteId !== Number(noteId) || d.stillPending) return;
+            if (!d.merged) {
+                setLastModified(d.lastModified);
+            } else if (!isEditMode && !isMergeMode) {
+                const merged = toTabs(d.content);
+                setTabs(merged);
+                setBaseTabs(merged);
+                setLastModified(d.lastModified);
+            }
+        };
+        const onConflict = (e) => {
+            if (e.detail.noteId === Number(noteId)) offline.getConflict(Number(noteId)).then(openOfflineConflict);
+        };
+        window.addEventListener('fn-offline-synced', onSynced);
+        window.addEventListener('fn-offline-conflict', onConflict);
+        return () => {
+            window.removeEventListener('fn-offline-synced', onSynced);
+            window.removeEventListener('fn-offline-conflict', onConflict);
+        };
+    }, [noteId, isEditMode, isMergeMode]);
 
     // --- SMART POLLING SYNC ---
     useEffect(() => {
@@ -128,65 +106,24 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     const activeTab = tabs.find(t => t.id === activeTabId) || tabs[0];
     const activeBlocks = activeTab ? (activeTab.blocks || []) : [];
 
+    // Show this device's unsynced version against the server's in the merge screen.
+    const openOfflineConflict = (conflict) => {
+        if (!conflict || !canEdit) return;
+        const local = toTabs(conflict.content);
+        const base = toTabs(conflict.baseContent);
+        if (!local.length) return;
+        setTabs(local);
+        setBaseTabs(base);
+        setLastModified(conflict.baseLastModified);
+        setActiveTabId(local[0].id);
+        setIsEditMode(true);
+        handleConflictResponse({ server_blocks: { tabs: conflict.serverTabs || [] }, db_modified: conflict.dbModified }, base, local, conflict.title || title);
+    };
+
     // --- CONFLICT RESOLUTION BRAIN ---
-    const handleConflictResponse = (errData) => {
+    const handleConflictResponse = (errData, base = baseTabs, local = tabs, noteTitle = title) => {
         const serverTabs = errData.server_blocks?.tabs || [];
-        const dbModified = errData.db_modified;
-
-        const tabMergeResult = mergeArrayById(baseTabs, tabs, serverTabs);
-        const finalMergedTabs = [];
-        const finalConflicts = [];
-
-        // Push easily merged tabs
-        tabMergeResult.mergedArray.forEach(t => finalMergedTabs.push(t));
-
-        // Dig into tab conflicts to see if we can deep merge the blocks inside them
-        tabMergeResult.conflicts.forEach(tabConflict => {
-            const { localItem: localTab, serverItem: serverTab, baseItem: baseTab } = tabConflict;
-
-            if (localTab && serverTab && localTab.blocks && serverTab.blocks) {
-                const blockMergeResult = mergeArrayById(baseTab?.blocks || [], localTab.blocks, serverTab.blocks);
-                const finalMergedBlocks = [...blockMergeResult.mergedArray];
-
-                // Dig into block conflicts to see if we can deep merge the lists/items inside them
-                blockMergeResult.conflicts.forEach(blockConflict => {
-                    const { localItem: localBlock, serverItem: serverBlock, baseItem: baseBlock } = blockConflict;
-
-                    if (localBlock?.type === 'checklist' && serverBlock?.type === 'checklist') {
-                        const itemMergeResult = mergeArrayById(baseBlock?.items || [], localBlock.items || [], serverBlock.items || []);
-                        if (itemMergeResult.conflicts.length === 0) {
-                            finalMergedBlocks.push({ ...serverBlock, items: itemMergeResult.mergedArray });
-                            return; // Conflict resolved!
-                        }
-                    }
-
-                    if (localBlock?.type === 'recipe-prep' && serverBlock?.type === 'recipe-prep') {
-                        const ingMergeResult = mergeArrayById(baseBlock?.ingredients || [], localBlock.ingredients || [], serverBlock.ingredients || []);
-                        if (ingMergeResult.conflicts.length === 0) {
-                            finalMergedBlocks.push({ ...serverBlock, ingredients: ingMergeResult.mergedArray });
-                            return; // Conflict resolved!
-                        }
-                    }
-
-                    if (localBlock?.type === 'chore-chart' && serverBlock?.type === 'chore-chart') {
-                        const rowMergeResult = mergeArrayById(baseBlock?.rows || [], localBlock.rows || [], serverBlock.rows || []);
-                        if (rowMergeResult.conflicts.length === 0) {
-                            finalMergedBlocks.push({ ...serverBlock, rows: rowMergeResult.mergedArray });
-                            return; // Conflict resolved!
-                        }
-                    }
-                    
-                    finalConflicts.push({ type: 'block', conflict: blockConflict });
-                });
-
-                if (finalConflicts.length === 0) {
-                    finalMergedTabs.push({ ...serverTab, blocks: finalMergedBlocks });
-                    return; // Tab Conflict resolved!
-                }
-            }
-
-            finalConflicts.push({ type: 'tab', conflict: tabConflict });
-        });
+        const { tabs: finalMergedTabs, conflicts: finalConflicts } = mergeNoteTabs(base, local, serverTabs);
 
         if (finalConflicts.length === 0) {
             // SUCCESS! No hard conflicts. Auto-Save the magically merged result!
@@ -198,7 +135,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
             apiFetch({
                 path: `/family-notebook/v1/notes/${noteId}`,
                 method: 'PUT',
-                data: { title: title, content: { tabs: finalMergedTabs } } // null last_modified = overwrite
+                data: { title: noteTitle, content: { tabs: finalMergedTabs } } // null last_modified = overwrite
             }).then(res => setLastModified(res.last_modified)).catch(console.error);
         } else {
             // HARD CONFLICT DETECTED - Show UI
@@ -445,7 +382,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                 </div>
 
                 <div style={{ marginTop: '20px', display: 'flex', gap: '15px', flexWrap: 'wrap' }}>
-                    <button onClick={() => window.location.reload()} style={{ padding: '10px 20px', background: 'white', border: '1px solid #cbd5e1', color: '#475569', cursor: 'pointer', borderRadius: '4px', fontWeight: 'bold' }}>
+                    <button onClick={() => offline.discard(Number(noteId)).then(() => window.location.reload())} style={{ padding: '10px 20px', background: 'white', border: '1px solid #cbd5e1', color: '#475569', cursor: 'pointer', borderRadius: '4px', fontWeight: 'bold' }}>
                         {__('Discard My Changes & Reload', 'family-notebook')}
                     </button>
                     <button onClick={() => { setIsMergeMode(false); handleSave(true); }} style={{ padding: '10px 20px', background: '#e11d48', color: 'white', border: 'none', cursor: 'pointer', borderRadius: '4px', fontWeight: 'bold' }}>
