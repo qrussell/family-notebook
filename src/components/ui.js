@@ -177,10 +177,25 @@ export const uiStyles = `
 .fn-appbar-btn:hover { background: rgba(255,255,255,.28); }
 .fn-appbar.is-light .fn-appbar-btn { background: rgba(0,0,0,.07); }
 .fn-appbar.is-light .fn-appbar-btn:hover { background: rgba(0,0,0,.12); }
-.fn-crumbs { display: flex; align-items: center; flex-wrap: nowrap; gap: 2px; min-width: 0; font-size: 13px; opacity: .9; }
-.fn-crumb { background: none; border: none; color: inherit; padding: 2px 4px; border-radius: 6px; cursor: pointer; font-size: 13px; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.fn-crumbs { display: flex; align-items: center; flex-wrap: nowrap; gap: 2px; min-width: 0; font-size: 13px; opacity: .95; margin-left: -4px; }
+.fn-crumb { background: none; border: none; color: inherit; padding: 2px 6px; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(255,255,255,.35); text-underline-offset: 3px; border-radius: 6px; cursor: pointer; font-size: 13px; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 .fn-crumb:hover { background: rgba(255,255,255,.18); text-decoration: underline; }
 .fn-crumb-sep { opacity: .6; display: inline-flex; }
+
+/* Labeled back button in the app bar */
+.fn-back-pill { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; max-width: 220px; padding: 6px 12px 6px 6px; border: none; border-radius: 999px; background: rgba(255,255,255,.2); color: inherit; font-weight: 600; font-size: 15px; cursor: pointer; flex-shrink: 0; transition: background .15s, transform .1s; }
+.fn-back-pill:active { transform: scale(.96); }
+.fn-appbar.is-light .fn-back-pill { background: rgba(0,0,0,.08); }
+.fn-back-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) { .fn-back-pill:hover { background: rgba(255,255,255,.32); } .fn-appbar.is-light .fn-back-pill:hover { background: rgba(0,0,0,.14); } }
+
+/* Phone breadcrumb trail under the app bar */
+.fn-trail { display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; margin: -4px 0 14px; white-space: nowrap; }
+.fn-trail::-webkit-scrollbar { display: none; }
+.fn-trail button { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; min-width: 36px; justify-content: center; padding: 4px 10px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; border: none; border-radius: 999px; background: #eef2f7; color: #334155; font-size: 14px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+.fn-trail button:active { background: #e2e8f0; }
+.fn-trail-here { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; font-size: 14px; font-weight: 700; color: var(--fn-ink); flex-shrink: 0; }
+.fn-trail-sep { color: #94a3b8; display: inline-flex; flex-shrink: 0; }
 
 /* Layout */
 .fn-layout { display: flex; gap: 20px; margin-top: 16px; align-items: flex-start; }
@@ -299,6 +314,8 @@ export const uiStyles = `
 
 /* Phones */
 @media (max-width: 767px) {
+    .fn-back-pill { max-width: 42%; font-size: 14px; }
+    .fn-appbar-title h2 { font-size: 18px !important; }
     .fn-appbar { min-height: 56px; padding: 6px 6px 6px 4px; padding-top: max(6px, env(safe-area-inset-top)); }
     .fn-body-mobile { padding: 16px 14px calc(110px + env(safe-area-inset-bottom)); }
     .fn-section-head h3 { font-size: 22px !important; }

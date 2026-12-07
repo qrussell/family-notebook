@@ -453,7 +453,6 @@ const WorkspaceView = ({ workspace, onBack }) => {
 
     // Title and "up one level" label for the app bar.
     const barTitle = activeNote ? activeNote.title : selectedFolder ? selectedFolder.title : workspace.name;
-    const barSub = activeNote && selectedFolder ? selectedFolder.title : selectedFolder ? workspace.name : null;
     const backLabel = activeNote && selectedFolder ? selectedFolder.title : selectedFolder ? workspace.name : __('Workspaces', 'family-notebook');
 
     // --- PIECES ---
@@ -624,15 +623,12 @@ const WorkspaceView = ({ workspace, onBack }) => {
 
             {/* APP BAR: back, where you are, workspace actions */}
             <header className={`fn-appbar fn-hide-print ${isLightHeader ? 'is-light' : ''}`}>
-                <button type="button" className="fn-icon-btn" onClick={goBack} aria-label={sprintf(__('Back to %s', 'family-notebook'), backLabel)} title={sprintf(__('Back to %s', 'family-notebook'), backLabel)}>
-                    {Icon.back(24)}
+                <button type="button" className="fn-back-pill" onClick={goBack} aria-label={sprintf(__('Back to %s', 'family-notebook'), backLabel)} title={sprintf(__('Back to %s', 'family-notebook'), backLabel)}>
+                    {Icon.back(20)}<span className="fn-back-label">{backLabel}</span>
                 </button>
                 <div className="fn-appbar-title">
                     {isMobile ? (
-                        <>
-                            {barSub && <span className="fn-appbar-sub">{barSub}</span>}
-                            <h2>{barTitle}</h2>
-                        </>
+                        <h2>{barTitle}</h2>
                     ) : (
                         <>
                             <nav className="fn-crumbs" aria-label={__('Breadcrumb', 'family-notebook')}>
@@ -658,6 +654,19 @@ const WorkspaceView = ({ workspace, onBack }) => {
 
             {isMobile ? (
                 <div key={viewKey} className={`fn-body-mobile ${viewAnim}`}>
+                    {selectedFolder && (
+                        <nav className="fn-trail fn-hide-print" ref={(el) => { if (el) el.scrollLeft = el.scrollWidth; }} aria-label={__('Breadcrumb', 'family-notebook')}>
+                            <button type="button" onClick={() => navigate({})} aria-label={__('Workspaces', 'family-notebook')} title={__('Workspaces', 'family-notebook')}>{Icon.grid(16)}</button>
+                            <span className="fn-trail-sep" aria-hidden="true">{Icon.chevron(14)}</span>
+                            <button type="button" onClick={() => toWorkspace()}>{workspace.name}</button>
+                            <span className="fn-trail-sep" aria-hidden="true">{Icon.chevron(14)}</span>
+                            {activeNote ? (
+                                <button type="button" onClick={() => openFolder(selectedFolder)}>📁 {selectedFolder.title}</button>
+                            ) : (
+                                <span className="fn-trail-here" aria-current="page">📁 {selectedFolder.title}</span>
+                            )}
+                        </nav>
+                    )}
                     {content}
                 </div>
             ) : (
