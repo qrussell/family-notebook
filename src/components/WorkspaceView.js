@@ -1,7 +1,9 @@
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import NoteEditor from './NoteEditor';
+import { useNav, navigate, goBack, getDirection, level as navLevel } from '../nav';
+import { Sheet, ActionMenu, Icon, useIsMobile } from './ui';
 
 // Helper function to safely format ANY database color string into a valid HTML5 picker color
 const formatColorForPicker = (hexColor) => {
@@ -29,7 +31,6 @@ const WorkspaceView = ({ workspace, onBack }) => {
     // UI States
     const [isCreatingFolder, setIsCreatingFolder] = useState(false);
     const [newFolderName, setNewFolderName] = useState('');
-    const [selectedFolder, setSelectedFolder] = useState(null);
     const [isCreatingNote, setIsCreatingNote] = useState(false);
     const [newNoteTitle, setNewNoteTitle] = useState('');
     
@@ -38,17 +39,13 @@ const WorkspaceView = ({ workspace, onBack }) => {
     const [selectedTemplateId, setSelectedTemplateId] = useState('');
     
     // Editor State
-    const [activeNoteId, setActiveNoteId] = useState(null);
     const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
     const [quickAddType, setQuickAddType] = useState('note');
     const [quickAddTargetFolder, setQuickAddTargetFolder] = useState('');
     const [actionNote, setActionNote] = useState(null);
     
-    // Responsive Engine States
-    const [windowWidth, setWindowWidth] = useState(window.innerWidth);
-    const isMobile = windowWidth < 768;
-    const isEdgeToEdge = windowWidth <= 1080; // Triggers edge-to-edge panels below 1080px
-    const [showMobileSidebar, setShowMobileSidebar] = useState(false);
+    const isMobile = useIsMobile();
+    const [renameFolderValue, setRenameFolderValue] = useState(null);
     const [installPrompt, setInstallPrompt] = useState(null);
     
     // Import
@@ -76,11 +73,48 @@ const WorkspaceView = ({ workspace, onBack }) => {
     const displayColor = isEditingWorkspace ? editWorkspaceColor : formatColorForPicker(workspace.color);
     const headerTextColor = getContrastTextColor(displayColor);
 
-    // Live Resize Event Listener
+    // --- NAVIGATION (lives in the URL so Back / swipe-back work) ---
+    const nav = useNav();
+    const folders = items.filter(item => item.parent_id === 0);
+    const selectedFolder = nav.folder ? (folders.find(f => Number(f.id) === nav.folder) || null) : null;
+    const activeNoteId = selectedFolder && nav.note ? nav.note : null;
+    const activeNotes = selectedFolder ? items.filter(item => item.parent_id === selectedFolder.id) : [];
+    const wsId = String(workspace.id);
+    const openFolder = (folder, opts) => navigate({ ws: wsId, folder: Number(folder.id) }, opts);
+    const openNote = (noteId, folderId = selectedFolder && selectedFolder.id) => navigate({ ws: wsId, folder: Number(folderId), note: Number(noteId) });
+    const toWorkspace = (opts) => navigate({ ws: wsId }, opts);
+
+    // A link to a folder or note that no longer exists falls back one level.
     useEffect(() => {
-        const handleResize = () => setWindowWidth(window.innerWidth);
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
+        if (isLoading) return;
+        if (nav.folder && !selectedFolder) toWorkspace({ replace: true });
+        else if (nav.note && !items.some(i => Number(i.id) === nav.note && Number(i.parent_id) === nav.folder)) openFolder(selectedFolder, { replace: true });
+    }, [isLoading, nav.folder, nav.note, items]);
+
+    // Scroll to the top of the app when moving between levels.
+    const rootRef = useRef(null);
+    const depth = navLevel(nav);
+    useEffect(() => {
+        const el = rootRef.current;
+        if (!el) return;
+        const top = el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(el).getPropertyValue('--fn-sticky-top')) || 0);
+        if (window.scrollY > top) window.scrollTo({ top, behavior: 'auto' });
+    }, [depth, nav.folder, nav.note]);
+
+    // Installed iPhone app has no browser Back: swipe in from the left edge to go back.
+    useEffect(() => {
+        if (!document.body.classList.contains('fn-is-standalone')) return;
+        let start = null;
+        const onStart = (e) => { const t = e.touches[0]; start = t.clientX < 24 ? { x: t.clientX, y: t.clientY } : null; };
+        const onEnd = (e) => {
+            if (!start) return;
+            const t = e.changedTouches[0];
+            if (t.clientX - start.x > 70 && Math.abs(t.clientY - start.y) < 50) goBack();
+            start = null;
+        };
+        window.addEventListener('touchstart', onStart, { passive: true });
+        window.addEventListener('touchend', onEnd, { passive: true });
+        return () => { window.removeEventListener('touchstart', onStart); window.removeEventListener('touchend', onEnd); };
     }, []);
     
     useEffect(() => {
@@ -217,7 +251,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                 setNewNoteTitle('');
                 setSelectedTemplateId(''); 
                 setIsCreatingNote(false);
-                setActiveNoteId(newItem.id);
+                openNote(newItem.id);
             }
         }).catch(console.error);
     };
@@ -235,7 +269,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                 setItems([...items, newItem]);
                 setNewFolderName('');
                 setIsQuickAddOpen(false);
-                setSelectedFolder(newItem);
+                openFolder(newItem);
             }).catch(console.error);
         } else {
             if (!newNoteTitle.trim() || !quickAddTargetFolder) return alert(__("Please provide a title and select a folder.", 'family-notebook'));
@@ -248,8 +282,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                 setNewNoteTitle('');
                 setSelectedTemplateId('');
                 setIsQuickAddOpen(false);
-                setSelectedFolder(folders.find(f => f.id === parseInt(quickAddTargetFolder)));
-                setActiveNoteId(newItem.id);
+                openNote(newItem.id, parseInt(quickAddTargetFolder));
             }).catch(console.error);
         }
     };
@@ -295,28 +328,28 @@ const WorkspaceView = ({ workspace, onBack }) => {
         apiFetch({ path: `/family-notebook/v1/notes/${selectedFolder.id}`, method: 'DELETE' })
             .then(() => {
                 setItems(items.filter(item => Number(item.id) !== Number(selectedFolder.id) && Number(item.parent_id) !== Number(selectedFolder.id)));
-                setSelectedFolder(null);
+                toWorkspace({ replace: true });
             })
             .catch((err) => alert(__("Server rejected deletion.", 'family-notebook')));
     };
 
-    const handleRenameFolder = () => {
-        if (!selectedFolder) return;
-        const newTitle = window.prompt(__("Enter new folder name:", 'family-notebook'), selectedFolder.title);
-        if (!newTitle || newTitle.trim() === '' || newTitle === selectedFolder.title) return;
-
+    const handleRenameFolder = (e) => {
+        e.preventDefault();
+        const newTitle = (renameFolderValue || '').trim();
+        if (!selectedFolder || !newTitle || newTitle === selectedFolder.title) { setRenameFolderValue(null); return; }
+        const folderId = selectedFolder.id;
         apiFetch({
-            path: `/family-notebook/v1/notes/${selectedFolder.id}`,
+            path: `/family-notebook/v1/notes/${folderId}`,
             method: 'PUT',
             data: { title: newTitle, content: [] }
         }).then(() => {
-            setItems(items.map(item => item.id === selectedFolder.id ? { ...item, title: newTitle } : item));
-            setSelectedFolder({ ...selectedFolder, title: newTitle });
-        }).catch(console.error);
+            setItems(items.map(item => item.id === folderId ? { ...item, title: newTitle } : item));
+            setRenameFolderValue(null);
+        }).catch((err) => { console.error(err); alert(__('Failed to rename folder.', 'family-notebook')); });
     };
 
     const handleDeleteNote = (e, noteId, noteTitle) => {
-        e.stopPropagation(); 
+        if (e) e.stopPropagation();
         if (!window.confirm(sprintf(__('Delete the note "%s"?', 'family-notebook'), noteTitle))) return;
 
         apiFetch({ path: `/family-notebook/v1/notes/${noteId}`, method: 'DELETE' })
@@ -380,584 +413,435 @@ const WorkspaceView = ({ workspace, onBack }) => {
         reader.readAsText(file);
     };
     
-    const folders = items.filter(item => item.parent_id === 0);
-    const activeNotes = selectedFolder ? items.filter(item => item.parent_id === selectedFolder.id) : [];
+    // --- DERIVED UI BITS ---
+    const isLightHeader = headerTextColor !== '#ffffff';
+    const themeVars = { '--fn-accent': displayColor, '--fn-accent-text': headerTextColor };
+    const noteCount = (folderId) => items.filter(i => i.parent_id === folderId).length;
+    const countLabel = (n) => sprintf(_n('%d note', '%d notes', n, 'family-notebook'), n);
+    const activeNote = activeNoteId ? items.find(i => Number(i.id) === activeNoteId) : null;
+    const viewKey = `${nav.folder || 0}-${nav.note || 0}`;
+    const viewAnim = `fn-view-${isMobile ? getDirection() : 'fade'}`;
 
-    // --- RESPONSIVE EDGE-TO-EDGE CSS ENGINE ---
-    const headerStyle = { 
-        backgroundColor: displayColor, 
-        color: headerTextColor, 
-        padding: isEdgeToEdge ? '15px 20px' : '20px', 
-        borderRadius: isEdgeToEdge ? '0' : '8px',
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center', 
-        marginBottom: isEdgeToEdge ? '0' : '20px',
-        transition: 'all 0.3s ease'
+    const deleteWorkspace = () => {
+        if (window.confirm(__("Are you sure you want to delete this workspace and ALL notes? This cannot be undone.", 'family-notebook'))) {
+            apiFetch({ path: `/family-notebook/v1/workspaces/${workspace.id}`, method: 'DELETE' })
+                .then(() => { navigate({}, { replace: true }); window.location.reload(); })
+                .catch(() => alert(__('Failed to delete workspace.', 'family-notebook')));
+        }
     };
-    
-    const sidebarItemStyle = (isActive) => ({
-        padding: '10px', borderBottom: '1px solid #e2e8f0', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px',
-        backgroundColor: isActive ? 'white' : 'transparent', fontWeight: isActive ? 'bold' : 'normal', borderRadius: isActive ? '4px' : '0'
-    });
-    
-    const sidebarStyle = isMobile ? {
-        position: 'absolute', top: 0, left: 0, bottom: 0, height: '100%', width: '280px',
-        backgroundColor: '#f1f5f9', padding: '20px', zIndex: 999999,
-        boxShadow: '4px 0 15px rgba(0,0,0,0.2)',
-        transform: showMobileSidebar ? 'translateX(0)' : 'translateX(-100%)',
-        transition: 'transform 0.3s ease-in-out',
-        overflowY: 'auto'
-    } : {
-        width: '250px', 
-        backgroundColor: '#f1f5f9', 
-        padding: '15px', 
-        borderRadius: isEdgeToEdge ? '0' : '8px', 
-        display: 'flex', 
-        flexDirection: 'column',
-        boxSizing: 'border-box'
-    };
-    
-    const noteCardStyle = { border: '1px solid #e2e8f0', borderRadius: '8px', padding: '15px', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', backgroundColor: '#f8fafc' };
 
-    return (
-        <div style={{ position: 'relative', overflowX: 'hidden', minHeight: '100vh', width: '100%' }}>
-            
-            {/* QUICK ADD FAB */}
-            {canEdit && !activeNoteId && (
-                <>
-                    <button 
-                        className="fn-hide-print"
-                        onClick={() => setIsQuickAddOpen(true)}
-                        style={{
-                            position: 'fixed', bottom: '30px', right: '30px', width: '60px', height: '60px',
-                            backgroundColor: displayColor, color: headerTextColor, borderRadius: '50%',
-                            border: 'none', fontSize: '30px', boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
-                            cursor: 'pointer', zIndex: 9999, display: 'flex', justifyContent: 'center', alignItems: 'center',
-                            transition: 'transform 0.2s, background-color 0.3s ease, color 0.3s ease'
-                        }}
-                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
-                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-                    >
-                        +
+    const workspaceActions = [
+        { label: __('Install App', 'family-notebook'), icon: '📱', onClick: handleInstallApp, hidden: !installPrompt },
+        { label: __('Manage Access', 'family-notebook'), icon: '👥', onClick: () => setIsManagingUsers(true), hidden: !canManageUsers || !isMobile },
+        { label: __('New Folder', 'family-notebook'), icon: '📁', onClick: () => { setQuickAddType('folder'); setIsQuickAddOpen(true); }, hidden: !canEdit || !isMobile },
+        { label: isImporting ? __('Importing...', 'family-notebook') : __('Upload Template', 'family-notebook'), icon: '⬆️', onClick: () => fileInputRef.current && fileInputRef.current.click(), hidden: !canEdit },
+        { label: __('Edit Workspace', 'family-notebook'), icon: '✏️', onClick: () => setIsEditingWorkspace(true), hidden: !isOwner },
+        { label: __('Delete Workspace', 'family-notebook'), icon: '🗑️', onClick: deleteWorkspace, danger: true, hidden: !isOwner },
+    ];
+
+    const folderActions = selectedFolder ? [
+        { label: __('Rename Folder', 'family-notebook'), icon: '✎', onClick: () => setRenameFolderValue(selectedFolder.title), hidden: !canEdit },
+        { label: __('Export Template', 'family-notebook'), icon: '⬇️', onClick: handleExportFolder },
+        { label: __('Delete Folder', 'family-notebook'), icon: '🗑️', onClick: handleDeleteFolder, danger: true, hidden: !canEdit },
+    ] : [];
+
+    const noteActions = (note) => [
+        { label: __('Copy Note', 'family-notebook'), icon: '⎘', onClick: () => setActionNote({ id: note.id, type: 'copy' }) },
+        { label: __('Move Note', 'family-notebook'), icon: '➡️', onClick: () => setActionNote({ id: note.id, type: 'move' }) },
+        { label: __('Delete Note', 'family-notebook'), icon: '🗑️', onClick: () => handleDeleteNote(null, note.id, note.title), danger: true },
+    ];
+
+    // Title and "up one level" label for the app bar.
+    const barTitle = activeNote ? activeNote.title : selectedFolder ? selectedFolder.title : workspace.name;
+    const barSub = activeNote && selectedFolder ? selectedFolder.title : selectedFolder ? workspace.name : null;
+    const backLabel = activeNote && selectedFolder ? selectedFolder.title : selectedFolder ? workspace.name : __('Workspaces', 'family-notebook');
+
+    // --- PIECES ---
+    const folderRows = (
+        <div className="fn-list">
+            {folders.map(folder => {
+                const n = noteCount(folder.id);
+                return (
+                    <button type="button" key={folder.id} className="fn-row" onClick={() => openFolder(folder)}>
+                        <span className="fn-row-icon" aria-hidden="true">📁</span>
+                        <span className="fn-row-text">
+                            <span className="fn-row-title" style={{ display: 'block' }}>{folder.title}</span>
+                            <span className="fn-row-meta" style={{ display: 'block' }}>{countLabel(n)}</span>
+                        </span>
+                        <span className="fn-row-chev">{Icon.chevron(22)}</span>
                     </button>
+                );
+            })}
+        </div>
+    );
 
-                    {/* QUICK ADD MODAL */}
-                    {isQuickAddOpen && (
-                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 999998, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '20px' }}>
-                            <div style={{ backgroundColor: 'white', padding: '30px', borderRadius: '8px', width: '100%', maxWidth: '400px', boxShadow: '0 10px 25px rgba(0,0,0,0.2)' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                                    <h3 style={{ margin: 0, color: '#1e293b' }}>{__('Quick Add', 'family-notebook')}</h3>
-                                    <button onClick={() => setIsQuickAddOpen(false)} style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#94a3b8' }}>&times;</button>
-                                </div>
-
-                                <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
-                                    <button 
-                                        onClick={() => setQuickAddType('note')} 
-                                        style={{ flex: 1, padding: '10px', borderRadius: '4px', cursor: 'pointer', border: quickAddType === 'note' ? `2px solid ${displayColor}` : '1px solid #cbd5e1', backgroundColor: quickAddType === 'note' ? '#f8fafc' : 'white', fontWeight: quickAddType === 'note' ? 'bold' : 'normal', color: '#334155' }}
-                                    >📝 {__('New Note', 'family-notebook')}</button>
-                                    <button 
-                                        onClick={() => setQuickAddType('folder')} 
-                                        style={{ flex: 1, padding: '10px', borderRadius: '4px', cursor: 'pointer', border: quickAddType === 'folder' ? `2px solid ${displayColor}` : '1px solid #cbd5e1', backgroundColor: quickAddType === 'folder' ? '#f8fafc' : 'white', fontWeight: quickAddType === 'folder' ? 'bold' : 'normal', color: '#334155' }}
-                                    >📁 {__('New Folder', 'family-notebook')}</button>
-                                </div>
-
-                                <form onSubmit={handleQuickAddSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                    {quickAddType === 'folder' ? (
-                                        <input type="text" value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)} placeholder={__("Folder Name...", 'family-notebook')} required autoFocus style={{ width: '100%', padding: '12px', border: '1px solid #cbd5e1', borderRadius: '4px', boxSizing: 'border-box' }} />
-                                    ) : (
-                                        <>
-                                            <input type="text" value={newNoteTitle} onChange={(e) => setNewNoteTitle(e.target.value)} placeholder={__("Note Title...", 'family-notebook')} required autoFocus style={{ width: '100%', padding: '12px', border: '1px solid #cbd5e1', borderRadius: '4px', boxSizing: 'border-box' }} />
-                                            
-                                            <select value={quickAddTargetFolder} onChange={(e) => setQuickAddTargetFolder(e.target.value)} required style={{ width: '100%', padding: '12px', border: '1px solid #cbd5e1', borderRadius: '4px', backgroundColor: 'white' }}>
-                                                <option value="" disabled>{__('-- Select Destination Folder --', 'family-notebook')}</option>
-                                                {folders.map(f => <option key={f.id} value={f.id}>{f.title}</option>)}
-                                            </select>
-
-                                            <select value={selectedTemplateId} onChange={(e) => setSelectedTemplateId(e.target.value)} style={{ width: '100%', padding: '12px', border: '1px solid #cbd5e1', borderRadius: '4px', backgroundColor: 'white' }}>
-                                                <option value="">{__('(Optional) Start from Template', 'family-notebook')}</option>
-                                                {templates.map(tpl => <option key={tpl.id} value={tpl.id}>{tpl.title}</option>)}
-                                            </select>
-                                        </>
-                                    )}
-                                    <button type="submit" style={{ backgroundColor: displayColor, color: headerTextColor, border: 'none', padding: '12px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', marginTop: '10px' }}>
-                                        {quickAddType === 'note' ? __('Create Note', 'family-notebook') : __('Create Folder', 'family-notebook')}
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    )}
-                </>
+    const emptyWorkspace = (
+        <div className="fn-empty">
+            <span className="fn-empty-icon" aria-hidden="true">📂</span>
+            <h3>{__('No folders yet', 'family-notebook')}</h3>
+            <p>{__('Folders keep related notes together, like Meals or Chores.', 'family-notebook')}</p>
+            {canEdit && (
+                <button className="fn-btn fn-btn-primary fn-btn-lg" onClick={() => { setQuickAddType('folder'); setIsQuickAddOpen(true); }}>
+                    {Icon.plus(18)} {__('Create Your First Folder', 'family-notebook')}
+                </button>
             )}
-            
-            {isMobile && showMobileSidebar && (
-                <div 
-                    onClick={() => setShowMobileSidebar(false)} 
-                    style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 999998 }} 
-                />
-            )}
-            
-           {/* MANAGE ACCESS MODAL */}
-            {isManagingUsers && (
-                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 999998, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', paddingTop: '80px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '20px' }}>
-                    <div style={{ backgroundColor: 'white', padding: isMobile ? '20px' : '30px', borderRadius: '8px', width: '100%', maxWidth: '500px', boxShadow: '0 10px 25px rgba(0,0,0,0.2)', boxSizing: 'border-box' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                            <h2 style={{ margin: 0, color: '#1e293b' }}>{__('Workspace Access', 'family-notebook')}</h2>
-                            <button onClick={() => setIsManagingUsers(false)} style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#94a3b8' }}>&times;</button>
-                        </div>
+        </div>
+    );
 
-                        <form onSubmit={handleInviteUser} style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: '10px', marginBottom: '30px' }}>
-                            <input 
-                                type="email" 
-                                placeholder={__("Enter user's WordPress email...", 'family-notebook')}
-                                value={inviteEmail}
-                                onChange={(e) => setInviteEmail(e.target.value)}
-                                style={{ flex: 1, padding: '10px', border: '1px solid #cbd5e1', borderRadius: '4px', outline: 'none', boxSizing: 'border-box', width: '100%' }}
-                                required
-                            />
-                            <button disabled={isInviting} style={{ backgroundColor: displayColor, color: headerTextColor, border: 'none', padding: '10px 20px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', width: isMobile ? '100%' : 'auto' }}>
-                                {isInviting ? __('Sending...', 'family-notebook') : __('Invite', 'family-notebook')}
-                            </button>
-                        </form>
-
-                        <h4 style={{ margin: '0 0 15px 0', color: '#64748b', textTransform: 'uppercase', fontSize: '12px' }}>{__('Current Members', 'family-notebook')}</h4>
-                        <ul style={{ listStyle: 'none', padding: 0, margin: 0, maxHeight: '300px', overflowY: 'auto' }}>
-                            {workspaceUsers.map(user => (
-                                <li key={user.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', borderBottom: '1px solid #f1f5f9' }}>
-                                    <div>
-                                        <div style={{ fontWeight: 'bold', color: '#334155' }}>
-                                            {user.name} 
-                                            {user.is_owner && <span style={{ fontSize: '11px', backgroundColor: '#e2e8f0', padding: '2px 6px', borderRadius: '10px', marginLeft: '8px' }}>{__('Owner', 'family-notebook')}</span>}
-                                        </div>
-                                        <div style={{ fontSize: '12px', color: '#64748b' }}>{user.email}</div>
-                                    </div>
-                                    
-                                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                                        {canManageUsers ? (
-                                            <select 
-                                                value={user.role || (user.is_owner ? 'owner' : 'viewer')} 
-                                                onChange={(e) => handleUpdateUserRole(user.id, e.target.value)}
-                                                disabled={!isOwner && user.is_owner}
-                                                style={{ fontSize: '12px', padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', marginRight: '10px', outline: 'none', backgroundColor: '#f8fafc' }}
-                                            >
-                                                {(isOwner || user.is_owner) && <option value="owner">{__('Owner', 'family-notebook')}</option>}
-                                                <option value="organizer">{__('Organizer', 'family-notebook')}</option>
-                                                <option value="user">{__('User', 'family-notebook')}</option>
-                                                <option value="viewer">{__('Viewer', 'family-notebook')}</option>
-                                            </select>
-                                        ) : (
-                                            <span style={{ fontSize: '11px', backgroundColor: '#e2e8f0', padding: '4px 8px', borderRadius: '4px', marginRight: '10px', textTransform: 'capitalize', color: '#64748b' }}>
-                                                {user.role}
-                                            </span>
-                                        )}
-
-                                        {canManageUsers && !user.is_owner && (
-                                            <button onClick={() => handleRemoveUser(user.id, user.name)} style={{ background: 'transparent', border: '1px solid #ef4444', color: '#ef4444', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}>{__('Remove', 'family-notebook')}</button>
-                                        )}
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
+    const workspaceHome = isLoading ? (
+        <div className="fn-list">{[0, 1, 2].map(i => <div key={i} className="fn-skeleton" style={{ height: '68px' }} />)}</div>
+    ) : folders.length === 0 ? emptyWorkspace : isMobile ? (
+        <>
+            <div className="fn-section-head">
+                <div>
+                    <h3>{__('Folders', 'family-notebook')}</h3>
                 </div>
-            )}
-            
-            {/* MOVE/COPY NOTE MODAL */}
-            {actionNote && (
-                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 999998, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', paddingTop: '80px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '20px' }}>
-                    <div style={{ backgroundColor: 'white', padding: '30px', borderRadius: '8px', width: '100%', maxWidth: '400px', boxShadow: '0 10px 25px rgba(0,0,0,0.2)' }}>
-                        <h3 style={{ margin: '0 0 20px 0', color: '#1e293b', textTransform: 'capitalize' }}>
-                            {actionNote.type === 'copy' ? __('Copy Note', 'family-notebook') : __('Move Note', 'family-notebook')}
-                        </h3>
-                        <p style={{ marginBottom: '15px', color: '#64748b', fontSize: '14px' }}>{__('Select destination folder:', 'family-notebook')}</p>
-                        
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '300px', overflowY: 'auto' }}>
-                            {folders.filter(f => actionNote.type === 'copy' || f.id !== selectedFolder?.id).map(f => (
-                                <button
-                                    key={f.id}
-                                    onClick={() => submitNoteAction(f.id)}
-                                    style={{ padding: '12px', textAlign: 'left', border: '1px solid #cbd5e1', borderRadius: '4px', background: 'white', cursor: 'pointer', color: '#334155', fontWeight: 'bold', transition: 'background 0.2s' }}
-                                >
-                                    📁 {f.title}
-                                </button>
-                            ))}
-                            {folders.filter(f => actionNote.type === 'copy' || f.id !== selectedFolder?.id).length === 0 && (
-                                <p style={{ color: '#ef4444', fontSize: '14px', textAlign: 'center', padding: '10px 0' }}>{__('No other folders available.', 'family-notebook')}</p>
-                            )}
-                        </div>
-                        
-                        <button onClick={() => setActionNote(null)} style={{ marginTop: '20px', width: '100%', padding: '10px', background: '#f1f5f9', border: 'none', borderRadius: '4px', cursor: 'pointer', color: '#475569', fontWeight: 'bold' }}>{__('Cancel', 'family-notebook')}</button>
-                    </div>
+            </div>
+            {folderRows}
+        </>
+    ) : (
+        <>
+            <div className="fn-section-head">
+                <div>
+                    <h3>{__('Select a Folder', 'family-notebook')}</h3>
+                    <div className="fn-sub">{sprintf(_n('%d folder in this workspace', '%d folders in this workspace', folders.length, 'family-notebook'), folders.length)}</div>
                 </div>
-            )}
-            
-            {/* HEADER */}
-            <div style={headerStyle} className="fn-hide-print">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                    {isMobile && (
-                        <button 
-                            onClick={() => setShowMobileSidebar(true)} 
-                            style={{ background: 'transparent', border: 'none', color: headerTextColor, fontSize: '24px', cursor: 'pointer', padding: 0 }}
-                        >
-                            &#9776;
+            </div>
+            <div className="fn-card-grid">
+                {folders.map(folder => (
+                    <button type="button" key={folder.id} className="fn-card" onClick={() => openFolder(folder)}>
+                        <span className="fn-row-icon" aria-hidden="true">📁</span>
+                        <span className="fn-card-title">{folder.title}</span>
+                        <span className="fn-row-meta">{countLabel(noteCount(folder.id))}</span>
+                    </button>
+                ))}
+            </div>
+        </>
+    );
+
+    const folderView = selectedFolder && (
+        <div>
+            <div className="fn-section-head">
+                <div style={{ minWidth: 0 }}>
+                    {!isMobile && <h3>{selectedFolder.title}</h3>}
+                    <div className="fn-sub">{countLabel(activeNotes.length)}</div>
+                </div>
+                <div className="fn-section-actions">
+                    {canEdit && (
+                        <button className="fn-btn fn-btn-primary" onClick={() => setIsCreatingNote(!isCreatingNote)}>
+                            {Icon.plus(18)} {__('New Note', 'family-notebook')}
                         </button>
                     )}
-                    <h2 style={{ margin: 0, fontSize: isMobile ? '20px' : '24px', color: headerTextColor, transition: 'color 0.3s ease' }}>{workspace.name}</h2>
-                    
-                    {isOwner && !isMobile && (
-                        <div style={{ display: 'flex', gap: '15px', marginLeft: '10px' }}>
-                            <button 
-                                onClick={() => setIsEditingWorkspace(true)} 
-                                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '20px', padding: 0 }} 
-                                title={__('Edit Workspace', 'family-notebook')}
-                            >
-                                ✏️
-                            </button>
+                    {!isMobile && <ActionMenu items={folderActions} isMobile={isMobile} buttonClass="fn-icon-btn fn-icon-btn-outline" label={__('Folder actions', 'family-notebook')} title={selectedFolder.title} />}
+                </div>
+            </div>
 
-                            <button 
-                                onClick={() => {
-                                    if(window.confirm(__("Are you sure you want to delete this workspace and ALL notes? This cannot be undone.", 'family-notebook'))) {
-                                        apiFetch({ path: `/family-notebook/v1/workspaces/${workspace.id}`, method: 'DELETE' })
-                                            .then(() => window.location.reload())
-                                            .catch(err => alert(__('Failed to delete workspace.', 'family-notebook')));
-                                    }
-                                }} 
-                                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '20px', padding: 0 }} 
-                                title={__('Delete Workspace', 'family-notebook')}
-                            >
-                                🗑️
-                            </button>
+            {isCreatingNote && (
+                <form onSubmit={(e) => handleCreateItem(e, false)} className="fn-form fn-inline-form">
+                    <div className="fn-field">
+                        <label className="fn-label" htmlFor="fn-new-note-title">{__('Create a New Note', 'family-notebook')}</label>
+                        <input id="fn-new-note-title" className="fn-input" type="text" value={newNoteTitle} onChange={(e) => setNewNoteTitle(e.target.value)} placeholder={__("Note Title (e.g. Costco Trip)", 'family-notebook')} autoFocus />
+                    </div>
+                    <div className="fn-field">
+                        <label className="fn-label" htmlFor="fn-new-note-tpl">{__('Start From Template', 'family-notebook')}</label>
+                        <select id="fn-new-note-tpl" className="fn-input" value={selectedTemplateId} onChange={(e) => setSelectedTemplateId(e.target.value)}>
+                            <option value="">{__('Blank Note', 'family-notebook')}</option>
+                            {templates.map(tpl => <option key={tpl.id} value={tpl.id}>{tpl.title}</option>)}
+                        </select>
+                    </div>
+                    <div className="fn-form-actions">
+                        <button type="button" className="fn-btn" onClick={() => setIsCreatingNote(false)}>{__('Cancel', 'family-notebook')}</button>
+                        <button type="submit" className="fn-btn fn-btn-primary">{__('Create Note', 'family-notebook')}</button>
+                    </div>
+                </form>
+            )}
+
+            {activeNotes.length === 0 && !isCreatingNote ? (
+                <div className="fn-empty">
+                    <span className="fn-empty-icon" aria-hidden="true">📝</span>
+                    <h3>{__('This folder is empty.', 'family-notebook')}</h3>
+                    {canEdit && <p>{__('Add a note for a list, a recipe or a chore chart.', 'family-notebook')}</p>}
+                </div>
+            ) : (
+                <div className="fn-list">
+                    {activeNotes.map(note => (
+                        <div key={note.id} className="fn-row" role="button" tabIndex={0}
+                            onClick={() => openNote(note.id)}
+                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNote(note.id); } }}>
+                            <span className="fn-row-icon" aria-hidden="true">📝</span>
+                            <span className="fn-row-text"><span className="fn-row-title" style={{ display: 'block' }}>{note.title}</span></span>
+                            {canEdit && <ActionMenu items={noteActions(note)} isMobile={isMobile} label={__('Note actions', 'family-notebook')} title={note.title} />}
+                            <span className="fn-row-chev">{Icon.chevron(22)}</span>
                         </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+
+    const noteView = activeNoteId && (
+        <NoteEditor
+            key={activeNoteId}
+            noteId={activeNoteId}
+            workspaceId={workspace.id}
+            folderId={selectedFolder.id}
+            workspaceColor={displayColor}
+            onClose={() => goBack()}
+            canEdit={canEdit}
+            onNoteCreated={(newNote) => {
+                setItems([...items, newNote]);
+                openNote(newNote.id);
+            }}
+            onNoteUpdated={(id, newTitle) => {
+                setItems(items.map(item => item.id === id ? { ...item, title: newTitle } : item));
+            }}
+            onTemplateSaved={(newTemplate) => {
+                setTemplates([...templates, newTemplate]);
+            }}
+        />
+    );
+
+    const content = activeNoteId ? noteView : selectedFolder ? folderView : workspaceHome;
+
+    return (
+        <div ref={rootRef} className={`fn-ws ${isMobile ? 'is-mobile' : ''}`} style={{ ...themeVars, position: 'relative', overflowX: 'clip', width: '100%' }}>
+            <style>{`
+                @media (max-width: 767px) {
+                    html, body, #page-container, #et-main-area, #main-content,
+                    .et_pb_section, .et_pb_row, .et_pb_column, .et_pb_module,
+                    #family-notebook-root {
+                        width: 100% !important; max-width: 100% !important;
+                        padding-left: 0 !important; padding-right: 0 !important;
+                        margin-left: 0 !important; margin-right: 0 !important;
+                    }
+                }
+                .fn-icon-btn-outline { border: 1px solid #cbd5e1; color: #475569; }
+                .fn-inline-form { background: var(--fn-soft); border: 1px solid var(--fn-line); border-radius: var(--fn-radius); padding: 18px; margin-bottom: 18px; }
+                .fn-ws .fn-main .fn-print-zone h2 { letter-spacing: -.01em; }
+            `}</style>
+
+            <input type="file" accept=".json" ref={fileInputRef} style={{ display: 'none' }} onChange={handleFileChange} />
+
+            {/* APP BAR: back, where you are, workspace actions */}
+            <header className={`fn-appbar fn-hide-print ${isLightHeader ? 'is-light' : ''}`}>
+                <button type="button" className="fn-icon-btn" onClick={goBack} aria-label={sprintf(__('Back to %s', 'family-notebook'), backLabel)} title={sprintf(__('Back to %s', 'family-notebook'), backLabel)}>
+                    {Icon.back(24)}
+                </button>
+                <div className="fn-appbar-title">
+                    {isMobile ? (
+                        <>
+                            {barSub && <span className="fn-appbar-sub">{barSub}</span>}
+                            <h2>{barTitle}</h2>
+                        </>
+                    ) : (
+                        <>
+                            <nav className="fn-crumbs" aria-label={__('Breadcrumb', 'family-notebook')}>
+                                <button type="button" className="fn-crumb" onClick={() => navigate({})}>{__('Workspaces', 'family-notebook')}</button>
+                                {(selectedFolder || activeNote) && <><span className="fn-crumb-sep">{Icon.chevron(14)}</span><button type="button" className="fn-crumb" onClick={() => toWorkspace()}>{workspace.name}</button></>}
+                                {activeNote && selectedFolder && <><span className="fn-crumb-sep">{Icon.chevron(14)}</span><button type="button" className="fn-crumb" onClick={() => openFolder(selectedFolder)}>{selectedFolder.title}</button></>}
+                            </nav>
+                            <h2>{barTitle}</h2>
+                        </>
                     )}
                 </div>
-                <button 
-                    style={{ backgroundColor: headerTextColor === '#ffffff' ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)', color: headerTextColor, border: 'none', padding: isMobile ? '6px 10px' : '8px 16px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: isMobile ? '12px' : '14px', transition: 'all 0.3s ease' }} 
-                    onClick={onBack}
-                >
-                    &larr; {isMobile ? __('Back', 'family-notebook') : __('Switch Workspace', 'family-notebook')}
-                </button>
-            </div>
-            
-            {/* ACTION BUTTONS ROW */}
-            <div style={{ display: 'flex', gap: '10px', marginBottom: '15px', padding: isEdgeToEdge ? '10px 20px' : '0' }}>
-                {installPrompt && (
-                    <button 
-                        style={{ backgroundColor: '#10b981', color: 'white', border: 'none', padding: isMobile ? '6px 10px' : '8px 16px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: isMobile ? '12px' : '14px', boxShadow: '0 4px 6px -1px rgba(16, 185, 129, 0.4)' }} 
-                        onClick={handleInstallApp}
-                    >
-                        📱 {__('Install App', 'family-notebook')}
-                    </button>
-                )}
+                <div className="fn-appbar-actions">
+                    {!isMobile && canManageUsers && (
+                        <button type="button" className="fn-appbar-btn" onClick={() => setIsManagingUsers(true)}>{Icon.users(18)} {__('Manage Access', 'family-notebook')}</button>
+                    )}
+                    {!isMobile && (
+                        <button type="button" className="fn-appbar-btn" onClick={() => navigate({})} title={__('Switch Workspace', 'family-notebook')}>{Icon.grid(18)} {__('Switch Workspace', 'family-notebook')}</button>
+                    )}
+                    {isMobile && selectedFolder && !activeNote && <ActionMenu items={folderActions} isMobile label={__('Folder actions', 'family-notebook')} title={selectedFolder.title} />}
+                    {!(isMobile && selectedFolder) && <ActionMenu items={workspaceActions} isMobile={isMobile} label={__('Workspace actions', 'family-notebook')} title={workspace.name} />}
+                </div>
+            </header>
 
-                {canManageUsers && (
-                    <button 
-                        style={{ backgroundColor: 'white', color: displayColor, border: `1px solid ${displayColor}`, padding: isMobile ? '6px 10px' : '8px 16px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: isMobile ? '12px' : '14px' }} 
-                        onClick={() => setIsManagingUsers(true)}
-                    >
-                        ⚙️ {__('Manage Access', 'family-notebook')}
-                    </button>
-                )}
-            </div>
-
-            {/* MAIN APP WRAPPER */}
-            <div style={{ display: 'flex', gap: isMobile ? '0' : '20px', minHeight: '500px', padding: 0 }}>
-                
-                {/* SIDEBAR: FOLDERS */}
-                <div style={sidebarStyle} className="fn-hide-print">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                        <h3 style={{ fontSize: '14px', color: '#64748b', textTransform: 'uppercase', margin: 0 }}>{__('Folders', 'family-notebook')}</h3>
-                        {isMobile && (
-                            <button onClick={() => setShowMobileSidebar(false)} style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>&times;</button>
-                        )}
-                        {!isMobile && canEdit && (
-                            <button onClick={() => setIsCreatingFolder(!isCreatingFolder)} style={{ background: 'none', border: 'none', color: displayColor, cursor: 'pointer', fontSize: '18px', fontWeight: 'bold' }}>+</button>
-                        )}
-                    </div>
-
-                    {canEdit && (
-                        <div style={{ display: 'flex', gap: '10px', marginBottom: '15px', flexDirection: 'column' }}>
-                            {isMobile && (
-                                <button onClick={() => setIsCreatingFolder(!isCreatingFolder)} style={{ width: '100%', backgroundColor: 'transparent', border: `1px dashed ${displayColor}`, color: displayColor, padding: '8px', borderRadius: '4px' }}>+ {__('New Folder', 'family-notebook')}</button>
+            {isMobile ? (
+                <div key={viewKey} className={`fn-body-mobile ${viewAnim}`}>
+                    {content}
+                </div>
+            ) : (
+                <div className="fn-layout">
+                    <aside className="fn-sidebar fn-hide-print" aria-label={__('Folders', 'family-notebook')}>
+                        <div className="fn-sidebar-head">
+                            <h3>{__('Folders', 'family-notebook')}</h3>
+                            {canEdit && (
+                                <button type="button" className="fn-icon-btn" style={{ color: 'var(--fn-muted)', width: '32px', height: '32px' }} onClick={() => setIsCreatingFolder(!isCreatingFolder)} title={__('New Folder', 'family-notebook')} aria-label={__('New Folder', 'family-notebook')}>{Icon.plus(18)}</button>
                             )}
-                            
-                            <input 
-                                type="file" 
-                                accept=".json" 
-                                ref={fileInputRef} 
-                                style={{ display: 'none' }} 
-                                onChange={handleFileChange} 
-                            />
-                            <button 
-                                onClick={() => fileInputRef.current && fileInputRef.current.click()} 
-                                disabled={isImporting}
-                                style={{ width: '100%', backgroundColor: 'white', border: '1px solid #cbd5e1', color: '#64748b', padding: '8px', borderRadius: '4px', cursor: 'pointer', fontSize: '12px', fontWeight: 'bold' }}
-                            >
+                        </div>
+                        {isCreatingFolder && (
+                            <form onSubmit={(e) => handleCreateItem(e, true)} className="fn-form" style={{ marginBottom: '12px', gap: '8px' }}>
+                                <input className="fn-input" type="text" value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)} placeholder={__("Folder name...", 'family-notebook')} autoFocus
+                                    onKeyDown={(e) => { if (e.key === 'Escape') setIsCreatingFolder(false); }} />
+                                <div style={{ display: 'flex', gap: '6px' }}>
+                                    <button type="button" className="fn-btn" style={{ flex: 1 }} onClick={() => setIsCreatingFolder(false)}>{__('Cancel', 'family-notebook')}</button>
+                                    <button type="submit" className="fn-btn fn-btn-primary" style={{ flex: 1 }}>{__('Save', 'family-notebook')}</button>
+                                </div>
+                            </form>
+                        )}
+                        {isLoading ? (
+                            [0, 1, 2].map(i => <div key={i} className="fn-skeleton" style={{ height: '40px', marginBottom: '6px' }} />)
+                        ) : (
+                            <ul className="fn-folder-nav">
+                                {folders.map(folder => (
+                                    <li key={folder.id}>
+                                        <button type="button" className={`fn-folder-link ${selectedFolder && selectedFolder.id === folder.id ? 'is-active' : ''}`}
+                                            aria-current={selectedFolder && selectedFolder.id === folder.id ? 'page' : undefined}
+                                            onClick={() => openFolder(folder)}>
+                                            <span aria-hidden="true">📁</span>
+                                            <span className="fn-folder-name">{folder.title}</span>
+                                            <span className="fn-count">{noteCount(folder.id)}</span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        {folders.length === 0 && !isLoading && <p style={{ color: 'var(--fn-muted)', fontSize: '14px', margin: '8px 4px' }}>{__('No folders yet.', 'family-notebook')}</p>}
+                        {canEdit && (
+                            <button type="button" className="fn-btn fn-btn-block" style={{ marginTop: '12px', fontSize: '13px', minHeight: '36px', color: 'var(--fn-muted)' }} onClick={() => fileInputRef.current && fileInputRef.current.click()} disabled={isImporting}>
                                 {isImporting ? __('Importing...', 'family-notebook') : __('↑ Upload Template', 'family-notebook')}
                             </button>
-                        </div>
-                    )}
-
-                    {isCreatingFolder && (
-                        <form onSubmit={(e) => handleCreateItem(e, true)} style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '15px' }}>
-                            <input 
-                                type="text" 
-                                value={newFolderName} 
-                                onChange={(e) => setNewFolderName(e.target.value)} 
-                                placeholder={__("Folder name...", 'family-notebook')}
-                                autoFocus 
-                                style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '14px', boxSizing: 'border-box' }} 
-                            />
-                            <div style={{ display: 'flex', gap: '5px' }}>
-                                <button type="submit" style={{ flex: 1, backgroundColor: displayColor, color: headerTextColor, border: 'none', padding: '8px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>{__('Save', 'family-notebook')}</button>
-                                <button type="button" onClick={() => setIsCreatingFolder(false)} style={{ flex: 1, backgroundColor: 'transparent', border: '1px solid #cbd5e1', color: '#64748b', padding: '8px', borderRadius: '4px', cursor: 'pointer' }}>{__('Cancel', 'family-notebook')}</button>
-                            </div>
-                        </form>
-                    )}
-
-                    {isLoading ? <p style={{ color: '#64748b', fontSize: '14px' }}>{__('Loading folders...', 'family-notebook')}</p> : (
-                        <ul style={{ listStyle: 'none', padding: 0, margin: 0, color: '#334155' }}>
-                            {folders.map(folder => (
-                                <li 
-                                    key={folder.id} 
-                                    style={sidebarItemStyle(selectedFolder?.id === folder.id)} 
-                                    onClick={() => { 
-                                        setSelectedFolder(folder); 
-                                        setActiveNoteId(null);
-                                        setShowMobileSidebar(false); 
-                                    }}
-                                >
-                                    <span style={{ fontSize: '20px' }}>&#128193;</span> <span style={{ fontSize: '16px' }}>{folder.title}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
+                        )}
+                    </aside>
+                    <main className="fn-main">
+                        <div key={viewKey} className={viewAnim}>{content}</div>
+                    </main>
                 </div>
+            )}
 
-                {/* MAIN CANVAS: Adjusts inner padding but strips outer margins */}
-                <div style={{ 
-                    flex: 1, 
-                    backgroundColor: 'white', 
-                    padding: isMobile ? '15px' : '30px', 
-                    borderRadius: isEdgeToEdge ? '0' : '8px',  
-                    border: isEdgeToEdge ? 'none' : '1px solid #e2e8f0',
-                    minHeight: '500px', 
-                    width: '100%',
-                    boxSizing: 'border-box',
-                    minWidth: 0
-                }}>
-                    
-                    {activeNoteId ? (
-                        <NoteEditor 
-                            noteId={activeNoteId} 
-                            workspaceId={workspace.id}
-                            folderId={selectedFolder.id}
-                            workspaceColor={displayColor} 
-                            onClose={() => setActiveNoteId(null)} 
-                            canEdit={canEdit}
-                            onNoteCreated={(newNote) => {
-                                setItems([...items, newNote]);
-                                setActiveNoteId(newNote.id);
-                            }}
-                            onNoteUpdated={(id, newTitle) => {
-                                setItems(items.map(item => item.id === id ? { ...item, title: newTitle } : item));
-                            }}
-                            onTemplateSaved={(newTemplate) => {
-                                setTemplates([...templates, newTemplate]);
-                            }}
-                        />
-                    ) : (
-                        !selectedFolder ? (
-                            <div>
-                                <div style={{ textAlign: 'center', color: '#94a3b8', marginBottom: '30px', marginTop: '20px' }}>
-                                    <span style={{ fontSize: '40px', display: 'block', marginBottom: '10px' }}>&#128194;</span>
-                                    <h3 style={{ margin: '0 0 10px 0', color: '#1e293b' }}>{__('Select a Folder', 'family-notebook')}</h3>
-                                </div>
-                                
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '15px' }}>
-                                    {folders.map(folder => (
-                                        <div 
-                                            key={folder.id} 
-                                            onClick={() => { 
-                                                setSelectedFolder(folder); 
-                                                setActiveNoteId(null); 
-                                                setShowMobileSidebar(false); 
-                                            }}
-                                            style={{ 
-                                                backgroundColor: '#f8fafc', 
-                                                border: '1px solid #e2e8f0', 
-                                                borderRadius: '8px', 
-                                                padding: '20px 10px', 
-                                                textAlign: 'center', 
-                                                cursor: 'pointer',
-                                                boxShadow: '0 2px 4px rgba(0,0,0,0.02)',
-                                            }}
-                                        >
-                                            <span style={{ fontSize: '32px', display: 'block', marginBottom: '10px' }}>📁</span>
-                                            <span style={{ fontWeight: 'bold', color: '#334155', fontSize: '14px', wordWrap: 'break-word' }}>{folder.title}</span>
-                                        </div>
-                                    ))}
-                                </div>
+            {/* QUICK ADD */}
+            {canEdit && !activeNoteId && (
+                <button type="button" className="fn-fab fn-hide-print" onClick={() => {
+                    if (selectedFolder) setQuickAddTargetFolder(String(selectedFolder.id));
+                    setQuickAddType(folders.length === 0 ? 'folder' : 'note');
+                    setIsQuickAddOpen(true);
+                }} aria-label={__('Quick Add', 'family-notebook')} title={__('Quick Add', 'family-notebook')}>
+                    {Icon.plus(28)}
+                </button>
+            )}
 
-                                {folders.length === 0 && canEdit && (
-                                    <div style={{ textAlign: 'center', marginTop: '30px' }}>
-                                        <button 
-                                            onClick={() => isMobile ? setShowMobileSidebar(true) : setIsCreatingFolder(true)} 
-                                            style={{ backgroundColor: displayColor, color: headerTextColor, border: 'none', padding: '12px 24px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}
-                                        >
-                                            + {__('Create Your First Folder', 'family-notebook')}
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-                        ) : (
-                            <div>
-                                <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', justifyContent: 'space-between', alignItems: isMobile ? 'flex-start' : 'center', borderBottom: '2px solid #f1f5f9', paddingBottom: '15px', marginBottom: '20px', gap: '10px' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                                        <h3 style={{ margin: 0, fontSize: '24px', color: '#1e293b' }}>{selectedFolder.title}</h3>
-                                        
-                                        {canEdit && (
-                                            <div style={{ display: 'flex', gap: '5px' }}>
-                                                <button onClick={handleRenameFolder} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px', color: '#94a3b8' }} title={__('Rename Folder', 'family-notebook')}>✎</button>
-                                                <button onClick={handleDeleteFolder} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px', color: '#ef4444' }} title={__('Delete Folder', 'family-notebook')}>✖</button>
-                                            </div>
-                                        )}
-                                    </div>
-                                    
-                                    <div style={{ display: 'flex', gap: '10px', width: isMobile ? '100%' : 'auto', flexDirection: isMobile ? 'column' : 'row' }}>
-                                        <button onClick={handleExportFolder} style={{ backgroundColor: 'white', color: '#64748b', border: '1px solid #cbd5e1', padding: '10px 16px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', width: isMobile ? '100%' : 'auto' }}>
-                                            ↓ {__('Export Template', 'family-notebook')}
-                                        </button>
-                                        
-                                        {canEdit && (
-                                            <button onClick={() => setIsCreatingNote(!isCreatingNote)} style={{ backgroundColor: displayColor, color: headerTextColor, border: 'none', padding: '10px 16px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', width: isMobile ? '100%' : 'auto' }}>
-                                                + {__('New Note', 'family-notebook')}
-                                            </button>
-                                        )}
-                                    </div>
-                                </div>
-                    
-                                {isCreatingNote && (
-                                    <form onSubmit={(e) => handleCreateItem(e, false)} style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginBottom: '20px', backgroundColor: '#f8fafc', padding: '20px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                                        <h4 style={{ margin: 0, color: '#334155' }}>{__('Create a New Note', 'family-notebook')}</h4>
-                                        
-                                        <input type="text" value={newNoteTitle} onChange={(e) => setNewNoteTitle(e.target.value)} placeholder={__("Note Title (e.g. Costco Trip)", 'family-notebook')} autoFocus style={{ width: '100%', padding: '12px', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '16px', boxSizing: 'border-box' }} />
-                                        
-                                        <div>
-                                            <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '5px' }}>{__('Start From Template', 'family-notebook')}</label>
-                                            <select 
-                                                value={selectedTemplateId} 
-                                                onChange={(e) => setSelectedTemplateId(e.target.value)}
-                                                style={{ width: '100%', padding: '12px', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '16px', backgroundColor: 'white' }}
-                                            >
-                                                <option value="">{__('Blank Note', 'family-notebook')}</option>
-                                                {templates.map(tpl => (
-                                                    <option key={tpl.id} value={tpl.id}>{tpl.title}</option>
-                                                ))}
-                                            </select>
-                                        </div>
-
-                                        <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
-                                            <button type="submit" style={{ backgroundColor: displayColor, color: headerTextColor, border: 'none', padding: '12px 20px', borderRadius: '4px', cursor: 'pointer', flex: 1, fontWeight: 'bold' }}>{__('Create Note', 'family-notebook')}</button>
-                                            <button type="button" onClick={() => setIsCreatingNote(false)} style={{ backgroundColor: 'transparent', color: '#64748b', border: '1px solid #cbd5e1', padding: '12px 20px', borderRadius: '4px', cursor: 'pointer', flex: 1 }}>{__('Cancel', 'family-notebook')}</button>
-                                        </div>
-                                    </form>
-                                )}
-
-                                {activeNotes.length === 0 && !isCreatingNote ? (
-                                    <p style={{ color: '#64748b', fontStyle: 'italic', textAlign: 'center' }}>{__('This folder is empty.', 'family-notebook')}</p>
-                                ) : (
-                                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                                        {activeNotes.map(note => (
-                                            <div 
-                                                key={note.id} 
-                                                style={noteCardStyle} 
-                                                onClick={() => setActiveNoteId(note.id)}
-                                            >
-                                                <div>
-                                                    <h4 style={{ margin: '0 0 5px 0', color: '#0f172a', fontSize: '18px' }}>{note.title}</h4>
-                                                    <span style={{ fontSize: '12px', color: '#94a3b8' }}>{__('Tap to view', 'family-notebook')}</span>
-                                                </div>
-                                                
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                                    {canEdit && (
-                                                        <>
-                                                            <button 
-                                                                onClick={(e) => { e.stopPropagation(); setActionNote({ id: note.id, type: 'copy' }); }} 
-                                                                style={{ background: 'white', border: '1px solid #e2e8f0', borderRadius: '4px', padding: '5px 8px', cursor: 'pointer', color: '#10b981' }}
-                                                                title={__('Copy Note', 'family-notebook')}
-                                                            >⎘ {__('Copy', 'family-notebook')}</button>
-
-                                                            <button 
-                                                                onClick={(e) => { e.stopPropagation(); setActionNote({ id: note.id, type: 'move' }); }} 
-                                                                style={{ background: 'white', border: '1px solid #e2e8f0', borderRadius: '4px', padding: '5px 8px', cursor: 'pointer', color: '#0284c7' }}
-                                                                title={__('Move Note', 'family-notebook')}
-                                                            >➡️ {__('Move', 'family-notebook')}</button>
-
-                                                            <button 
-                                                                onClick={(e) => handleDeleteNote(e, note.id, note.title)} 
-                                                                style={{ background: 'white', border: '1px solid #e2e8f0', borderRadius: '4px', padding: '5px 8px', cursor: 'pointer', color: '#ef4444' }}
-                                                                title={__('Delete Note', 'family-notebook')}
-                                                            >✖</button>
-                                                        </>
-                                                    )}
-                                                    <span style={{ color: displayColor, fontWeight: 'bold', fontSize: '20px', marginLeft: '5px' }}>&rarr;</span>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        )
-                    )}
-                </div>
-            </div>
-
-            {/* EDIT WORKSPACE MODAL */}
-            {isEditingWorkspace && (
-                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 999998, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', paddingTop: '80px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '20px' }}>
-                    <div style={{ backgroundColor: 'white', padding: '30px', borderRadius: '8px', width: '100%', maxWidth: '400px', boxShadow: '0 10px 25px rgba(0,0,0,0.2)' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                            <h3 style={{ margin: 0, color: '#1e293b' }}>{__('Edit Workspace', 'family-notebook')}</h3>
-                            <button onClick={() => setIsEditingWorkspace(false)} style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#94a3b8' }}>&times;</button>
-                        </div>
-
-                        <form onSubmit={handleSaveWorkspaceEdit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                            <div>
-                                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '5px' }}>
-                                    {__('Workspace Name', 'family-notebook')}
-                                </label>
-                                <input 
-                                    type="text" 
-                                    value={editWorkspaceName} 
-                                    onChange={(e) => setEditWorkspaceName(e.target.value)} 
-                                    style={{ width: '100%', padding: '10px', border: '1px solid #cbd5e1', borderRadius: '4px', boxSizing: 'border-box' }}
-                                    required
-                                />
-                            </div>
-
-                            <div>
-                                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '5px' }}>
-                                    {__('Theme Color', 'family-notebook')}
-                                </label>
-                                <input 
-                                    type="color" 
-                                    value={editWorkspaceColor} 
-                                    onChange={(e) => setEditWorkspaceColor(e.target.value)} 
-                                    style={{ width: '100%', height: '40px', padding: '0', border: '1px solid #cbd5e1', borderRadius: '4px', cursor: 'pointer' }}
-                                />
-                            </div>
-
-                            <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
-                                <button type="submit" style={{ flex: 1, backgroundColor: editWorkspaceColor, color: getContrastTextColor(editWorkspaceColor), border: 'none', padding: '12px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', transition: 'background-color 0.3s ease, color 0.3s ease' }}>
-                                    {__('Save Changes', 'family-notebook')}
-                                </button>
-                                <button type="button" onClick={() => setIsEditingWorkspace(false)} style={{ flex: 1, backgroundColor: '#f1f5f9', color: '#475569', border: 'none', padding: '12px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>
-                                    {__('Cancel', 'family-notebook')}
-                                </button>
-                            </div>
-                        </form>
+            {isQuickAddOpen && (
+                <Sheet title={__('Quick Add', 'family-notebook')} onClose={() => setIsQuickAddOpen(false)}>
+                    <div className="fn-seg" role="tablist" style={{ marginBottom: '16px' }}>
+                        <button type="button" role="tab" aria-selected={quickAddType === 'note'} className={quickAddType === 'note' ? 'is-on' : ''} onClick={() => setQuickAddType('note')}>📝 {__('New Note', 'family-notebook')}</button>
+                        <button type="button" role="tab" aria-selected={quickAddType === 'folder'} className={quickAddType === 'folder' ? 'is-on' : ''} onClick={() => setQuickAddType('folder')}>📁 {__('New Folder', 'family-notebook')}</button>
                     </div>
-                </div>
+                    <form onSubmit={handleQuickAddSubmit} className="fn-form">
+                        {quickAddType === 'folder' ? (
+                            <input className="fn-input" type="text" value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)} placeholder={__("Folder Name...", 'family-notebook')} required autoFocus />
+                        ) : (
+                            <>
+                                <input className="fn-input" type="text" value={newNoteTitle} onChange={(e) => setNewNoteTitle(e.target.value)} placeholder={__("Note Title...", 'family-notebook')} required autoFocus />
+                                <select className="fn-input" value={quickAddTargetFolder} onChange={(e) => setQuickAddTargetFolder(e.target.value)} required>
+                                    <option value="" disabled>{__('-- Select Destination Folder --', 'family-notebook')}</option>
+                                    {folders.map(f => <option key={f.id} value={f.id}>{f.title}</option>)}
+                                </select>
+                                <select className="fn-input" value={selectedTemplateId} onChange={(e) => setSelectedTemplateId(e.target.value)}>
+                                    <option value="">{__('(Optional) Start from Template', 'family-notebook')}</option>
+                                    {templates.map(tpl => <option key={tpl.id} value={tpl.id}>{tpl.title}</option>)}
+                                </select>
+                            </>
+                        )}
+                        <button type="submit" className="fn-btn fn-btn-primary fn-btn-lg">
+                            {quickAddType === 'note' ? __('Create Note', 'family-notebook') : __('Create Folder', 'family-notebook')}
+                        </button>
+                    </form>
+                </Sheet>
+            )}
+
+            {renameFolderValue !== null && selectedFolder && (
+                <Sheet title={__('Rename Folder', 'family-notebook')} onClose={() => setRenameFolderValue(null)}>
+                    <form onSubmit={handleRenameFolder} className="fn-form">
+                        <input className="fn-input" type="text" value={renameFolderValue} onChange={(e) => setRenameFolderValue(e.target.value)} placeholder={__("Enter new folder name:", 'family-notebook')} autoFocus required />
+                        <div className="fn-form-actions">
+                            <button type="button" className="fn-btn" onClick={() => setRenameFolderValue(null)}>{__('Cancel', 'family-notebook')}</button>
+                            <button type="submit" className="fn-btn fn-btn-primary">{__('Save', 'family-notebook')}</button>
+                        </div>
+                    </form>
+                </Sheet>
+            )}
+
+            {/* MANAGE ACCESS */}
+            {isManagingUsers && (
+                <Sheet title={__('Workspace Access', 'family-notebook')} onClose={() => setIsManagingUsers(false)} wide>
+                    <form onSubmit={handleInviteUser} style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: '10px', marginBottom: '24px' }}>
+                        <input className="fn-input" type="email" placeholder={__("Enter user's WordPress email...", 'family-notebook')} value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} required style={{ flex: 1 }} />
+                        <button disabled={isInviting} className="fn-btn fn-btn-primary" style={{ minHeight: '44px' }}>
+                            {isInviting ? __('Sending...', 'family-notebook') : __('Invite', 'family-notebook')}
+                        </button>
+                    </form>
+
+                    <div className="fn-label" style={{ marginBottom: '6px' }}>{__('Current Members', 'family-notebook')}</div>
+                    <ul style={{ listStyle: 'none', padding: 0, margin: 0, maxHeight: '50vh', overflowY: 'auto' }}>
+                        {workspaceUsers.map(user => (
+                            <li key={user.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', padding: '12px 0', borderBottom: '1px solid #f1f5f9' }}>
+                                <div style={{ minWidth: 0 }}>
+                                    <div style={{ fontWeight: 600, color: '#334155' }}>
+                                        {user.name}
+                                        {user.is_owner && <span style={{ fontSize: '11px', backgroundColor: '#e2e8f0', padding: '2px 8px', borderRadius: '10px', marginLeft: '8px' }}>{__('Owner', 'family-notebook')}</span>}
+                                    </div>
+                                    <div style={{ fontSize: '13px', color: '#64748b', wordBreak: 'break-all' }}>{user.email}</div>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    {canManageUsers ? (
+                                        <select className="fn-input" style={{ minHeight: '38px', width: 'auto', fontSize: '14px', padding: '6px 10px' }}
+                                            value={user.role || (user.is_owner ? 'owner' : 'viewer')}
+                                            onChange={(e) => handleUpdateUserRole(user.id, e.target.value)}
+                                            disabled={!isOwner && user.is_owner}>
+                                            {(isOwner || user.is_owner) && <option value="owner">{__('Owner', 'family-notebook')}</option>}
+                                            <option value="organizer">{__('Organizer', 'family-notebook')}</option>
+                                            <option value="user">{__('User', 'family-notebook')}</option>
+                                            <option value="viewer">{__('Viewer', 'family-notebook')}</option>
+                                        </select>
+                                    ) : (
+                                        <span style={{ fontSize: '12px', backgroundColor: '#e2e8f0', padding: '4px 10px', borderRadius: '999px', textTransform: 'capitalize', color: '#64748b' }}>{user.role}</span>
+                                    )}
+                                    {canManageUsers && !user.is_owner && (
+                                        <button onClick={() => handleRemoveUser(user.id, user.name)} className="fn-btn fn-btn-danger" style={{ minHeight: '38px', padding: '6px 12px' }}>{__('Remove', 'family-notebook')}</button>
+                                    )}
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </Sheet>
+            )}
+
+            {/* MOVE / COPY NOTE */}
+            {actionNote && (
+                <Sheet title={actionNote.type === 'copy' ? __('Copy Note', 'family-notebook') : __('Move Note', 'family-notebook')} onClose={() => setActionNote(null)}>
+                    <p style={{ margin: '0 0 12px', color: '#64748b', fontSize: '14px' }}>{__('Select destination folder:', 'family-notebook')}</p>
+                    <div className="fn-list" style={{ maxHeight: '50vh', overflowY: 'auto', gap: '8px' }}>
+                        {folders.filter(f => actionNote.type === 'copy' || f.id !== selectedFolder?.id).map(f => (
+                            <button type="button" key={f.id} className="fn-row" style={{ minHeight: '54px' }} onClick={() => submitNoteAction(f.id)}>
+                                <span aria-hidden="true">📁</span>
+                                <span className="fn-row-text"><span className="fn-row-title" style={{ display: 'block', fontSize: '16px' }}>{f.title}</span></span>
+                            </button>
+                        ))}
+                        {folders.filter(f => actionNote.type === 'copy' || f.id !== selectedFolder?.id).length === 0 && (
+                            <p style={{ color: '#ef4444', fontSize: '14px', textAlign: 'center', padding: '10px 0' }}>{__('No other folders available.', 'family-notebook')}</p>
+                        )}
+                    </div>
+                </Sheet>
+            )}
+
+            {/* EDIT WORKSPACE */}
+            {isEditingWorkspace && (
+                <Sheet title={__('Edit Workspace', 'family-notebook')} onClose={() => { setIsEditingWorkspace(false); setEditWorkspaceColor(formatColorForPicker(workspace.color)); setEditWorkspaceName(workspace.name); }}>
+                    <form onSubmit={handleSaveWorkspaceEdit} className="fn-form">
+                        <div className="fn-field">
+                            <label className="fn-label" htmlFor="fn-ws-name">{__('Workspace Name', 'family-notebook')}</label>
+                            <input id="fn-ws-name" className="fn-input" type="text" value={editWorkspaceName} onChange={(e) => setEditWorkspaceName(e.target.value)} required />
+                        </div>
+                        <div className="fn-field">
+                            <label className="fn-label" htmlFor="fn-ws-color">{__('Theme Color', 'family-notebook')}</label>
+                            <input id="fn-ws-color" type="color" value={editWorkspaceColor} onChange={(e) => setEditWorkspaceColor(e.target.value)} style={{ width: '100%', height: '44px', padding: '2px', border: '1px solid #cbd5e1', borderRadius: '10px', cursor: 'pointer', background: '#fff' }} />
+                        </div>
+                        <div className="fn-form-actions">
+                            <button type="button" className="fn-btn" onClick={() => { setIsEditingWorkspace(false); setEditWorkspaceColor(formatColorForPicker(workspace.color)); setEditWorkspaceName(workspace.name); }}>{__('Cancel', 'family-notebook')}</button>
+                            <button type="submit" className="fn-btn" style={{ backgroundColor: editWorkspaceColor, color: getContrastTextColor(editWorkspaceColor), borderColor: 'transparent' }}>{__('Save Changes', 'family-notebook')}</button>
+                        </div>
+                    </form>
+                </Sheet>
             )}
         </div>
     );
