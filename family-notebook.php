@@ -1291,7 +1291,7 @@ function fn_render_app_shortcode() {
         .fn-native-app-header { display: none; }
 
         @media (display-mode: standalone) {
-            header, footer, #main-header, #top-header, #main-footer, 
+            header:not(.fn-appbar), footer, #main-header, #top-header, #main-footer, 
             .et-l-header, .et-l-footer, .site-header, .site-footer {
                 display: none !important;
             }
@@ -1306,7 +1306,7 @@ function fn_render_app_shortcode() {
             }
         }
 
-        body.fn-is-standalone header, body.fn-is-standalone footer, 
+        body.fn-is-standalone header:not(.fn-appbar), body.fn-is-standalone footer, 
         body.fn-is-standalone #main-header, body.fn-is-standalone #top-header, 
         body.fn-is-standalone #main-footer, body.fn-is-standalone .et-l-header, 
         body.fn-is-standalone .et-l-footer, body.fn-is-standalone .site-header, 
