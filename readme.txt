@@ -3,7 +3,7 @@ Contributors: qrussell, cielocloud
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.1.7
+Stable tag: 1.1.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,11 @@ Family Notebook is a private, centralized notebook for your family. It functions
 3. Place the `[family_notebook_app]` shortcode on a page to render the app.
 
 == Changelog ==
+
+= 1.1.8 =
+* Feature: Back button and swipe-back move within the app; reloads and links keep your place.
+* Feature: Easier phone navigation with large lists, a sticky back bar and bottom-sheet menus; cleaner desktop layout with breadcrumbs and folder counts.
+* Fix: Edit Layout has a Cancel button and asks before discarding unsaved layout changes.
 
 = 1.1.7 =
 * Fix: Changes by another user no longer show a popup or force the open note into edit mode; they merge and save quietly.

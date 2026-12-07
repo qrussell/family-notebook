@@ -2,6 +2,21 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## 1.1.8 (2026-12-07)
+
+The app is easier to get around on phones and looks cleaner on desktop.
+
+### New
+
+- **Back works inside the app.** The browser Back button, the Android back gesture and iPhone swipe-back now step back from a note to its folder and workspace instead of leaving the app. A reload or a shared link reopens the same place. In the installed iPhone app, swipe in from the left edge to go back.
+- **Easier on phones.** The side drawer is replaced by large, easy-to-tap lists: workspace, then folders, then notes. A bar with a back button stays at the top while you scroll. Copy, Move and Delete are in a ⋯ menu that opens from the bottom of the screen.
+- **Cleaner desktop layout.** A bar at the top shows where you are (for example Workspaces › Family › Meals). The folder list shows how many notes each folder holds and which one is open, folders show as cards, and notes as tidy rows with a ⋯ menu.
+- **Smoother dialogs.** Pop-ups slide up on phones, and close with Escape or a click outside. Renaming a folder uses the app's own dialog instead of a browser prompt.
+
+### Fixes
+
+- **Edit Layout has a Cancel button**, and leaving a note with unsaved layout changes now asks first instead of discarding them.
+
 ## 1.1.7 (2026-12-07)
 
 Shared notes now update quietly when someone else changes them.
