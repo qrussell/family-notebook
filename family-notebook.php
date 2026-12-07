@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Family Notebook
  * Description: A decoupled React SPA for family note-taking and organization.
- * Version: 1.1.9
+ * Version: 1.1.10
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Cielocloud.org

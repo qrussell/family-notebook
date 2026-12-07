@@ -2,6 +2,21 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## 1.1.10 (2026-12-07)
+
+A clearer way back from a note, and two display fixes.
+
+### New
+
+- **Labeled back button.** The back button at the top of a note now says where it goes, for example "‹ Groceries".
+- **Tappable path on phones.** Under the bar, a path (workspaces › workspace › folder) takes you straight back to any level in one tap.
+- **Clearer breadcrumbs on computers.** The breadcrumbs in the colored bar are bolder and underlined, so they read as links.
+
+### Fixes
+
+- **Installed app top bar.** In the app installed on a phone's home screen, the colored bar at the top (back button, title and the ••• menu) was hidden since 1.1.8. It shows again.
+- **Buttons on hover.** On a computer, hovering over a green button such as Save Changes, Invite or Create Note no longer hides its label.
+
 ## 1.1.9 (2026-12-07)
 
 Page tabs inside a note are easier to use on phones.

@@ -3,7 +3,7 @@ Contributors: qrussell, cielocloud
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.1.9
+Stable tag: 1.1.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,11 @@ Family Notebook is a private, centralized notebook for your family. It functions
 3. Place the `[family_notebook_app]` shortcode on a page to render the app.
 
 == Changelog ==
+
+= 1.1.10 =
+* Feature: The back button on a note names where it goes; phones get a tappable path to any level; clearer breadcrumbs on computers.
+* Fix: The installed app shows its top bar (back button, title and menu) again.
+* Fix: Green buttons keep their label when you hover over them.
 
 = 1.1.9 =
 * Feature: Tapping a page tab opens it; press and hold (or the ... on the open tab) to rename, move, duplicate or delete.
