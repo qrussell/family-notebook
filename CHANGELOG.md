@@ -2,6 +2,25 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## 1.1.6 (2026-12-07)
+
+Adds an optional offline mode, so your lists still open in the back of the grocery store or anywhere the signal drops.
+
+### New
+
+- **Offline use (optional).** Administrators can turn on *Offline Use* in the Family Notebook settings. Each person then chooses whether to turn it on for their device, after a notice that their notebooks will be stored locally on that device. You can change the notice text in the settings.
+- **Works with a weak or missing signal.** With offline use on, the app opens from the copy on the device when the connection is slow or gone. You can read every note and tick, edit and add items. A bar at the top shows when you are offline and how many notes are waiting to sync.
+- **Syncs when you are back online.** Changes made offline are sent automatically when the connection returns and are combined with anything other people changed meanwhile. If two people changed the very same item, the note opens in the Edit Conflict screen so you can choose what to keep.
+- **Local data is cleaned up.** The copy on the device is deleted when you log out or turn offline use off, and from every device when an administrator turns the setting off.
+
+### Fixes
+
+- An expired security token on a page left open for a long time now refreshes itself instead of making saves fail.
+
+### Upgrading
+
+Offline use is off until an administrator turns it on. Creating or deleting folders, notes and workspaces, managing members and importing recipes still need a connection. See [Using the app offline](https://github.com/qrussell/family-notebook/blob/main/docs/USER-GUIDE.md#using-the-app-offline) in the user guide.
+
 ## 1.1.5 (2026-11-29)
 
 A security and reliability update. **Everyone should update.** It also adds a Recipe block.
