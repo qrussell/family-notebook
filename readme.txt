@@ -3,7 +3,7 @@ Contributors: qrussell, cielocloud
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.1.5
+Stable tag: 1.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,11 @@ Family Notebook is a private, centralized notebook for your family. It functions
 3. Place the `[family_notebook_app]` shortcode on a page to render the app.
 
 == Changelog ==
+
+= 1.1.6 =
+* Feature: Optional offline mode. Admins enable it; each person turns it on per device after a notice that data is stored locally.
+* Feature: Offline edits sync and merge with other people's changes when the connection returns.
+* Fix: An expired security token on a long-open page now refreshes instead of failing saves.
 
 = 1.1.5 =
 * Feature: New Recipe block with servings scaling and "Add to List" for shopping lists.
