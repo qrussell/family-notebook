@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
+import { Sheet, Icon } from './ui';
 
 // Helper function to safely format ANY database color string
 const formatColorForPicker = (hexColor) => {
@@ -39,102 +40,57 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace }) => {
         });
     };
 
-    // Calculate dynamic styles for each workspace tile
-    const tileStyle = (color) => {
-        const safeBgColor = formatColorForPicker(color);
-        const dynamicTextColor = getContrastTextColor(safeBgColor);
-
-        return {
-            backgroundColor: safeBgColor,
-            color: dynamicTextColor,
-            padding: '20px',
-            borderRadius: '8px',
-            marginBottom: '10px',
-            cursor: 'pointer',
-            fontWeight: 'bold',
-            fontSize: '18px',
-            transition: 'transform 0.2s',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            minHeight: '100px',
-            width: '200px'
-        };
-    };
-
-    const newTileStyle = {
-        ...tileStyle('#f1f5f9'),
-        color: '#64748b',
-        border: '2px dashed #cbd5e1',
-        boxShadow: 'none'
+    const roleLabel = {
+        owner: __('Owner', 'family-notebook'),
+        organizer: __('Organizer', 'family-notebook'),
+        user: __('User', 'family-notebook'),
+        viewer: __('Viewer', 'family-notebook'),
     };
 
     return (
         <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-                <h2 style={{ color: '#475569', fontSize: '16px', margin: 0 }}>{__('Your Workspaces', 'family-notebook')}</h2>
-            </div>
+            <p className="fn-dash-sub">{__('Your Workspaces', 'family-notebook')}</p>
 
-            <div style={{ display: 'flex', gap: '15px', flexWrap: 'wrap' }}>
-                {workspaces && workspaces.map((workspace) => (
-                    <div 
-                        key={workspace.id} 
-                        style={tileStyle(workspace.color)}
-                        onClick={() => onSelect(workspace)}
-                    >
-                        {workspace.name}
-                    </div>
-                ))}
+            <div className="fn-ws-grid">
+                {workspaces && workspaces.map((workspace) => {
+                    const bg = formatColorForPicker(workspace.color);
+                    return (
+                        <button type="button" key={workspace.id} className="fn-ws-tile"
+                            style={{ backgroundColor: bg, color: getContrastTextColor(bg) }}
+                            onClick={() => onSelect(workspace)}>
+                            <span className="fn-ws-role">{roleLabel[workspace.role] || ''}</span>
+                            <span className="fn-ws-name">{workspace.name}</span>
+                        </button>
+                    );
+                })}
 
-                {!isCreating && (
-                    <div style={newTileStyle} onClick={() => setIsCreating(true)}>
-                        + {__('New Workspace', 'family-notebook')}
-                    </div>
-                )}
+                <button type="button" className="fn-ws-tile fn-ws-new" onClick={() => setIsCreating(true)}>
+                    {Icon.plus(20)} {__('New Workspace', 'family-notebook')}
+                </button>
             </div>
 
             {isCreating && (
-                <div style={{ marginTop: '20px', padding: '20px', backgroundColor: 'white', border: '1px solid #e2e8f0', borderRadius: '8px', maxWidth: '400px' }}>
-                    <h3 style={{ marginTop: 0, fontSize: '16px' }}>{__('Create New Workspace', 'family-notebook')}</h3>
-                    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                        <div>
-                            <label style={{ display: 'block', fontSize: '14px', marginBottom: '5px' }}>{__('Workspace Name', 'family-notebook')}</label>
-                            <input 
-                                type="text" 
-                                value={newName} 
-                                onChange={(e) => setNewName(e.target.value)} 
-                                placeholder={__("e.g. The Smith Family", 'family-notebook')}
-                                style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #cbd5e1' }}
-                                required
-                            />
+                <Sheet title={__('Create New Workspace', 'family-notebook')} onClose={() => setIsCreating(false)}>
+                    <form onSubmit={handleSubmit} className="fn-form">
+                        <div className="fn-field">
+                            <label className="fn-label" htmlFor="fn-new-ws-name">{__('Workspace Name', 'family-notebook')}</label>
+                            <input id="fn-new-ws-name" className="fn-input" type="text" value={newName} onChange={(e) => setNewName(e.target.value)}
+                                placeholder={__("e.g. The Smith Family", 'family-notebook')} required autoFocus />
                         </div>
-                        <div>
-                            <label style={{ display: 'block', fontSize: '14px', marginBottom: '5px' }}>{__('Theme Color', 'family-notebook')}</label>
-                            <input 
-                                type="color" 
-                                value={newColor} 
-                                onChange={(e) => setNewColor(e.target.value)} 
-                                style={{ width: '100%', height: '40px', padding: '2px', cursor: 'pointer' }}
-                            />
+                        <div className="fn-field">
+                            <label className="fn-label" htmlFor="fn-new-ws-color">{__('Theme Color', 'family-notebook')}</label>
+                            <input id="fn-new-ws-color" type="color" value={newColor} onChange={(e) => setNewColor(e.target.value)}
+                                style={{ width: '100%', height: '44px', padding: '2px', cursor: 'pointer', border: '1px solid #cbd5e1', borderRadius: '10px', background: '#fff' }} />
                         </div>
-                        <div style={{ display: 'flex', gap: '10px' }}>
-                            <button 
-                                type="submit" 
-                                disabled={isSubmitting}
-                                style={{ backgroundColor: '#0284c7', color: 'white', border: 'none', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}
-                            >
+                        <div className="fn-form-actions">
+                            <button type="button" className="fn-btn" onClick={() => setIsCreating(false)}>{__('Cancel', 'family-notebook')}</button>
+                            <button type="submit" className="fn-btn" disabled={isSubmitting}
+                                style={{ backgroundColor: newColor, color: getContrastTextColor(newColor), borderColor: 'transparent' }}>
                                 {isSubmitting ? __('Saving...', 'family-notebook') : __('Create Workspace', 'family-notebook')}
-                            </button>
-                            <button 
-                                type="button" 
-                                onClick={() => setIsCreating(false)}
-                                style={{ backgroundColor: '#f1f5f9', color: '#475569', border: 'none', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}
-                            >
-                                {__('Cancel', 'family-notebook')}
                             </button>
                         </div>
                     </form>
-                </div>
+                </Sheet>
             )}
         </div>
     );

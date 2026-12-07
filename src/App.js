@@ -1,10 +1,12 @@
 import { __ } from '@wordpress/i18n';
-import { useState, useEffect } from '@wordpress/element';
+import { useState, useEffect, useRef } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import WorkspaceList from './components/WorkspaceList';
 import WorkspaceView from './components/WorkspaceView';
 import { OfflineToggleButton, OfflinePrompt, OfflineDialog, OfflineStatusBar, offlineStyles } from './components/OfflineBar';
 import * as offline from './offline';
+import { useNav, navigate } from './nav';
+import { uiStyles, noteToolbarStyles } from './components/ui';
 
 // Register the REST nonce once at module load (calling apiFetch.use inside the
 // component re-registered the middleware on every render).
@@ -27,7 +29,9 @@ const isInStandaloneMode = () => ('standalone' in window.navigator) && (window.n
 const App = () => {
     const [workspaces, setWorkspaces] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [activeWorkspace, setActiveWorkspace] = useState(null);
+    const nav = useNav();
+    const activeWorkspace = nav.ws ? (workspaces.find(w => String(w.id) === nav.ws) || null) : null;
+    const containerRef = useRef(null);
     
     // NEW: iOS Install Modal State
     const [showInstallModal, setShowInstallModal] = useState(false);
@@ -57,6 +61,34 @@ const App = () => {
             });
     }, []);
 
+    // A link to a workspace you can no longer open goes back to the list.
+    useEffect(() => {
+        if (!loading && nav.ws && !activeWorkspace) navigate({}, { replace: true });
+    }, [loading, nav.ws, activeWorkspace]);
+
+    // Keep the sticky app bar below the WordPress admin bar / installed-app header.
+    useEffect(() => {
+        const update = () => {
+            let top = 0;
+            const bar = document.getElementById('wpadminbar');
+            if (bar && window.getComputedStyle(bar).position === 'fixed') top += bar.offsetHeight;
+            const native = document.querySelector('.fn-native-app-header');
+            if (native) {
+                const cs = window.getComputedStyle(native);
+                if (cs.display !== 'none' && (cs.position === 'sticky' || cs.position === 'fixed')) top += native.offsetHeight;
+            }
+            const el = containerRef.current;
+            if (!el) return;
+            el.style.setProperty('--fn-sticky-top', top + 'px');
+            // Square the app bar's corners when the app runs edge to edge (phones, installed app).
+            const r = el.getBoundingClientRect();
+            el.classList.toggle('fn-edge', r.left < 2 && r.right > window.innerWidth - 2);
+        };
+        update();
+        window.addEventListener('resize', update);
+        return () => window.removeEventListener('resize', update);
+    }, []);
+
     const handleCreateWorkspace = (name, color) => {
         return apiFetch({
             path: '/family-notebook/v1/workspaces/create',
@@ -71,24 +103,23 @@ const App = () => {
     };
 
     return (
-        <div className="fn-app-container">
+        <div className="fn-app-container" ref={containerRef}>
             {/* RESPONSIVE CSS ENGINE: Maximize space up to 1080px */}
             <style>{`
                 .fn-app-container {
-                    font-family: sans-serif;
                     width: 100%;
                     max-width: 1080px;
                     margin: 0 auto;
                 }
 
                 /* Keep the Dashboard nicely padded since it doesn't have internal panels */
-                .fn-app-header-padding { padding: 20px 20px 10px 20px; }
-                .fn-app-list-padding { padding: 20px; }
+                .fn-app-header-padding { padding: 16px 20px 0; }
+                .fn-app-list-padding { padding: 0 20px 20px; }
 
                 /* Mobile edge-to-edge overrides for dashboard */
                 @media (max-width: 768px) {
-                    .fn-app-header-padding { padding: 15px 15px 10px 15px; }
-                    .fn-app-list-padding { padding: 15px; }
+                    .fn-app-header-padding { padding: 12px 15px 0; }
+                    .fn-app-list-padding { padding: 0 15px 15px; }
                 }
 
                 /* NEW: iOS Install Button and Modal Styles */
@@ -126,6 +157,8 @@ const App = () => {
                     animation: slideUp 0.3s ease-out forwards;
                 }
                 ${offlineStyles}
+                ${uiStyles}
+                ${noteToolbarStyles}
                 @keyframes slideUp {
                     from { transform: translateY(100%); opacity: 0; }
                     to { transform: translateY(0); opacity: 1; }
@@ -135,37 +168,38 @@ const App = () => {
             <OfflineStatusBar />
 
             {!activeWorkspace && (
-                <div className="fn-app-header-padding" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #e2e8f0', paddingBottom: '10px', marginBottom: '20px' }}>
-                    <h1 style={{ color: '#1e293b', margin: 0, fontSize: '24px' }}>
-                        {__('Family Notebook', 'family-notebook')}
-                    </h1>
-                    
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                        <OfflineToggleButton onClick={() => setShowOfflineDialog(true)} />
-                        {/* NEW: iOS Install Button renders in the top right corner */}
-                        {needsIosInstallPrompt && (
-                            <button className="fn-ios-install-btn" onClick={() => setShowInstallModal(true)}>
-                                📱 {__('Install App', 'family-notebook')}
-                            </button>
-                        )}
+                <div className="fn-app-header-padding">
+                    <div className="fn-dash-head">
+                        <h1>{__('Family Notebook', 'family-notebook')}</h1>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                            <OfflineToggleButton onClick={() => setShowOfflineDialog(true)} />
+                            {needsIosInstallPrompt && (
+                                <button className="fn-ios-install-btn" onClick={() => setShowInstallModal(true)}>
+                                    📱 {__('Install App', 'family-notebook')}
+                                </button>
+                            )}
+                        </div>
                     </div>
                 </div>
             )}
-            
+
             {loading ? (
-                <p className="fn-app-list-padding">{__('Loading workspaces...', 'family-notebook')}</p>
+                <div className="fn-app-list-padding" aria-label={__('Loading workspaces...', 'family-notebook')}>
+                    <div className="fn-ws-grid">{[0, 1].map(i => <div key={i} className="fn-skeleton" style={{ height: '128px' }} />)}</div>
+                </div>
             ) : (
                 activeWorkspace ? (
                     <WorkspaceView 
+                        key={activeWorkspace.id}
                         workspace={activeWorkspace} 
-                        onBack={() => setActiveWorkspace(null)} 
+                        onBack={() => navigate({})} 
                     />
                 ) : (
                     <div className="fn-app-list-padding">
                         <OfflinePrompt onOpen={() => setShowOfflineDialog(true)} />
                         <WorkspaceList 
                             workspaces={workspaces} 
-                            onSelect={(workspace) => setActiveWorkspace(workspace)} 
+                            onSelect={(workspace) => navigate({ ws: String(workspace.id) })} 
                             onCreateWorkspace={handleCreateWorkspace}
                         />
                     </div>
