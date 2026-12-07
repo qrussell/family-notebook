@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import { useState, useEffect } from '@wordpress/element';
+import { useState, useEffect, useRef } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { RichTextBlock, ChecklistBlock, ChoreChartBlock, RecipePrepBlock } from './Blocks';
 import { mergeNoteTabs, toTabs } from '../offline/merge';
@@ -19,6 +19,21 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [isEditMode, setIsEditMode] = useState(false); 
+    const [syncNotice, setSyncNotice] = useState('');
+
+    // Refs so queued saves and the poller always see the latest server version.
+    const lastModRef = useRef(null);
+    const baseRef = useRef([]);
+    const saveChain = useRef(Promise.resolve());
+    const pendingSaves = useRef(0);
+    const setLM = (v) => { lastModRef.current = v; setLastModified(v); };
+    const setBase = (t) => { baseRef.current = t; setBaseTabs(t); };
+
+    useEffect(() => {
+        if (!syncNotice) return;
+        const t = setTimeout(() => setSyncNotice(''), 8000);
+        return () => clearTimeout(t);
+    }, [syncNotice]);
 
     useEffect(() => {
         setIsLoading(true);
@@ -37,8 +52,8 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                 }
                 
                 setTabs(initialTabs);
-                setBaseTabs(initialTabs); // Save pristine state for merging
-                setLastModified(data.last_modified); // Save database timestamp
+                setBase(initialTabs); // Save pristine state for merging
+                setLM(data.last_modified); // Save database timestamp
                 setActiveTabId(initialTabs[0].id);
 
                 if (canEdit && (!data.content || (Array.isArray(data.content) && data.content.length === 0) || (data.content.tabs && data.content.tabs.length === 0))) {
@@ -57,12 +72,12 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
             const d = e.detail;
             if (d.noteId !== Number(noteId) || d.stillPending) return;
             if (!d.merged) {
-                setLastModified(d.lastModified);
+                setLM(d.lastModified);
             } else if (!isEditMode && !isMergeMode) {
                 const merged = toTabs(d.content);
                 setTabs(merged);
-                setBaseTabs(merged);
-                setLastModified(d.lastModified);
+                setBase(merged);
+                setLM(d.lastModified);
             }
         };
         const onConflict = (e) => {
@@ -77,19 +92,25 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     }, [noteId, isEditMode, isMergeMode]);
 
     // --- SMART POLLING SYNC ---
+    // Other people's changes are shown quietly while this note is being viewed.
     useEffect(() => {
         if (isEditMode || isMergeMode) return;
 
         const fetchUpdates = () => {
-            if (document.visibilityState !== 'visible') return;
+            if (document.visibilityState !== 'visible' || pendingSaves.current > 0) return;
 
             apiFetch({ path: `/family-notebook/v1/notes/${noteId}` })
                 .then((data) => {
-                    if (data.content && data.content.tabs && JSON.stringify(data.content.tabs) !== JSON.stringify(tabs)) {
-                        setTabs(data.content.tabs);
-                        setBaseTabs(data.content.tabs); // Update pristine state
-                        setLastModified(data.last_modified); // Keep up to date
+                    // Skip if nothing changed, or if a save of ours started meanwhile.
+                    if (!data || data.last_modified === lastModRef.current || pendingSaves.current > 0) return;
+                    const serverTabs = toTabs(data.content);
+                    if (serverTabs.length) {
+                        setTabs(serverTabs);
+                        setBase(serverTabs);
+                        setActiveTabId(current => serverTabs.some(t => t.id === current) ? current : serverTabs[0].id);
                     }
+                    if (typeof data.title === 'string') setTitle(data.title);
+                    setLM(data.last_modified);
                 })
                 .catch(err => console.error("Sync failed:", err));
         };
@@ -101,7 +122,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
             clearInterval(syncInterval);
             document.removeEventListener("visibilitychange", fetchUpdates);
         };
-    }, [noteId, isEditMode, isMergeMode, tabs]);
+    }, [noteId, isEditMode, isMergeMode]);
 
     const activeTab = tabs.find(t => t.id === activeTabId) || tabs[0];
     const activeBlocks = activeTab ? (activeTab.blocks || []) : [];
@@ -113,54 +134,91 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
         const base = toTabs(conflict.baseContent);
         if (!local.length) return;
         setTabs(local);
-        setBaseTabs(base);
-        setLastModified(conflict.baseLastModified);
+        setBase(base);
+        setLM(conflict.baseLastModified);
         setActiveTabId(local[0].id);
         setIsEditMode(true);
-        handleConflictResponse({ server_blocks: { tabs: conflict.serverTabs || [] }, db_modified: conflict.dbModified }, base, local, conflict.title || title);
+        handleConflictResponse({ server_blocks: { tabs: conflict.serverTabs || [] }, db_modified: conflict.dbModified }, { base, local, noteTitle: conflict.title || title, onSaved: () => setIsEditMode(false) });
     };
 
     // --- CONFLICT RESOLUTION BRAIN ---
-    const handleConflictResponse = (errData, base = baseTabs, local = tabs, noteTitle = title) => {
-        const serverTabs = errData.server_blocks?.tabs || [];
-        const { tabs: finalMergedTabs, conflicts: finalConflicts } = mergeNoteTabs(base, local, serverTabs);
+    // Someone else saved this note since we last loaded it. Combine both sets of
+    // changes and save quietly; only a real clash with the user's own edits made in
+    // Edit Layout opens the conflict screen.
+    const handleConflictResponse = (errData, opts = {}) => {
+        const { base = baseRef.current, local = tabs, noteTitle = title, fromView = false, onSaved, attempt = 0 } = opts;
+        const serverTabs = toTabs(errData && errData.server_blocks);
+        const dbModified = errData && errData.db_modified;
+        const { tabs: merged, conflicts } = mergeNoteTabs(base, local, serverTabs);
 
-        if (finalConflicts.length === 0) {
-            // SUCCESS! No hard conflicts. Auto-Save the magically merged result!
-            alert(__('Changes from another user were automatically merged safely!', 'family-notebook'));
-            setTabs(finalMergedTabs);
-            setBaseTabs(finalMergedTabs);
-            
-            // Force save the new merged data to the server to solidify it
-            apiFetch({
+        if (conflicts.length === 0) {
+            setTabs(merged);
+            setBase(serverTabs);
+            setLM(dbModified);
+            return apiFetch({
                 path: `/family-notebook/v1/notes/${noteId}`,
                 method: 'PUT',
-                data: { title: noteTitle, content: { tabs: finalMergedTabs } } // null last_modified = overwrite
-            }).then(res => setLastModified(res.last_modified)).catch(console.error);
-        } else {
-            // HARD CONFLICT DETECTED - Show UI
-            setServerTabsState(serverTabs);
-            setIsMergeMode(true);
+                data: { title: noteTitle, content: { tabs: merged }, last_modified: dbModified }
+            }).then(res => {
+                setLM(res.last_modified);
+                setBase(merged);
+                if (onSaved) onSaved();
+            }).catch(err => {
+                if ((err.code === 'conflict' || err.status === 409) && attempt < 3) {
+                    return handleConflictResponse(err.data, { ...opts, base: serverTabs, local: merged, attempt: attempt + 1 });
+                }
+                throw err;
+            });
         }
+
+        if (fromView) {
+            // Both people changed the same item at the same moment while viewing:
+            // show the other person's version and say so, without leaving view mode.
+            setTabs(serverTabs);
+            setBase(serverTabs);
+            setLM(dbModified);
+            setActiveTabId(current => serverTabs.some(t => t.id === current) ? current : (serverTabs[0] && serverTabs[0].id));
+            setSyncNotice(__('Someone else changed this at the same time, so their version is shown. Check your last change.', 'family-notebook'));
+            return Promise.resolve();
+        }
+
+        // HARD CONFLICT while editing the layout - show the conflict screen
+        setServerTabsState(serverTabs);
+        setIsMergeMode(true);
+        return Promise.resolve();
     };
 
+    // Saves made while viewing (ticking items, renaming a page) run one at a time, so
+    // quick taps never conflict with each other.
     const silentAutoSave = (currentTabs) => {
         if (!canEdit) return;
-        apiFetch({
-            path: `/family-notebook/v1/notes/${noteId}`,
-            method: 'PUT',
-            data: { title: title, content: { tabs: currentTabs }, last_modified: lastModified }
-        })
-        .then(res => {
-            setLastModified(res.last_modified);
-            setBaseTabs(currentTabs);
-        })
-        .catch(err => {
-            if (err.code === 'conflict' || err.status === 409) {
-                setIsEditMode(true);
-                handleConflictResponse(err.data);
+        const editBase = baseRef.current;
+        const viewing = !isEditMode;
+        pendingSaves.current += 1;
+        saveChain.current = saveChain.current.then(() => {
+            let toSend = currentTabs;
+            if (baseRef.current !== editBase) {
+                // The server version moved on since this change was made: re-apply it on top.
+                const m = mergeNoteTabs(editBase, currentTabs, baseRef.current);
+                if (!m.conflicts.length) toSend = m.tabs;
             }
-        });
+            return apiFetch({
+                path: `/family-notebook/v1/notes/${noteId}`,
+                method: 'PUT',
+                data: { title: title, content: { tabs: toSend }, last_modified: lastModRef.current }
+            })
+            .then(res => {
+                setLM(res.last_modified);
+                setBase(toSend);
+                if (toSend !== currentTabs && pendingSaves.current === 1) setTabs(toSend);
+            })
+            .catch(err => {
+                if (err.code === 'conflict' || err.status === 409) {
+                    return handleConflictResponse(err.data, { base: baseRef.current, local: toSend, fromView: viewing });
+                }
+                throw err;
+            });
+        }).catch(console.error).then(() => { pendingSaves.current -= 1; });
     };
 
     const handleSave = (forceOverwrite = false) => {
@@ -177,13 +235,23 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
         }).then((response) => {
             setIsSaving(false);
             setIsEditMode(false); 
-            setLastModified(response.last_modified);
-            setBaseTabs(tabs);
+            setLM(response.last_modified);
+            setBase(tabs);
             if (onNoteUpdated) onNoteUpdated(noteId, title); 
         }).catch(err => {
             setIsSaving(false);
             if (err.code === 'conflict' || err.status === 409) {
-                handleConflictResponse(err.data);
+                setIsSaving(true);
+                handleConflictResponse(err.data, {
+                    local: tabs,
+                    onSaved: () => {
+                        setIsEditMode(false);
+                        if (onNoteUpdated) onNoteUpdated(noteId, title);
+                    },
+                }).catch(e => {
+                    console.error(e);
+                    alert(__('An error occurred while saving.', 'family-notebook'));
+                }).then(() => setIsSaving(false));
             } else {
                 console.error(err);
                 alert(__('An error occurred while saving.', 'family-notebook'));
@@ -459,6 +527,12 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                     )}
                 </div>
             </div>
+
+            {syncNotice && (
+                <div className="fn-hide-print" role="status" onClick={() => setSyncNotice('')} style={{ marginBottom: '15px', padding: '10px 14px', background: '#fffbeb', border: '1px solid #fcd34d', color: '#92400e', borderRadius: '6px', fontSize: '14px', cursor: 'pointer' }}>
+                    {syncNotice}
+                </div>
+            )}
 
             <div className="fn-print-zone">
                 {isEditMode ? (

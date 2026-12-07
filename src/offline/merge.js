@@ -51,6 +51,24 @@ export function mergeArrayById(baseArray, localArray, serverArray) {
     return { mergedArray: mergedArray.filter(Boolean), conflicts };
 }
 
+// Merge an object's own fields (not its sub-list) three ways. clash is true when
+// both sides changed the same field to different values.
+function mergeFields(base, local, server, skipKey) {
+    const out = { ...server };
+    let clash = false;
+    const keys = new Set([...Object.keys(base || {}), ...Object.keys(local || {}), ...Object.keys(server || {})]);
+    keys.forEach(k => {
+        if (k === skipKey) return;
+        const b = JSON.stringify((base || {})[k]);
+        const l = JSON.stringify((local || {})[k]);
+        const s = JSON.stringify((server || {})[k]);
+        if (l === b || l === s) return; // only the server changed it, or nobody did
+        if (s !== b) { clash = true; return; }
+        if (local[k] === undefined) delete out[k]; else out[k] = local[k];
+    });
+    return { obj: out, clash };
+}
+
 // Sub-lists that can be merged item by item inside a block of each type.
 const BLOCK_LISTS = { 'checklist': 'items', 'recipe-prep': 'ingredients', 'chore-chart': 'rows' };
 
@@ -77,8 +95,9 @@ export function mergeNoteTabs(baseTabs, localTabs, serverTabs) {
 
                 if (key) {
                     const listMerge = mergeArrayById(baseBlock?.[key] || [], localBlock[key] || [], serverBlock[key] || []);
-                    if (listMerge.conflicts.length === 0) {
-                        finalMergedBlocks.push({ ...serverBlock, [key]: listMerge.mergedArray });
+                    const fields = mergeFields(baseBlock, localBlock, serverBlock, key);
+                    if (listMerge.conflicts.length === 0 && !fields.clash) {
+                        finalMergedBlocks.push({ ...fields.obj, [key]: listMerge.mergedArray });
                         return; // Conflict resolved!
                     }
                 }
@@ -86,8 +105,9 @@ export function mergeNoteTabs(baseTabs, localTabs, serverTabs) {
                 finalConflicts.push({ type: 'block', conflict: blockConflict });
             });
 
-            if (finalConflicts.length === 0) {
-                finalMergedTabs.push({ ...serverTab, blocks: finalMergedBlocks });
+            const tabFields = mergeFields(baseTab, localTab, serverTab, 'blocks');
+            if (finalConflicts.length === 0 && !tabFields.clash) {
+                finalMergedTabs.push({ ...tabFields.obj, blocks: finalMergedBlocks });
                 return; // Tab Conflict resolved!
             }
         }
