@@ -76,6 +76,8 @@ const PageTabs = ({ tabs, activeTabId, onSelect, canEdit, onRename, onMove, onDu
     const [actionsFor, setActionsFor] = useState(null); // tab id
     const [renaming, setRenaming] = useState(null); // { id, value }
     const [showAll, setShowAll] = useState(false);
+    const [reorder, setReorder] = useState(false);
+    const openList = (withReorder) => { setReorder(!!withReorder); setShowAll(true); };
 
     const actionTab = tabs.find((t) => t.id === actionsFor);
     const actionIndex = tabs.findIndex((t) => t.id === actionsFor);
@@ -106,7 +108,7 @@ const PageTabs = ({ tabs, activeTabId, onSelect, canEdit, onRename, onMove, onDu
                         </button>
                     )}
                     {tabs.length > 1 && (
-                        <button type="button" className="fn-ptabs-tool" onClick={() => setShowAll(true)} title={__('All pages', 'family-notebook')} aria-label={__('All pages', 'family-notebook')}>
+                        <button type="button" className="fn-ptabs-tool" onClick={() => openList(false)} title={__('All pages', 'family-notebook')} aria-label={__('All pages', 'family-notebook')}>
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><circle cx="3.5" cy="6" r="1" fill="currentColor" /><circle cx="3.5" cy="12" r="1" fill="currentColor" /><circle cx="3.5" cy="18" r="1" fill="currentColor" /></svg>
                             <span className="fn-ptabs-count">{tabs.length}</span>
                         </button>
@@ -131,7 +133,7 @@ const PageTabs = ({ tabs, activeTabId, onSelect, canEdit, onRename, onMove, onDu
                             </button>
                         )}
                         {tabs.length > 2 && (
-                            <button type="button" role="menuitem" className="fn-action-row" onClick={doAndClose(() => setShowAll(true))}>
+                            <button type="button" role="menuitem" className="fn-action-row" onClick={doAndClose(() => openList(true))}>
                                 <span className="fn-menu-icon" aria-hidden="true">↕</span>{__('Reorder Pages', 'family-notebook')}
                             </button>
                         )}
@@ -169,7 +171,10 @@ const PageTabs = ({ tabs, activeTabId, onSelect, canEdit, onRename, onMove, onDu
                                 <button type="button" className="fn-pages-name" onClick={() => { onSelect(tab.id); setShowAll(false); }}>
                                     <span className="fn-pages-num">{i + 1}</span>{tab.title || __('Untitled', 'family-notebook')}
                                 </button>
-                                {canEdit && (
+                                {canEdit && !reorder && (
+                                    <button type="button" className="fn-icon-btn" style={{ color: '#64748b' }} onClick={() => setActionsFor(tab.id)} aria-label={sprintf(__('Options for %s', 'family-notebook'), tab.title)}>{Icon.more(18)}</button>
+                                )}
+                                {canEdit && reorder && (
                                     <span className="fn-pages-move">
                                         <button type="button" className="fn-icon-btn" disabled={i === 0} onClick={() => onMove(tab.id, 'left')} aria-label={sprintf(__('Move %s up', 'family-notebook'), tab.title)}>
                                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15" /></svg>
@@ -177,16 +182,24 @@ const PageTabs = ({ tabs, activeTabId, onSelect, canEdit, onRename, onMove, onDu
                                         <button type="button" className="fn-icon-btn" disabled={i === tabs.length - 1} onClick={() => onMove(tab.id, 'right')} aria-label={sprintf(__('Move %s down', 'family-notebook'), tab.title)}>
                                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
                                         </button>
-                                        <button type="button" className="fn-icon-btn" onClick={() => setActionsFor(tab.id)} aria-label={sprintf(__('Options for %s', 'family-notebook'), tab.title)}>{Icon.more(18)}</button>
                                     </span>
                                 )}
                             </li>
                         ))}
                     </ol>
                     {canEdit && (
-                        <button type="button" className="fn-btn fn-btn-block" style={{ marginTop: '12px' }} onClick={() => { onAdd(); setShowAll(false); }}>
-                            {Icon.plus(18)} {__('Add Page', 'family-notebook')}
-                        </button>
+                        <div className="fn-form-actions" style={{ marginTop: '12px' }}>
+                            {tabs.length > 1 && (
+                                <button type="button" className={`fn-btn ${reorder ? 'fn-btn-primary' : ''}`} onClick={() => setReorder(!reorder)}>
+                                    {reorder ? __('Done', 'family-notebook') : <>↕ {__('Reorder', 'family-notebook')}</>}
+                                </button>
+                            )}
+                            {!reorder && (
+                                <button type="button" className="fn-btn" onClick={() => { onAdd(); setShowAll(false); }}>
+                                    {Icon.plus(18)} {__('Add Page', 'family-notebook')}
+                                </button>
+                            )}
+                        </div>
                     )}
                 </Sheet>
             )}
@@ -221,18 +234,18 @@ export const pageTabStyles = `
 .fn-pages-move .fn-icon-btn:disabled { opacity: .3; cursor: default; }
 `;
 
-/* Phones: every page visible at once as wrapping chips; no sideways scrolling. */
+/* Phones: one row of large pill tabs that slides sideways; the open tab scrolls into view. */
 export const pageChipStyles = `
-.fn-ptabs.is-chips { flex-wrap: wrap; border-bottom: none; gap: 8px; }
-.fn-ptabs.is-chips .fn-ptabs-scroll { display: contents; }
+.fn-ptabs.is-chips { border-bottom: none; gap: 6px; align-items: center; }
+.fn-ptabs.is-chips .fn-ptabs-scroll { gap: 8px; padding: 2px 24px 2px 0; scroll-snap-type: x proximity; }
 .fn-ptabs.is-chips .fn-ptab { border: none; margin: 0; border-radius: 999px; background: #eef2f7; }
 .fn-ptabs.is-chips .fn-ptab.is-active { background: var(--fn-accent, #0284c7); }
-.fn-ptabs.is-chips .fn-ptab-btn { min-height: 40px; padding: 6px 14px; border-radius: 999px; font-size: 15px; color: #334155; max-width: 220px; }
+.fn-ptabs.is-chips .fn-ptab-btn { min-height: 40px; padding: 6px 14px; border-radius: 999px; font-size: 15px; color: #334155; max-width: 180px; }
 .fn-ptabs.is-chips .fn-ptab.is-active .fn-ptab-btn { color: var(--fn-accent-text, #fff); padding-right: 2px; }
 .fn-ptabs.is-chips .fn-ptab-more { color: var(--fn-accent-text, #fff); width: 32px; height: 32px; margin-right: 4px; border-radius: 999px; }
 .fn-ptabs.is-chips .fn-ptab-more:active { background: rgba(255,255,255,.2); }
-.fn-ptabs.is-chips .fn-ptabs-end { display: contents; }
-.fn-ptabs.is-chips .fn-ptabs-tool { height: 40px; min-width: 44px; border-radius: 999px; border-style: dashed; }
+.fn-ptabs.is-chips .fn-ptabs-end { padding: 0; gap: 6px; }
+.fn-ptabs.is-chips .fn-ptabs-tool { height: 40px; min-width: 40px; padding: 0 8px; border-radius: 999px; }
 `;
 
 export default PageTabs;
