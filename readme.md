@@ -4,7 +4,7 @@
 
 Use it for grocery and packing lists, weekly chore charts, recipes, homework notes, trip plans, and anything else your household needs to keep in one place.
 
-📖 **New here?** Start with the [Quick Start](#-quick-start) below, then read the full [User Guide](docs/USER-GUIDE.md). 🌐 Website: [family-notebook.cielocloud.org](https://family-notebook.cielocloud.org) · 📝 What's new: [CHANGELOG](CHANGELOG.md)
+📖 **New here?** Start with the [Quick Start](#-quick-start) below, then read the full [User Guide](https://family-notebook.cielocloud.org/guide/) (also [in this repository](docs/USER-GUIDE.md)). 🌐 Website: [family-notebook.cielocloud.org](https://family-notebook.cielocloud.org) · 📝 What's new: [CHANGELOG](CHANGELOG.md) · 📚 [All documentation](#-documentation)
 
 ![A shared grocery list in Family Notebook, grouped by store aisle](docs/images/checklist.png)
 
@@ -55,7 +55,7 @@ You need a WordPress site (6.0 or newer, PHP 7.4 or newer) and an administrator 
 
 ### 5. Invite your family
 
-1. In the workspace, click **Manage Access**.
+1. In the workspace, click **Manage Access** in the colored bar (on a phone it's in the **•••** menu).
 2. Enter a family member's email and click **Invite**.
    - If they already have an account on your site, they are added right away as a **Viewer**. Change their role to **User**, **Organizer** or **Owner** in the member list.
    - If they don't, they get an email with a **Create Account & Join** link. After they register and sign in, they join the workspace as a Viewer.
@@ -66,11 +66,11 @@ You need a WordPress site (6.0 or newer, PHP 7.4 or newer) and an administrator 
 ### 6. Put it on your phone
 
 - **iPhone / iPad:** open the app page in Safari, tap **📱 Install App** and follow the steps (Share → **Add to Home Screen**).
-- **Android / Chrome / Edge:** open the app page and tap **📱 Install App**, or use the browser menu's **Install app** option.
+- **Android / Chrome / Edge:** open a workspace, tap **•••** in the colored bar and choose **📱 Install App**, or use the browser menu's **Install app** option.
 
 <img src="docs/images/m-ios-install.png" width="240" alt="The iPhone install guide">&nbsp;&nbsp;<img src="docs/images/m-folder.png" width="240" alt="The installed app on a phone">
 
-That's it. See the [User Guide](docs/USER-GUIDE.md) for everything else: roles, templates, recipes, working together, backups and troubleshooting.
+That's it. See the [User Guide](https://family-notebook.cielocloud.org/guide/) for everything else: roles, templates, recipes, working together, backups and troubleshooting.
 
 ---
 
@@ -79,6 +79,7 @@ That's it. See the [User Guide](docs/USER-GUIDE.md) for everything else: roles, 
 * **Workspaces:** keep separate notebooks for separate groups, such as *Smith Family*, *Kids' Schooling* or *Church Volunteers*. Each has its own members and theme color, and text automatically switches between light and dark to stay readable on that color.
 * **Roles:** Owner, Organizer, User and Viewer. Viewers get a clean, read-only view with the edit buttons hidden.
 * **Folders, notes and pages:** folders hold notes, and each note can have several pages (tabs) that you can rename, reorder, duplicate and delete.
+* **Easy to get around:** the address follows where you are, so the browser's Back button and the phone's back swipe work as you'd expect. On a computer, breadcrumbs and a folder list with note counts; on a phone, simple lists you tap through, a labeled back button and a tappable path.
 * **Content blocks:**
   * **Text** with headings, bold/italic/underline, lists and alignment.
   * **Checklist** with optional categories that sort themselves, which is great for grouping a grocery list by aisle.
@@ -90,6 +91,7 @@ That's it. See the [User Guide](docs/USER-GUIDE.md) for everything else: roles, 
 * **Templates:** save any note layout to the template library, start new notes from a template, and export or import whole folders as `.json` files. Administrators can publish templates to every workspace.
 * **Starter kit:** pick a workspace as the *starter kit*, and every new workspace begins with a copy of its folders and notes.
 * **Installable app (PWA):** add it to a phone's home screen for a full-screen experience without your theme's header and footer, with a guided install prompt on iPhone.
+* **Offline use (optional):** when the administrator allows it, each person can keep their notebooks on their own device. Ticks and edits made without a signal sync and merge when the connection returns.
 * **Print-friendly notes:** a Print button gives you a clean copy without the buttons.
 * **Backups and migration:** export some or all workspaces to JSON from the admin screen and import them on another site. Members are re-linked by email address automatically.
 * **Automatic updates:** new versions published on GitHub Releases show up in **Dashboard → Updates** like any other plugin.
@@ -102,6 +104,8 @@ Found under **Family Notebook** in the WordPress admin menu:
 | --- | --- |
 | **App Login URL** | The page that holds the `[family_notebook_app]` shortcode. Used in invitation emails and as the installed app's start page. |
 | **Starter Kit Workspace** | New workspaces automatically receive a copy of this workspace's folders and notes. Choose *None* to start empty. |
+| **Offline Use** | Lets each person keep a copy of their notebooks on their own device, so the app works without a connection. Off by default. |
+| **Offline Notice** | The message shown before someone turns on offline use. Leave it empty for the default text. |
 | **Export Backup** | Downloads the selected workspaces (folders, notes, templates and member list) as a `.json` file. |
 | **Import Data** | Restores a backup file as new workspaces. Members whose email address exists on this site are added back with their roles; you become Owner of any workspace that would otherwise have no owner. |
 | **Emergency Workspace Reassignment** | Makes any user the Owner of a workspace, for example when the original owner's account was deleted. |
@@ -131,8 +135,18 @@ Deactivating the plugin keeps your data. **Deleting** the plugin from the Plugin
 
 * **Release zip:** `bin/build-zip.sh` builds `dist/family-notebook.zip` (on Windows, `build-zip.ps1` copies the same files). GitLab CI and GitHub Actions run it automatically for `v*` tags.
 * **Releases and updates:** installed sites check `qrussell/family-notebook` GitHub Releases for new versions. See [docs/RELEASING.md](docs/RELEASING.md) for the full release checklist.
-* **Website:** the project site at [family-notebook.cielocloud.org](https://family-notebook.cielocloud.org) is served by GitHub Pages from the `docs/` folder (`docs/index.html`, with screenshots in `docs/images/`).
+* **Website:** the project site at [family-notebook.cielocloud.org](https://family-notebook.cielocloud.org) is served by GitHub Pages from the `docs/` folder: `docs/index.html` (screenshots in `docs/assets/`) and the user guide page `docs/guide/index.html`, which is generated from `docs/USER-GUIDE.md` by `python3 bin/build-guide-page.py` (needs `pip install markdown`). Run it after changing the guide and commit the result.
 * **Translations:** strings use `@wordpress/i18n` with the `family-notebook` text domain.
+
+## 📚 Documentation
+
+| Document | For |
+| --- | --- |
+| [Website](https://family-notebook.cielocloud.org) | What Family Notebook does, with screenshots and a live demo |
+| [User Guide](https://family-notebook.cielocloud.org/guide/) ([Markdown](docs/USER-GUIDE.md)) | Everyone: setting up, workspaces, members, notes, blocks, templates, offline use, backups, troubleshooting |
+| [Quick Start](#-quick-start) | Getting running in five minutes |
+| [CHANGELOG](CHANGELOG.md) | What changed in each version |
+| [Releasing](docs/RELEASING.md) | Maintainers: how a version is built and published |
 
 ## 📜 License
 

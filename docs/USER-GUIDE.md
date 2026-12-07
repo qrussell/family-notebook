@@ -100,7 +100,7 @@ The Install App button only appears on iPhone and iPad when you are not already 
 
 **Android, and Chrome or Edge on a computer**
 
-Open a workspace and tap **📱 Install App** in its header, then confirm. If you don't see the button, use your browser's menu and choose **Install app** or **Add to Home screen**.
+Open a workspace, tap **•••** at the right of the colored bar and choose **📱 Install App**, then confirm. If you don't see the button, use your browser's menu and choose **Install app** or **Add to Home screen**.
 
 ---
 
@@ -108,7 +108,7 @@ Open a workspace and tap **📱 Install App** in its header, then confirm. If yo
 
 ### Your workspaces
 
-After you sign in you see **Your Workspaces**, one tile per workspace you belong to. Tap a tile to open it. Inside a workspace, **← Switch Workspace** (or **← Back** on a phone) returns to this list.
+After you sign in you see **Your Workspaces**, one tile per workspace you belong to, with your role on each. Tap a tile to open it. Inside a workspace, **Switch Workspace** in the colored bar (on a computer) or the back button at its left returns to this list.
 
 ![Your Workspaces: one colored tile per workspace](images/workspaces.png)
 
@@ -124,10 +124,10 @@ The theme color appears throughout the workspace. Text on top of it automaticall
 
 ### Edit or delete a workspace (Owners)
 
-On a computer, Owners see a ✏️ (edit) and a 🗑️ (delete) icon next to the workspace name in the colored header:
+Owners open the **•••** menu at the right of the workspace's colored bar:
 
-* ✏️ opens **Edit Workspace**, where you change the **Workspace Name** and **Theme Color**, then click **Save Changes**.
-* 🗑️ (**Delete Workspace**) to permanently delete it together with **all** its folders and notes. This cannot be undone.
+* **✏️ Edit Workspace** lets you change the **Workspace Name** and **Theme Color**. Click **Save Changes**.
+* **🗑️ Delete Workspace** permanently deletes it together with **all** its folders and notes. This cannot be undone.
 
 ---
 
@@ -150,7 +150,7 @@ Viewers get a clean, read-only notebook. The add, edit and delete buttons are hi
 
 Owners and Organizers:
 
-1. Open the workspace and click **Manage Access**.
+1. Open the workspace and click **Manage Access** in the colored bar. On a phone, it's in the **•••** menu.
 2. Type the person's email address and click **Invite**.
 
 <img src="images/manage-access.png" width="600" alt="Workspace Access: invite by email, change roles, remove members">
@@ -172,9 +172,13 @@ In **Manage Access → Current Members**, Owners and Organizers can pick a new r
 
 ### Find your way around
 
-On a computer, the **Folders** list is on the left and the selected folder's notes are on the right. On a phone, tap a folder tile to open it, and use the ☰ button in the colored header to show the folder list.
+The colored bar at the top always shows where you are, and the app remembers it in the page address. That means your browser's **Back** button, Android's back gesture and the iPhone's swipe-back all take you one step back, and you can bookmark or share a link to a note.
+
+**On a computer**, the **Folders** list on the left shows how many notes each folder holds. Opening a workspace shows its folders as cards; click one to see its notes. The breadcrumbs in the colored bar (*Workspaces › Smith Family › Groceries*) are links, so you can jump straight back to any level. The back button at the left of the bar is labeled with where it goes.
 
 ![A folder of notes on a computer](images/folder-view.png)
+
+**On a phone**, you move through simple lists: tap a folder to see its notes, then tap a note to open it. The back button at the top left names the place it returns to (for example **‹ Groceries**), and the path under the bar (**⊞ › Smith Family › Groceries**) lets you tap straight back to any level. The **⊞** returns to your workspaces.
 
 ### Create a folder or note
 
@@ -185,7 +189,7 @@ The quickest way is the round **+** button in the bottom-right corner (**Quick A
 
 You can also:
 
-* click the **+** next to **FOLDERS** in the folder list, type a name and click **Save** to add a folder, or
+* click the **+** next to **FOLDERS** in the folder list (on a phone, choose **📁 New Folder** in the **•••** menu), type a name and click **Save** to add a folder, or
 * open a folder and click **+ New Note**. Type a title (for example *Costco Trip*) and choose **Blank Note** or **Start From Template**.
 
 <img src="images/m-quick-add.png" width="260" alt="Quick Add on a phone">&nbsp;&nbsp;<img src="images/m-folder.png" width="260" alt="A folder of notes on a phone">
@@ -194,11 +198,11 @@ The first time a brand-new, empty note opens, it opens straight into edit mode s
 
 ### Rename or delete a folder
 
-Open the folder and use the ✎ (rename) or ✖ (delete) buttons next to its name. Deleting a folder deletes **all** the notes in it. Deleted folders and notes are removed permanently, not moved to a trash.
+Open the folder and use the **•••** button next to its name: **✎ Rename Folder**, **⬇️ Export Template** or **🗑️ Delete Folder**. Deleting a folder deletes **all** the notes in it. Deleted folders and notes are removed permanently, not moved to a trash.
 
 ### Copy, move or delete a note
 
-Each note in a folder has **Copy**, **Move** and **Delete** buttons:
+Each note in a folder has a **•••** button with these options:
 
 * **Copy Note:** choose a destination folder. You can change the title of the copy.
 * **Move Note:** choose a destination folder.
@@ -218,14 +222,13 @@ This is how a note opens. You can:
 
 * tick checklist items, chores and recipe ingredients,
 * change a recipe's servings,
-* rename a page by clicking its tab name,
-* add, reorder, duplicate or delete pages.
+* switch pages, and add, rename, reorder, duplicate or delete them (see [Pages](#pages-tabs)).
 
 Changes in view mode **save automatically** the moment you make them. There is no Save button to remember.
 
 ![A note in view mode: tick items off as you shop](images/checklist.png)
 
-Use **🖨️ Print** to print the current page, and **← Back** to return to the folder.
+Use **🖨️ Print** to print the current page. To go back, use the labeled back button at the top left (for example **‹ Groceries**), the breadcrumbs, or your browser's or phone's own back. On a phone, the path under the bar takes you to any level in one tap.
 
 ### Edit Layout mode
 
@@ -243,9 +246,14 @@ When you're done, click **Save Changes**. In Edit Layout mode nothing is saved u
 
 Use pages to split a long note, for example one page per week or one per child.
 
+* **Tap a tab** to open that page.
 * **+ Add Page** adds a page.
-* On the selected tab you can **Move Left**, **Move Right**, **Duplicate Page** or **Delete Page**.
+* For a page's options, tap the **⋯** on the open tab, or **press and hold** any tab (on a computer you can also right-click or double-click it): **Rename Page**, **Move Left**, **Move Right**, **Duplicate Page** or **Delete Page**.
+* The pages button next to **+ Add Page** (☰ with the number of pages) lists every page. Tap one to jump to it, or tap **↕ Reorder** to move pages up and down, then **Done**.
+* On a phone the tabs sit in one row that you can slide sideways.
 * A note must keep at least one page.
+
+<img src="images/m-tabs.png" width="260" alt="Page tabs on a phone, with the pages button showing four pages">
 
 ---
 
