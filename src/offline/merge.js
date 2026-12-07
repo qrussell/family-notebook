@@ -1,0 +1,106 @@
+// Three-way merge of note content, shared by the note editor (live 409 conflicts)
+// and the offline sync queue (edits made without a connection).
+
+export function mergeArrayById(baseArray, localArray, serverArray) {
+    const mergedArray = [];
+    const conflicts = [];
+
+    const allIds = new Set([
+        ...(baseArray || []).map(item => item.id),
+        ...(localArray || []).map(item => item.id),
+        ...(serverArray || []).map(item => item.id)
+    ]);
+
+    allIds.forEach(id => {
+        const base = (baseArray || []).find(item => item.id === id);
+        const local = (localArray || []).find(item => item.id === id);
+        const server = (serverArray || []).find(item => item.id === id);
+
+        const strBase = JSON.stringify(base || null);
+        const strLocal = JSON.stringify(local || null);
+        const strServer = JSON.stringify(server || null);
+
+        // No changes, or both deleted cleanly
+        if (strLocal === strBase && strServer === strBase) {
+            if (base) mergedArray.push(base);
+            return;
+        }
+
+        // Only Local (User 1) changed/added/deleted
+        if (strServer === strBase && strLocal !== strBase) {
+            if (local) mergedArray.push(local);
+            return;
+        }
+
+        // Only Server (User 2) changed/added/deleted
+        if (strLocal === strBase && strServer !== strBase) {
+            if (server) mergedArray.push(server);
+            return;
+        }
+
+        // Both changed it to the exact same thing
+        if (strLocal === strServer) {
+            if (local) mergedArray.push(local);
+            return;
+        }
+
+        // HARD CONFLICT on this specific item
+        conflicts.push({ id, localItem: local, serverItem: server, baseItem: base });
+    });
+
+    return { mergedArray: mergedArray.filter(Boolean), conflicts };
+}
+
+// Sub-lists that can be merged item by item inside a block of each type.
+const BLOCK_LISTS = { 'checklist': 'items', 'recipe-prep': 'ingredients', 'chore-chart': 'rows' };
+
+/**
+ * Merge note tabs: tabs by id, then blocks inside a tab both sides changed, then
+ * list items inside a block both sides changed. Returns { tabs, conflicts };
+ * conflicts is empty when everything combined cleanly.
+ */
+export function mergeNoteTabs(baseTabs, localTabs, serverTabs) {
+    const tabMergeResult = mergeArrayById(baseTabs, localTabs, serverTabs);
+    const finalMergedTabs = [...tabMergeResult.mergedArray];
+    const finalConflicts = [];
+
+    tabMergeResult.conflicts.forEach(tabConflict => {
+        const { localItem: localTab, serverItem: serverTab, baseItem: baseTab } = tabConflict;
+
+        if (localTab && serverTab && localTab.blocks && serverTab.blocks) {
+            const blockMergeResult = mergeArrayById(baseTab?.blocks || [], localTab.blocks, serverTab.blocks);
+            const finalMergedBlocks = [...blockMergeResult.mergedArray];
+
+            blockMergeResult.conflicts.forEach(blockConflict => {
+                const { localItem: localBlock, serverItem: serverBlock, baseItem: baseBlock } = blockConflict;
+                const key = localBlock && serverBlock && localBlock.type === serverBlock.type ? BLOCK_LISTS[localBlock.type] : null;
+
+                if (key) {
+                    const listMerge = mergeArrayById(baseBlock?.[key] || [], localBlock[key] || [], serverBlock[key] || []);
+                    if (listMerge.conflicts.length === 0) {
+                        finalMergedBlocks.push({ ...serverBlock, [key]: listMerge.mergedArray });
+                        return; // Conflict resolved!
+                    }
+                }
+
+                finalConflicts.push({ type: 'block', conflict: blockConflict });
+            });
+
+            if (finalConflicts.length === 0) {
+                finalMergedTabs.push({ ...serverTab, blocks: finalMergedBlocks });
+                return; // Tab Conflict resolved!
+            }
+        }
+
+        finalConflicts.push({ type: 'tab', conflict: tabConflict });
+    });
+
+    return { tabs: finalMergedTabs, conflicts: finalConflicts };
+}
+
+/** Note content as stored ({ tabs } or a legacy block array) to a tabs array. */
+export function toTabs(content) {
+    if (!content) return [];
+    if (Array.isArray(content)) return content.length ? [{ id: 'tab_1', title: 'Page 1', blocks: content }] : [];
+    return Array.isArray(content.tabs) ? content.tabs : [];
+}

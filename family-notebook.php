@@ -188,6 +188,11 @@ function fn_enqueue_react_app() {
                 'nonce'     => wp_create_nonce( 'wp_rest' ),
                 'siteUrl'   => site_url(),
                 'pluginUrl' => FN_PLUGIN_URL, 
+                'offline'   => [
+                    'enabled' => fn_offline_enabled(),
+                    'notice'  => fn_offline_notice(),
+                    'scope'   => get_current_blog_id() . '-' . get_current_user_id(),
+                ],
             ]);
         }
     }
@@ -768,6 +773,8 @@ add_action( 'admin_init', 'fn_register_plugin_settings' );
 function fn_register_plugin_settings() {
     register_setting( 'fn_settings_group', 'fn_app_login_url' );
     register_setting( 'fn_settings_group', 'fn_starter_workspace_id' ); 
+    register_setting( 'fn_settings_group', 'fn_offline_mode', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '0' ] );
+    register_setting( 'fn_settings_group', 'fn_offline_notice', [ 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ] );
 }
 
 function fn_render_admin_settings() {
@@ -806,6 +813,23 @@ function fn_render_admin_settings() {
                             <?php endforeach; ?>
                         </select>
                         <p class="description"><?php esc_html_e('Select a master workspace. Whenever a new workspace is created, it will automatically clone all folders and notes from this workspace as a starter kit.', 'family-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('Offline Use', 'family-notebook'); ?></th>
+                    <td>
+                        <label>
+                            <input type="checkbox" name="fn_offline_mode" value="1" <?php checked( fn_offline_enabled() ); ?> />
+                            <?php esc_html_e('Let people use the app without a connection', 'family-notebook'); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e('Each person can then turn on offline use per device. The app and their notebooks are stored on that device, so it opens quickly on a weak signal and keeps working with none. Edits made offline sync when the connection returns, combined with any changes made meanwhile. The local copy is deleted when they log out or turn it off. Turning this setting off removes the local copy from each device the next time the app opens.', 'family-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('Offline Notice', 'family-notebook'); ?></th>
+                    <td>
+                        <textarea name="fn_offline_notice" rows="3" style="width: 100%; max-width: 400px;" placeholder="<?php echo esc_attr( fn_offline_default_notice() ); ?>"><?php echo esc_textarea( get_option( 'fn_offline_notice', '' ) ); ?></textarea>
+                        <p class="description"><?php esc_html_e('Shown before someone turns on offline use, telling them their data will be stored locally on the device. Leave empty for the default text shown above.', 'family-notebook'); ?></p>
                     </td>
                 </tr>
             </table>
@@ -970,13 +994,149 @@ function fn_serve_pwa_assets() {
     if (strpos($request_uri, 'fn-sw.js') !== false) {
         header('Content-Type: application/javascript');
         header('Service-Worker-Allowed: /'); 
-        echo "
-            self.addEventListener('install', (e) => { self.skipWaiting(); });
-            self.addEventListener('activate', (e) => { e.waitUntil(clients.claim()); });
-            self.addEventListener('fetch', (e) => { });
-        ";
+        header('Cache-Control: no-cache');
+        echo fn_service_worker_js();
         exit;
     }
+}
+
+/**
+ * Offline use (admin setting fn_offline_mode; each person opts in per device).
+ */
+function fn_offline_enabled() {
+    return '1' === get_option( 'fn_offline_mode', '0' );
+}
+
+function fn_offline_default_notice() {
+    return __( 'Your notebooks will be stored locally on this device so they open quickly and keep working without a connection. Changes you make offline sync when you are back online. Only turn this on for a device you trust.', 'family-notebook' );
+}
+
+function fn_offline_notice() {
+    $notice = trim( (string) get_option( 'fn_offline_notice', '' ) );
+    return '' !== $notice ? $notice : fn_offline_default_notice();
+}
+
+/**
+ * The service worker. With offline use on, it answers the app page and its
+ * scripts/styles from the copy the app stored on the device (fn-shell-* cache)
+ * when the network is down or slow. With it off, it deletes any stored copy.
+ */
+function fn_service_worker_js() {
+    $offline = fn_offline_enabled() ? 'true' : 'false';
+    return <<<JS
+const FN_OFFLINE = {$offline};
+const NAV_WAIT_MS = 4000;
+
+async function fnShellCaches() {
+    return (await caches.keys()).filter((n) => n.indexOf('fn-shell-') === 0);
+}
+
+async function fnWipe() {
+    await Promise.all((await fnShellCaches()).map((n) => caches.delete(n)));
+    if (self.indexedDB && indexedDB.databases) {
+        const dbs = await indexedDB.databases();
+        dbs.filter((d) => d.name && d.name.indexOf('fn-offline-') === 0).forEach((d) => indexedDB.deleteDatabase(d.name));
+    }
+}
+
+// Put into a stored copy only while it still exists (a logout may have just wiped it).
+async function fnRefresh(name, key, res) {
+    if (await caches.has(name)) await (await caches.open(name)).put(key, res);
+}
+
+async function fnFromShell(request) {
+    for (const name of await fnShellCaches()) {
+        const hit = await (await caches.open(name)).match(request, { ignoreVary: true });
+        if (hit) return { hit, name };
+    }
+    return null;
+}
+
+self.addEventListener('install', () => { self.skipWaiting(); });
+self.addEventListener('activate', (e) => {
+    e.waitUntil((FN_OFFLINE ? Promise.resolve() : fnWipe()).then(() => clients.claim()));
+});
+
+self.addEventListener('fetch', (e) => {
+    if (!FN_OFFLINE) return;
+    const req = e.request;
+    if (req.method !== 'GET') return;
+    const url = new URL(req.url);
+    if (url.origin !== self.location.origin) return;
+
+    if (req.mode === 'navigate') {
+        e.respondWith((async () => {
+            const network = fetch(req);
+            const stored = await fnFromShell(req);
+            if (!stored) return network;
+            // Network first; a missing or slow network gets the stored copy.
+            const timeout = new Promise((resolve) => setTimeout(() => resolve(null), NAV_WAIT_MS));
+            try {
+                const res = await Promise.race([network, timeout]);
+                if (res) {
+                    if (res.headers.get('X-FN-Offline') === 'wipe') await fnWipe();
+                    else if (res.ok && !res.redirected && res.type === 'basic') fnRefresh(stored.name, req.url, res.clone());
+                    return res;
+                }
+                network.then((r) => {
+                    if (r.ok && !r.redirected && r.type === 'basic' && r.headers.get('X-FN-Offline') !== 'wipe') return fnRefresh(stored.name, req.url, r);
+                }).catch(() => {});
+            } catch (err) { /* offline */ }
+            return stored.hit;
+        })());
+        return;
+    }
+
+    if (url.pathname.indexOf('/wp-content/') !== -1 || url.pathname.indexOf('/wp-includes/') !== -1) {
+        e.respondWith((async () => {
+            const stored = await fnFromShell(req);
+            if (!stored) return fetch(req);
+            // Versioned files: the stored copy is good. Refresh it in the background.
+            e.waitUntil(fetch(req).then((r) => { if (r.ok) return fnRefresh(stored.name, req, r); }).catch(() => {}));
+            return stored.hit;
+        })());
+    }
+});
+JS;
+}
+
+// The app page tells the service worker to drop the stored copy when nobody is signed in.
+add_action( 'template_redirect', 'fn_offline_page_header' );
+function fn_offline_page_header() {
+    global $post;
+    if ( is_singular() && is_a( $post, 'WP_Post' ) && has_shortcode( $post->post_content, 'family_notebook_app' ) ) {
+        header( 'X-FN-Offline: ' . ( is_user_logged_in() ? 'ok' : 'wipe' ) );
+    }
+}
+
+// Logging out wipes this browser's offline copy on the next page it shows.
+add_action( 'wp_logout', 'fn_offline_flag_logout' );
+function fn_offline_flag_logout() {
+    if ( ! headers_sent() ) {
+        setcookie( 'fn_offline_wipe', '1', time() + DAY_IN_SECONDS, COOKIEPATH ? COOKIEPATH : '/', COOKIE_DOMAIN, is_ssl(), false );
+    }
+}
+
+add_action( 'wp_footer', 'fn_offline_wipe_script', 1 );
+add_action( 'login_footer', 'fn_offline_wipe_script', 1 );
+add_action( 'admin_footer', 'fn_offline_wipe_script', 1 );
+function fn_offline_wipe_script() {
+    if ( empty( $_COOKIE['fn_offline_wipe'] ) || is_user_logged_in() ) return;
+    $path = wp_json_encode( COOKIEPATH ? COOKIEPATH : '/' );
+    ?>
+    <script>
+    (function () {
+        function wipe() { try {
+            if (window.caches) caches.keys().then(function (names) { names.forEach(function (n) { if (n.indexOf('fn-shell-') === 0) caches.delete(n); }); });
+            if (window.indexedDB && indexedDB.databases) indexedDB.databases().then(function (dbs) { dbs.forEach(function (d) { if (d.name && d.name.indexOf('fn-offline-') === 0) indexedDB.deleteDatabase(d.name); }); });
+            Object.keys(localStorage).forEach(function (k) { if (k.indexOf('fn-offline-prefetched-') === 0) localStorage.removeItem(k); });
+        } catch (e) {} }
+        wipe();
+        setTimeout(wipe, 3000); // again, after any background refresh still in flight
+        document.cookie = 'fn_offline_wipe=; Max-Age=0; path=' + <?php echo $path; ?>;
+    })();
+    </script>
+    <?php
 }
 add_action('admin_post_fn_reassign_workspace', 'fn_reassign_workspace');
 function fn_reassign_workspace() {

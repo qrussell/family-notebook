@@ -55,6 +55,8 @@ $wpdb->query( "DROP TABLE IF EXISTS {$table_members}" );
  */
 delete_option( 'fn_app_login_url' );
 delete_option( 'fn_starter_workspace_id' );
+delete_option( 'fn_offline_mode' );
+delete_option( 'fn_offline_notice' );
 
 // Optional: Clear out any WordPress transients or cache related to your plugin if you add them later
 // delete_transient( 'fn_some_cached_data' );
