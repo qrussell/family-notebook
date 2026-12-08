@@ -3,7 +3,7 @@ Contributors: qrussell, cielocloud
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.1.10
+Stable tag: 1.1.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,10 @@ Family Notebook is a private, centralized notebook for your family. It functions
 3. Place the `[family_notebook_app]` shortcode on a page to render the app.
 
 == Changelog ==
+
+= 1.1.11 =
+* Feature: Text blocks work like OneNote: click in and type, changes save as you go, with a formatting toolbar (above the keyboard on phones), to-do checkboxes, OneNote keyboard shortcuts and tidy paste.
+* Fix: Two saves to the same note within one second are no longer treated as one, so neither overwrites the other.
 
 = 1.1.10 =
 * Feature: The back button on a note names where it goes; phones get a tappable path to any level; clearer breadcrumbs on computers.
