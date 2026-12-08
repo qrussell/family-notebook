@@ -139,7 +139,17 @@ function famnb_github_plugin_info( $res, $action, $args ) {
     $res->requires_php   = $header['requires_php'];
     // Like WordPress.org, "Tested up to: 7.1" covers every 7.1.x release.
     $res->tested         = ( 0 === strpos( get_bloginfo( 'version' ), $readme['tested'] . '.' ) ) ? get_bloginfo( 'version' ) : $readme['tested'];
-    $res->last_updated   = isset( $release_data->published_at ) ? $release_data->published_at : '';
+    // WordPress shows "Last Updated: ... ago" from this. Give it the format WordPress.org
+    // uses, and leave it out rather than show a wrong date if GitHub's is missing.
+    $released = 0;
+    foreach ( array( 'published_at', 'created_at' ) as $field ) {
+        if ( ! $released && ! empty( $release_data->$field ) ) {
+            $released = (int) strtotime( (string) $release_data->$field );
+        }
+    }
+    if ( $released > 0 ) {
+        $res->last_updated = gmdate( 'Y-m-d g:ia \\G\\M\\T', $released );
+    }
     $res->download_link  = ( ! empty( $release_data->assets ) && isset( $release_data->assets[0]->browser_download_url ) ) ? $release_data->assets[0]->browser_download_url : '';
     $res->icons          = array( '1x' => FAMNB_PLUGIN_URL . 'assets/icon-192.png', '2x' => FAMNB_PLUGIN_URL . 'assets/icon-512.png' );
     $res->sections       = array(
