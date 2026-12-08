@@ -1,6 +1,6 @@
 {
   "name": "family-notebook",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "React SPA for Family Notebook",
   "main": "build/index.js",
   "scripts": {
