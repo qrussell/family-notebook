@@ -76,6 +76,18 @@ function famnb_check_for_github_updates( $transient ) {
             }
 
             $transient->response[$plugin_slug] = $plugin_info;
+            unset( $transient->no_update[ $plugin_slug ] );
+        } else {
+            // Up to date: listing the plugin under no_update gives its Plugins
+            // row a "View details" link, as WordPress.org plugins have.
+            $transient->no_update[ $plugin_slug ] = (object) array(
+                'id'          => 'github.com/' . FAMNB_GITHUB_REPO,
+                'slug'        => current( explode( '/', $plugin_slug ) ),
+                'plugin'      => $plugin_slug,
+                'new_version' => $latest_version,
+                'url'         => 'https://family-notebook.cielocloud.org/',
+                'package'     => '',
+            );
         }
     }
 
@@ -112,20 +124,68 @@ function famnb_github_plugin_info( $res, $action, $args ) {
 
     $release_data = json_decode( wp_remote_retrieve_body( $response ) );
 
+    $header  = get_file_data( FAMNB_PLUGIN_FILE, array( 'requires' => 'Requires at least', 'requires_php' => 'Requires PHP' ) );
+    $readme  = get_file_data( FAMNB_PLUGIN_DIR . 'readme.txt', array( 'tested' => 'Tested up to' ) );
+    $version = ltrim( $release_data->tag_name, 'v' );
+
     $res = new stdClass();
-    $res->name = 'Family Notebook';
-    $res->slug = $plugin_slug;
-    $res->version = ltrim( $release_data->tag_name, 'v' );
-    $res->author = 'qrussell';
-    $res->homepage = $release_data->html_url;
-    
-    // Use the markdown text from your GitHub Release as the changelog!
-    $res->sections = array(
-        'description' => 'The private, centralized notebook for your family.',
-        'changelog' => '<h3>Release Notes (' . $res->version . ')</h3><p>' . nl2br( esc_html( $release_data->body ) ) . '</p>'
+    $res->name           = 'Family Notebook';
+    $res->slug           = $plugin_slug;
+    $res->version        = $version;
+    $res->author         = '<a href="https://cielocloud.org/">Cielocloud.org</a>';
+    $res->author_profile = 'https://cielocloud.org/';
+    $res->homepage       = 'https://family-notebook.cielocloud.org/';
+    $res->requires       = $header['requires'];
+    $res->requires_php   = $header['requires_php'];
+    // Like WordPress.org, "Tested up to: 7.1" covers every 7.1.x release.
+    $res->tested         = ( 0 === strpos( get_bloginfo( 'version' ), $readme['tested'] . '.' ) ) ? get_bloginfo( 'version' ) : $readme['tested'];
+    $res->last_updated   = isset( $release_data->published_at ) ? $release_data->published_at : '';
+    $res->download_link  = ( ! empty( $release_data->assets ) && isset( $release_data->assets[0]->browser_download_url ) ) ? $release_data->assets[0]->browser_download_url : '';
+    $res->icons          = array( '1x' => FAMNB_PLUGIN_URL . 'assets/icon-192.png', '2x' => FAMNB_PLUGIN_URL . 'assets/icon-512.png' );
+    $res->sections       = array(
+        'description' => '<p>' . esc_html__( 'A private, shared notebook for your family: workspaces, folders, notes, checklists, chore charts and recipes in an app your family can install on their phones.', 'family-notebook' ) . '</p>'
+            . '<p><a href="https://family-notebook.cielocloud.org/">family-notebook.cielocloud.org</a> &middot; <a href="https://family-notebook.cielocloud.org/guide/">' . esc_html__( 'User Guide', 'family-notebook' ) . '</a> &middot; <a href="https://cielocloud.org/">cielocloud.org</a></p>',
+        /* translators: %s: version number */
+        'changelog'   => '<h4>' . esc_html( sprintf( __( 'Version %s', 'family-notebook' ), $version ) ) . '</h4>' . famnb_release_notes_html( (string) $release_data->body ),
     );
 
     return $res;
+}
+
+/**
+ * GitHub release notes (Markdown) as simple HTML for the details popup:
+ * headings, bullet lists, bold and links.
+ */
+function famnb_release_notes_html( $markdown ) {
+    $html    = '';
+    $in_list = false;
+    foreach ( preg_split( '/\r?\n/', $markdown ) as $line ) {
+        $line = trim( $line );
+        $text = esc_html( preg_replace( '/^(#+|[-*])\s+/', '', $line ) );
+        $text = preg_replace( '/\*\*(.+?)\*\*/', '<strong>$1</strong>', $text );
+        $text = preg_replace_callback( '/\[([^\]]+)\]\((https?:[^)\s]+)\)/', function ( $m ) {
+            return '<a href="' . esc_url( html_entity_decode( $m[2] ) ) . '">' . $m[1] . '</a>';
+        }, $text );
+        $is_item = (bool) preg_match( '/^[-*]\s+/', $line );
+        if ( $in_list && ! $is_item ) {
+            $html   .= '</ul>';
+            $in_list = false;
+        }
+        if ( '' === $line ) {
+            continue;
+        } elseif ( preg_match( '/^#+\s+/', $line ) ) {
+            $html .= '<h4>' . $text . '</h4>';
+        } elseif ( $is_item ) {
+            if ( ! $in_list ) {
+                $html   .= '<ul>';
+                $in_list = true;
+            }
+            $html .= '<li>' . $text . '</li>';
+        } else {
+            $html .= '<p>' . $text . '</p>';
+        }
+    }
+    return $in_list ? $html . '</ul>' : $html;
 }
 
 /**

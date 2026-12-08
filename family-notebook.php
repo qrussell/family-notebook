@@ -1149,6 +1149,17 @@ function famnb_inject_pwa_meta_tags() {
 }
 
 /**
+ * The author's website on the Plugins page row, next to the version.
+ */
+add_filter( 'plugin_row_meta', 'famnb_plugin_row_website_link', 5, 2 );
+function famnb_plugin_row_website_link( $links, $file ) {
+    if ( plugin_basename( FAMNB_PLUGIN_FILE ) === $file ) {
+        $links[] = '<a href="https://cielocloud.org/" target="_blank" rel="noopener">cielocloud.org</a>';
+    }
+    return $links;
+}
+
+/**
  * GitHub updater. Only in the builds published on GitHub and GitLab; the
  * WordPress.org build leaves this file out and is updated by WordPress.org.
  */
