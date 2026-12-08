@@ -52,7 +52,7 @@ Family Notebook connects to an outside website only when a workspace member uses
 * **When:** only when a member clicks **Import**. Nothing is fetched otherwise.
 * **Terms and privacy:** the request goes to whichever recipe website the member chose, so that website's own terms of use and privacy policy apply.
 
-The plugin makes no other outside requests.
+The plugin makes no other outside requests. (Copies installed from the GitHub release zip, rather than from WordPress.org, also check https://github.com/qrussell/family-notebook for new versions and load this readme, its screenshots, banner and icon from raw.githubusercontent.com when an administrator opens View details. GitHub Terms of Service: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. GitHub Privacy Statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement.)
 
 == Source code ==
 

@@ -20,6 +20,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Define your GitHub repository (Format: username/repository-name)
 define( 'FAMNB_GITHUB_REPO', 'qrussell/family-notebook' );
 
+// Fills Plugins → View details (tabs, screenshots, banner, icon) from readme.txt and .wordpress-org/.
+require_once __DIR__ . '/class-famnb-update-details.php';
+FAMNB_Update_Details::init();
+
 /**
  * 1. Check GitHub for new releases
  */
@@ -66,6 +70,7 @@ function famnb_check_for_github_updates( $transient ) {
             $plugin_info->plugin = $plugin_slug;
             $plugin_info->new_version = $latest_version;
             $plugin_info->url = $release_data->html_url;
+            $plugin_info->icons = FAMNB_Update_Details::icons();
 
             // CRITICAL: Look for an attached .zip file in the release assets
             if ( ! empty( $release_data->assets ) && isset( $release_data->assets[0]->browser_download_url ) ) {
@@ -87,6 +92,7 @@ function famnb_check_for_github_updates( $transient ) {
                 'new_version' => $latest_version,
                 'url'         => 'https://family-notebook.cielocloud.org/',
                 'package'     => '',
+                'icons'       => FAMNB_Update_Details::icons(),
             );
         }
     }
@@ -131,6 +137,8 @@ function famnb_github_plugin_info( $res, $action, $args ) {
     $version = ltrim( $release_data->tag_name, 'v' );
 
     $res = new stdClass();
+    // Fallback tabs. FAMNB_Update_Details (priority 1000) replaces them with the
+    // released readme.txt's Description, Installation, FAQ, Screenshots and Changelog.
     $res->name           = 'Family Notebook';
     $res->slug           = $plugin_slug;
     $res->version        = $version;
