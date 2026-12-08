@@ -2,6 +2,19 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## 1.1.12 (2026-12-08)
+
+Check for Family Notebook updates whenever you like.
+
+### New
+
+- **Check for updates link.** On the Plugins page, Family Notebook now has a "Check for updates" link next to View details. It asks GitHub right away instead of waiting up to 12 hours, then tells you whether a new version is available, you're up to date, or GitHub couldn't be reached.
+
+### Fixes
+
+- **Updates on locked-down servers.** If your server couldn't reach wordpress.org, Family Notebook quietly skipped its own update check, so new versions never showed. It now checks GitHub either way.
+- **Other plugins' details.** Family Notebook no longer blanks out information that other plugins add to the Plugins screens.
+
 ## 1.1.11 (2026-12-08)
 
 Text blocks now work like the OneNote app: click in and type.

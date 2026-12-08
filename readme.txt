@@ -3,7 +3,7 @@ Contributors: qrussell, cielocloud
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.1.11
+Stable tag: 1.1.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,11 @@ Family Notebook is a private, centralized notebook for your family. It functions
 3. Place the `[family_notebook_app]` shortcode on a page to render the app.
 
 == Changelog ==
+
+= 1.1.12 =
+* Feature: "Check for updates" link on the Plugins page checks GitHub right away and says whether an update is available.
+* Fix: Sites that can't reach wordpress.org now still find Family Notebook updates.
+* Fix: Family Notebook no longer interferes with other plugins' information in the Plugins screens.
 
 = 1.1.11 =
 * Feature: Text blocks work like OneNote: click in and type, changes save as you go, with a formatting toolbar (above the keyboard on phones), to-do checkboxes, OneNote keyboard shortcuts and tidy paste.
