@@ -11,7 +11,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { idb, deleteDatabase } from './idb';
 import { mergeNoteTabs, toTabs } from './merge';
 
-const cfg = (window.fnAppConfig && window.fnAppConfig.offline) || {};
+const cfg = (window.famnbAppConfig && window.famnbAppConfig.offline) || {};
 const SCOPE = cfg.scope || '0-0';
 const SITE_PREFIX = `fn-offline-${String(SCOPE).split('-')[0]}-`;
 const DB_NAME = `fn-offline-${SCOPE}`;

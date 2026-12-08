@@ -3,6 +3,8 @@
 #
 #   bin/build-zip.sh            # npm ci + npm run build, then zip
 #   bin/build-zip.sh --no-npm   # zip the existing build/ folder as-is
+#   bin/build-zip.sh --wporg    # WordPress.org build: dist/wporg/family-notebook.zip
+#                               # (no GitHub updater, no readme.md); combine with --no-npm
 #
 # Also writes dist/release-notes.md (bin/release-notes.sh: this version's
 # section of CHANGELOG.md). GitLab and GitHub both publish that file, so their
@@ -24,7 +26,17 @@ if [ -n "${RELEASE_TAG:-}" ] && [ "${RELEASE_TAG#v}" != "$VERSION" ]; then
     exit 1
 fi
 
-if [ "${1:-}" != "--no-npm" ]; then
+NPM=1
+WPORG=0
+for arg in "$@"; do
+    case "$arg" in
+        --no-npm) NPM=0 ;;
+        --wporg) WPORG=1 ;;
+        *) echo "Unknown option: $arg" >&2; exit 1 ;;
+    esac
+done
+
+if [ "$NPM" = 1 ]; then
     npm ci --no-audit --no-fund
     npm run build
 fi
@@ -34,18 +46,30 @@ if [ ! -f build/index.js ] || [ ! -f build/index.asset.php ]; then
     exit 1
 fi
 
-rm -rf dist
-STAGE="dist/stage/$SLUG"
+if [ "$WPORG" = 1 ]; then OUT="dist/wporg"; else OUT="dist"; fi
+rm -rf "$OUT"
+STAGE="$OUT/stage/$SLUG"
 mkdir -p "$STAGE"
 
 # Everything WordPress needs at runtime, and nothing else (no src/, node_modules/).
 cp "$SLUG.php" uninstall.php readme.txt LICENSE starter-kit.json "$STAGE/"
-[ -f readme.md ] && cp readme.md "$STAGE/"
-cp -R build assets "$STAGE/"
+cp -R build assets includes "$STAGE/"
 [ -d languages ] && cp -R languages "$STAGE/"
+if [ "$WPORG" = 1 ]; then
+    # WordPress.org updates plugins itself: leave out the GitHub updater.
+    rm -f "$STAGE/includes/github-updater.php"
+    [ -n "$(ls -A "$STAGE/includes")" ] || rmdir "$STAGE/includes"
+else
+    [ -f readme.md ] && cp readme.md "$STAGE/"
+fi
 
-( cd dist/stage && zip -qr "../$SLUG.zip" "$SLUG" )
-rm -rf dist/stage
+( cd "$OUT/stage" && zip -qr "../$SLUG.zip" "$SLUG" )
+rm -rf "$OUT/stage"
+
+if [ "$WPORG" = 1 ]; then
+    echo "Built $OUT/$SLUG.zip for WordPress.org (version $VERSION)"
+    exit 0
+fi
 
 # Release notes for this version (see bin/release-notes.sh).
 bin/release-notes.sh "$VERSION" > dist/release-notes.md

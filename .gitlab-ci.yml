@@ -28,6 +28,7 @@ build:
     - npm config set cache .npm
   script:
     - RELEASE_TAG="${CI_COMMIT_TAG:-}" bin/build-zip.sh
+    - bin/build-zip.sh --no-npm --wporg   # dist/wporg/family-notebook.zip, for WordPress.org (job artifact only)
     - |
       if [ -n "${CI_COMMIT_TAG:-}" ]; then
         curl --fail --show-error --silent \

@@ -1,23 +1,111 @@
 === Family Notebook ===
-Contributors: qrussell, cielocloud
-Requires at least: 6.0
-Tested up to: 7.0
+Contributors: qrussell
+Tags: family, notes, checklist, chores, recipes
+Requires at least: 6.2
+Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 1.1.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A decoupled React SPA for family note-taking and organization.
+A private, shared notebook for your family: lists, chore charts, recipes and notes in an app your family can install on their phones.
 
 == Description ==
 
-Family Notebook is a private, centralized notebook for your family. It functions as a single-page application (SPA) built with React, directly integrated into your WordPress environment.
+Family Notebook turns your WordPress site into a private, shared notebook for your family or small group. It runs as a fast app inside a normal WordPress page, works on phones, tablets and computers, and can be added to a home screen like a native app.
+
+Use it for grocery and packing lists, weekly chore charts, recipes, homework notes, trip plans and anything else your household needs to keep in one place. Everything stays in your own WordPress database.
+
+= Features =
+
+* **Workspaces** for each group (for example *The Smith Family* or *Kids' Schooling*), each with its own members and color.
+* **Roles:** Owner, Organizer, User and Viewer. Viewers get a read-only view.
+* **Folders, notes and pages:** folders hold notes, and each note can have several pages (tabs).
+* **Text** that works like OneNote: click in and type, and it saves as you go, with a formatting toolbar, to-do checkboxes and tidy paste.
+* **Checklists** with categories that sort themselves, such as a grocery list grouped by aisle.
+* **Chore charts** with a Monday-to-Sunday grid for each chore.
+* **Recipes** with servings scaling, an "Add to List" button that sends ingredients to a shopping list, and an importer that fills a recipe in from a recipe web page.
+* **Working together:** open notes refresh every 15 seconds and changes from several people are merged automatically.
+* **Templates and a starter kit** so new notes and workspaces start with the layout you want.
+* **Installable app:** add it to a phone's home screen for a full-screen app without your theme's header and footer.
+* **Offline use (optional):** when the administrator allows it, each person can keep their notebooks on their own device and keep working without a signal.
+* **Invitations by email**, and **backups** you can export and import from the admin screen.
+
+= Getting started =
+
+1. Create a page, add the `[family_notebook_app]` shortcode and publish it.
+2. Go to **Family Notebook** in the admin menu and paste the page's address into **App Login URL**.
+3. Open the page, sign in and create your first workspace.
+
+The full [User Guide](https://family-notebook.cielocloud.org/guide/) covers members, roles, blocks, templates, offline use and backups.
+
+= Privacy =
+
+Family Notebook stores workspaces, notes and members in your WordPress database. It does not track visitors, show ads or send your data to the plugin author. Every request requires a signed-in user, and a workspace's data is only returned to its members. The WordPress toolbar is hidden on the front end for people who are not administrators, so the notebook feels like an app.
+
+== External services ==
+
+Family Notebook connects to an outside website only when a workspace member uses **Import from URL** in a Recipe block.
+
+* **What it does:** your WordPress server downloads the web page whose address the member typed, reads the recipe from the page's schema.org recipe data, and fills in the recipe block.
+* **What is sent:** an ordinary web request for that address, from your server to the website the member chose. No information about your site's users or notes is sent.
+* **When:** only when a member clicks **Import**. Nothing is fetched otherwise.
+* **Terms and privacy:** the request goes to whichever recipe website the member chose, so that website's own terms of use and privacy policy apply.
+
+The plugin makes no other outside requests.
+
+== Source code ==
+
+The app's JavaScript in the `build/` folder is compiled from the React source in `src/`, which is public at [github.com/qrussell/family-notebook](https://github.com/qrussell/family-notebook). To build it yourself: `npm install`, then `npm run build`.
 
 == Installation ==
 
-1. Upload the plugin files to the `/wp-content/plugins/family-notebook` directory, or install the plugin through the WordPress plugins screen directly.
-2. Activate the plugin through the 'Plugins' screen in WordPress.
-3. Place the `[family_notebook_app]` shortcode on a page to render the app.
+1. In WordPress, go to **Plugins > Add New**, search for "Family Notebook", then click **Install Now** and **Activate**.
+2. Create a page with the `[family_notebook_app]` shortcode in its content and publish it.
+3. Go to **Family Notebook** in the admin menu, paste the page's address into **App Login URL** and click **Save Changes**.
+4. To invite family members who don't have an account yet, allow registration (**Settings > General > Anyone can register**) or use a social login plugin, and make sure your site can send email.
+
+== Frequently Asked Questions ==
+
+= Where is my family's data stored? =
+
+In your own WordPress database. Nothing is sent to the plugin author or to any other service.
+
+= Who can see a workspace? =
+
+Only the members of that workspace, and only after they sign in. Notes are not readable through the public WordPress REST API or front-end URLs.
+
+= How do I invite someone? =
+
+Open the workspace, click **Manage Access** and enter their email address. People with an account on your site are added right away as Viewers; others get an email with a link to create an account and join.
+
+= Can I install it on my phone? =
+
+Yes. On iPhone or iPad, open the app page in Safari and tap **Install App**, then follow the steps. On Android and in Chrome or Edge, use **Install App** in the workspace menu or the browser's **Install app** option.
+
+= Does it work without an internet connection? =
+
+Only if an administrator turns on **Offline Use** under **Family Notebook** in the admin menu. Each person then chooses whether to keep a copy on their own device. Changes made offline sync when the connection returns.
+
+= Does it work with my theme or page builder? =
+
+Yes. Put the shortcode in the page's own content (a Shortcode block, or a Code or Text module in Divi and other builders), not in a theme template, header or widget.
+
+= What happens when I delete the plugin? =
+
+Deactivating keeps your data. Deleting the plugin from the Plugins screen permanently removes all workspaces, notes, templates and settings, so export a backup first if you might want it back.
+
+== Screenshots ==
+
+1. A shared grocery list, grouped by store aisle.
+2. A weekly chore chart.
+3. A recipe with servings scaling and Add to List.
+4. Text notes with the formatting toolbar.
+5. Your workspaces, each with its own color.
+6. Inviting family members and choosing their roles.
+7. On a phone: a folder of notes.
+8. On a phone: a checklist.
+9. The settings page in the WordPress admin.
 
 == Changelog ==
 

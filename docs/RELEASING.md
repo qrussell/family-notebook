@@ -34,6 +34,39 @@ The build fails if the tag doesn't match the `Version:` header.
 
 To build a zip locally, run `bin/build-zip.sh` on Linux, macOS or Git Bash, or `build-zip.ps1` on Windows.
 
+## WordPress.org
+
+Family Notebook is published in two ways from the same code:
+
+- **GitHub and GitLab releases** (`dist/family-notebook.zip`): include `includes/github-updater.php`, so those sites update from GitHub Releases.
+- **WordPress.org** (`dist/wporg/family-notebook.zip`, built by `bin/build-zip.sh --wporg`, also a CI job artifact): the same files without the GitHub updater and `readme.md`. WordPress.org does not allow plugins to update from anywhere else.
+
+Keep `readme.txt` within the directory rules: `Tested up to` is the latest major WordPress version tested (for example `7.1`), `Stable tag` equals `Version:`, short description under 150 characters, at most 5 tags, and the **External services** section lists every outside request the plugin makes.
+
+### First submission (once)
+
+1. Sign in at wordpress.org as `qrussell`, open <https://wordpress.org/plugins/developers/add/>, upload `dist/wporg/family-notebook.zip` and submit. The slug requested is `family-notebook`.
+2. Answer the review team's email (from `plugins@wordpress.org`) by fixing the code via a merge request here and uploading a new zip on the same page.
+3. After approval you get an SVN repository at `https://plugins.svn.wordpress.org/family-notebook/`.
+
+### Publishing a version to WordPress.org (after each release)
+
+Use your WordPress.org username and the SVN password from your wordpress.org profile (**Account & Security**).
+
+```bash
+svn co https://plugins.svn.wordpress.org/family-notebook svn-fn && cd svn-fn
+# trunk = the unzipped WordPress.org build
+rm -rf trunk/* && unzip -q ../dist/wporg/family-notebook.zip -d /tmp/fn && cp -R /tmp/fn/family-notebook/. trunk/
+# directory artwork (icon, banner, screenshots) goes in /assets, not in the plugin
+cp ../.wordpress-org/* assets/
+svn add --force trunk assets
+svn status | grep '^!' | awk '{print $2}' | xargs -r svn rm
+svn cp trunk tags/X.Y.Z
+svn ci -m "Release X.Y.Z" --username qrussell
+```
+
+`Stable tag` in `trunk/readme.txt` decides which tag WordPress.org offers; it must match the folder under `tags/`.
+
 ## One-time setup
 
 ### GitLab runner (on the GitLab server)

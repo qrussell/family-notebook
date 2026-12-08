@@ -2,61 +2,58 @@
 /**
  * Fired when the plugin is deleted/uninstalled.
  * This file cleans up all traces of the Family Notebook plugin.
+ *
+ * Names before 1.2 used the prefix "fn_"; they are removed too, in case a site
+ * is deleted before its data was moved to the "famnb_" names.
  */
 
 // SECURITY CHECK: If uninstall is not called directly from WordPress, exit immediately.
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
-    exit;
+	exit;
 }
 
 global $wpdb;
 
 /**
  * 1. CLEAN UP CUSTOM POST TYPES (Notes & Templates)
- * We use direct SQL queries here instead of wp_delete_post() because a family 
- * notebook could potentially have thousands of notes. Direct SQL prevents the 
- * server from timing out during the uninstallation process.
+ * Direct SQL instead of wp_delete_post(): a family notebook can hold thousands
+ * of notes, and deleting them one by one could time out.
  */
-$post_types = ['fn_note_page', 'fn_template'];
+$famnb_post_types = array( 'famnb_note_page', 'famnb_template', 'fn_note_page', 'fn_template' );
 
-foreach ( $post_types as $post_type ) {
-    // A. Delete all post meta associated with these specific post types
-    $wpdb->query( 
-        $wpdb->prepare(
-            "DELETE pm FROM {$wpdb->postmeta} pm 
-             INNER JOIN {$wpdb->posts} p ON pm.post_id = p.ID 
-             WHERE p.post_type = %s", 
-            $post_type 
-        ) 
-    );
+foreach ( $famnb_post_types as $famnb_post_type ) {
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
+	$wpdb->query(
+		$wpdb->prepare(
+			"DELETE pm FROM {$wpdb->postmeta} pm
+			 INNER JOIN {$wpdb->posts} p ON pm.post_id = p.ID
+			 WHERE p.post_type = %s",
+			$famnb_post_type
+		)
+	);
 
-    // B. Delete the actual posts
-    $wpdb->query( 
-        $wpdb->prepare(
-            "DELETE FROM {$wpdb->posts} WHERE post_type = %s", 
-            $post_type 
-        ) 
-    );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
+	$wpdb->query(
+		$wpdb->prepare(
+			"DELETE FROM {$wpdb->posts} WHERE post_type = %s",
+			$famnb_post_type
+		)
+	);
 }
 
 /**
- * 2. DROP CUSTOM DATABASE TABLES
- * This removes the relational data for Workspaces and Roles
+ * 2. DROP CUSTOM DATABASE TABLES (Workspaces and Roles)
  */
-$table_workspaces = $wpdb->prefix . 'fn_workspaces';
-$table_members    = $wpdb->prefix . 'fn_workspace_members';
-
-$wpdb->query( "DROP TABLE IF EXISTS {$table_workspaces}" );
-$wpdb->query( "DROP TABLE IF EXISTS {$table_members}" );
+foreach ( array( 'famnb_workspaces', 'famnb_workspace_members', 'fn_workspaces', 'fn_workspace_members' ) as $famnb_table ) {
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Removing the plugin's own tables on uninstall.
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . $famnb_table ) );
+}
 
 /**
  * 3. DELETE PLUGIN OPTIONS
- * Removes the settings registered in the WordPress Admin dashboard
  */
-delete_option( 'fn_app_login_url' );
-delete_option( 'fn_starter_workspace_id' );
-delete_option( 'fn_offline_mode' );
-delete_option( 'fn_offline_notice' );
-
-// Optional: Clear out any WordPress transients or cache related to your plugin if you add them later
-// delete_transient( 'fn_some_cached_data' );
+foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice' ) as $famnb_option ) {
+	delete_option( 'famnb_' . $famnb_option );
+	delete_option( 'fn_' . $famnb_option );
+}
+delete_option( 'famnb_data_version' );
