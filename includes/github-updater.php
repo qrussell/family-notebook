@@ -97,7 +97,9 @@ function famnb_check_for_github_updates( $transient ) {
 /**
  * 2. Populate the "View version details" modal with GitHub Release Notes
  */
-add_filter( 'plugins_api', 'famnb_github_plugin_info', 20, 3 );
+// Late priority: other GitHub updaters (such as hub2wp) may also answer for this slug
+// from their own cache; this plugin's own, current answer should be the one shown.
+add_filter( 'plugins_api', 'famnb_github_plugin_info', 999, 3 );
 function famnb_github_plugin_info( $res, $action, $args ) {
     // Leave every other plugins_api request (and other plugins' answers) untouched.
     if ( 'plugin_information' !== $action ) {
