@@ -4,7 +4,7 @@ Tags: family, notes, checklist, chores, recipes
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.12
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,6 +108,12 @@ Deactivating keeps your data. Deleting the plugin from the Plugins screen perman
 9. The settings page in the WordPress admin.
 
 == Changelog ==
+
+= 1.2.0 =
+* Feature: Ready for the WordPress.org plugin directory, with a new description, FAQ and screenshots.
+* Upgrading: Data moves to new, more distinctive names on the first page load after updating; nothing is lost and earlier invitation links still work.
+* Upgrading: Requires WordPress 6.2 or newer; tested up to 7.1.
+* Under the hood: Styles and scripts load as separate files, admin text is escaped and translatable, and settings are checked when saved.
 
 = 1.1.12 =
 * Feature: "Check for updates" link on the Plugins page checks GitHub right away and says whether an update is available.

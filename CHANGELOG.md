@@ -2,6 +2,26 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## 1.2.0 (2026-12-08)
+
+Family Notebook is getting ready for the WordPress.org plugin directory. Your notebooks, members and settings carry over on their own.
+
+### New
+
+- **Coming to WordPress.org.** Family Notebook now meets the WordPress.org plugin directory's requirements and has been prepared for submission. GitHub releases continue as before, with the same version numbers and notes.
+- **Clearer plugin details.** The plugin's description, FAQ and screenshots are rewritten, and it links to its website and to [cielocloud.org](https://cielocloud.org/).
+
+### Upgrading
+
+- **Your data moves on its own.** Family Notebook now stores its data under new, more distinctive names. The first page load after updating moves your workspaces, members, notes, templates and settings across. Nothing is lost, and invitation links sent earlier still work.
+- **WordPress 6.2 or newer** is now required (was 6.0). Tested up to WordPress 7.1.
+- Sites that installed from GitHub keep getting updates from GitHub, including the "Check for updates" link.
+
+### Under the hood
+
+- **Tidier code.** Styles and scripts that were written into pages are now loaded as separate files, text shown in the admin is escaped and translatable, and settings are checked when saved.
+- **Two builds.** The WordPress.org download leaves out the GitHub updater, because WordPress.org delivers its own updates.
+
 ## 1.1.12 (2026-12-08)
 
 Check for Family Notebook updates whenever you like.
