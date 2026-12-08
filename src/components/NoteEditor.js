@@ -5,7 +5,14 @@ import { RichTextBlock, ChecklistBlock, ChoreChartBlock, RecipePrepBlock } from 
 import { mergeNoteTabs, toTabs } from '../offline/merge';
 import * as offline from '../offline';
 import { setLeaveGuard } from '../nav';
+import { isTextEditing } from './RichTextEditor';
 import PageTabs, { pageTabStyles, pageChipStyles } from './PageTabs';
+
+// What the server stored after cleaning the HTML; the base for later merges.
+const storedTabs = (res, sent) => {
+    const stored = res && res.content ? toTabs(res.content) : [];
+    return stored.length ? stored : sent;
+};
 
 const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, onNoteCreated, onNoteUpdated, onTemplateSaved, canEdit = true }) => {
     const [title, setTitle] = useState('');
@@ -31,6 +38,10 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     const setLM = (v) => { lastModRef.current = v; setLastModified(v); };
     const setBase = (t) => { baseRef.current = t; setBaseTabs(t); };
     const savedTitleRef = useRef('');
+    // Latest tabs, so quick edits from different blocks (or a text block saving as it
+    // unmounts) never build on a stale copy.
+    const tabsRef = useRef(tabs);
+    tabsRef.current = tabs;
 
     useEffect(() => {
         if (!syncNotice) return;
@@ -75,6 +86,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
         const onSynced = (e) => {
             const d = e.detail;
             if (d.noteId !== Number(noteId) || d.stillPending) return;
+            if (isTextEditing()) return; // don't swap the page under someone typing
             if (!d.merged) {
                 setLM(d.lastModified);
             } else if (!isEditMode && !isMergeMode) {
@@ -101,12 +113,12 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
         if (isEditMode || isMergeMode) return;
 
         const fetchUpdates = () => {
-            if (document.visibilityState !== 'visible' || pendingSaves.current > 0) return;
+            if (document.visibilityState !== 'visible' || pendingSaves.current > 0 || isTextEditing()) return;
 
             apiFetch({ path: `/family-notebook/v1/notes/${noteId}` })
                 .then((data) => {
                     // Skip if nothing changed, or if a save of ours started meanwhile.
-                    if (!data || data.last_modified === lastModRef.current || pendingSaves.current > 0) return;
+                    if (!data || data.last_modified === lastModRef.current || pendingSaves.current > 0 || isTextEditing()) return;
                     const serverTabs = toTabs(data.content);
                     if (serverTabs.length) {
                         setTabs(serverTabs);
@@ -185,7 +197,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                 data: { title: noteTitle, content: { tabs: merged }, last_modified: dbModified }
             }).then(res => {
                 setLM(res.last_modified);
-                setBase(merged);
+                setBase(storedTabs(res, merged));
                 if (onSaved) onSaved();
             }).catch(err => {
                 if ((err.code === 'conflict' || err.status === 409) && attempt < 3) {
@@ -233,7 +245,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
             })
             .then(res => {
                 setLM(res.last_modified);
-                setBase(toSend);
+                setBase(storedTabs(res, toSend));
                 if (toSend !== currentTabs && pendingSaves.current === 1) setTabs(toSend);
             })
             .catch(err => {
@@ -260,7 +272,9 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
             setIsSaving(false);
             setIsEditMode(false); 
             setLM(response.last_modified);
-            setBase(tabs);
+            const stored = storedTabs(response, tabs);
+            setBase(stored);
+            setTabs(stored);
             savedTitleRef.current = title;
             if (onNoteUpdated) onNoteUpdated(noteId, title); 
         }).catch(err => {
@@ -412,15 +426,13 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
     };
 
     const updateBlock = (blockId, updatedBlockData) => {
-        const updatedTabs = tabs.map(t => {
-            if (t.id === activeTabId) {
-                return { 
-                    ...t, 
-                    blocks: t.blocks.map(b => b.id === blockId ? { ...b, ...updatedBlockData } : b) 
-                };
-            }
-            return t;
-        });
+        // Look in every page: a text block can save just after its page was switched away.
+        const updatedTabs = tabsRef.current.map(t => (
+            (t.blocks || []).some(b => b.id === blockId)
+                ? { ...t, blocks: t.blocks.map(b => b.id === blockId ? { ...b, ...updatedBlockData } : b) }
+                : t
+        ));
+        tabsRef.current = updatedTabs;
         setTabs(updatedTabs);
         if (!isEditMode) silentAutoSave(updatedTabs);
     };
@@ -577,7 +589,7 @@ const NoteEditor = ({ noteId, workspaceId, folderId, workspaceColor, onClose, on
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '40px' }}>
                     {activeBlocks.map((block, index) => (
                         <div key={block.id} style={{ position: 'relative' }}>
-                            {block.type === 'rich-text' && <RichTextBlock block={block} updateBlock={updateBlock} isEditMode={isEditMode} />}
+                            {block.type === 'rich-text' && <RichTextBlock block={block} updateBlock={updateBlock} isEditMode={isEditMode} canEdit={canEdit} />}
                             {block.type === 'checklist' && <ChecklistBlock block={block} updateBlock={updateBlock} isEditMode={isEditMode} availableCategories={availableCategories} />}
                             {block.type === 'chore-chart' && <ChoreChartBlock block={block} updateBlock={updateBlock} isEditMode={isEditMode} availableCategories={availableCategories} />}
                             {block.type === 'recipe-prep' && <RecipePrepBlock block={block} updateBlock={updateBlock} isEditMode={isEditMode} workspaceId={workspaceId} noteTitle={title} canEdit={canEdit} />}
