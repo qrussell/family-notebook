@@ -124,7 +124,7 @@ Deactivating the plugin keeps your data. **Deleting** the plugin from the Plugin
 
 ## 💻 Developer guide
 
-* **Stack:** React (via `@wordpress/scripts`), the WordPress REST API (`family-notebook/v1`), two custom tables (`fn_workspaces`, `fn_workspace_members`) and two custom post types (`fn_note_page`, `fn_template`).
+* **Stack:** React (via `@wordpress/scripts`), the WordPress REST API (`family-notebook/v1`), two custom tables (`famnb_workspaces`, `famnb_workspace_members`) and two custom post types (`famnb_note_page`, `famnb_template`). PHP functions, options and meta keys use the `famnb_` prefix; sites upgrading from 1.1.x have their old `fn_` data moved over automatically on the first page load.
 * **Build:**
 
   ```bash
@@ -134,7 +134,7 @@ Deactivating the plugin keeps your data. **Deleting** the plugin from the Plugin
   ```
 
 * **Release zip:** `bin/build-zip.sh` builds `dist/family-notebook.zip` (on Windows, `build-zip.ps1` copies the same files). GitLab CI and GitHub Actions run it automatically for `v*` tags.
-* **Releases and updates:** installed sites check `qrussell/family-notebook` GitHub Releases for new versions. See [docs/RELEASING.md](docs/RELEASING.md) for the full release checklist.
+* **Releases and updates:** sites that installed from GitHub check `qrussell/family-notebook` GitHub Releases for new versions (`includes/github-updater.php`). The WordPress.org build (`bin/build-zip.sh --wporg`, `dist/wporg/family-notebook.zip`) leaves that file out, because WordPress.org updates its plugins itself; directory icon, banner and screenshots are in `.wordpress-org/`. See [docs/RELEASING.md](docs/RELEASING.md) for the full release checklist.
 * **Website:** the project site at [family-notebook.cielocloud.org](https://family-notebook.cielocloud.org) is served by GitHub Pages from the `docs/` folder: `docs/index.html` (screenshots in `docs/assets/`) and the user guide page `docs/guide/index.html`, which is generated from `docs/USER-GUIDE.md` by `python3 bin/build-guide-page.py` (needs `pip install markdown`). Run it after changing the guide and commit the result.
 * **Translations:** strings use `@wordpress/i18n` with the `family-notebook` text domain.
 

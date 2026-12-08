@@ -13,7 +13,7 @@ import { uiStyles, noteToolbarStyles } from './components/ui';
 // WordPress core already sets one up (and refreshes it when it expires, e.g. after a
 // long time offline); a second one would keep sending the expired nonce.
 if (!apiFetch.nonceMiddleware) {
-    apiFetch.use(apiFetch.createNonceMiddleware(window.fnAppConfig?.nonce || ''));
+    apiFetch.use(apiFetch.createNonceMiddleware(window.famnbAppConfig?.nonce || ''));
 }
 // Registered last so it runs first: answers from the device copy when offline.
 apiFetch.use(offline.offlineMiddleware);
