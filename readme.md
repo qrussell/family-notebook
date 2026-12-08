@@ -18,7 +18,7 @@ Use it for grocery and packing lists, weekly chore charts, recipes, homework not
 
 ## 🚀 Quick Start
 
-You need a WordPress site (6.0 or newer, PHP 7.4 or newer) and an administrator account.
+You need a WordPress site (6.2 or newer, PHP 7.4 or newer) and an administrator account.
 
 ### 1. Install the plugin
 

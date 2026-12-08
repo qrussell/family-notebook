@@ -39,7 +39,7 @@ One person can belong to many workspaces and switch between them. What you can d
 
 ### Requirements
 
-* WordPress 6.0 or newer (tested up to 7.0) and PHP 7.4 or newer.
+* WordPress 6.2 or newer (tested up to 7.1) and PHP 7.4 or newer.
 * An administrator account.
 * For invitations: your site must be able to send email. Many hosts need an SMTP plugin for reliable delivery.
 * For inviting people who don't have an account yet: visitor registration turned on (**Settings → General → Membership → Anyone can register**), or a social-login plugin.
