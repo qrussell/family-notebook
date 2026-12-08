@@ -2,6 +2,19 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## 1.2.1 (2026-12-08)
+
+Better plugin details on the Plugins page.
+
+### New
+
+- **View details for GitHub installs.** The Family Notebook row on the Plugins page now always has a **View details** link, even when you're up to date. The details window shows the version, when it was released, the WordPress and PHP versions it needs, the WordPress version it's tested with, and the release notes with their formatting.
+- **cielocloud.org link.** The Plugins page row now links to [cielocloud.org](https://cielocloud.org/), next to the version.
+
+### Fixes
+
+- **Details from other updaters.** If another plugin that installs plugins from GitHub (such as hub2wp) also tracks Family Notebook, its older saved copy no longer replaces Family Notebook's own details window.
+
 ## 1.2.0 (2026-12-08)
 
 Family Notebook is getting ready for the WordPress.org plugin directory. Your notebooks, members and settings carry over on their own.

@@ -4,7 +4,7 @@ Tags: family, notes, checklist, chores, recipes
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,6 +108,11 @@ Deactivating keeps your data. Deleting the plugin from the Plugins screen perman
 9. The settings page in the WordPress admin.
 
 == Changelog ==
+
+= 1.2.1 =
+* Feature: A cielocloud.org link next to the version on the Plugins page.
+* Feature: Sites that installed from GitHub get a View details link with release notes, even when up to date.
+* Fix: Another GitHub updater's saved copy no longer replaces Family Notebook's details window.
 
 = 1.2.0 =
 * Feature: Ready for the WordPress.org plugin directory, with a new description, FAQ and screenshots.
