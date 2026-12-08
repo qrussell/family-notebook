@@ -385,6 +385,16 @@ function fn_api_create_note($request) {
     ]);
 }
 
+/**
+ * Version token a client sends back to detect concurrent edits. post_modified alone only
+ * has one-second resolution, which text that saves as you type can easily hit, so every
+ * save also bumps a counter. Notes not saved since this was added keep the old token.
+ */
+function fn_note_version( $post ) {
+    $rev = (int) get_post_meta( $post->ID, '_fn_rev', true );
+    return $rev ? $post->post_modified . '#' . $rev : $post->post_modified;
+}
+
 function fn_api_update_note($request) {
     $id = intval($request['id']);
     $ws = fn_get_note_workspace_id($id);
@@ -395,10 +405,10 @@ function fn_api_update_note($request) {
 
     // DEEP MERGE CONFLICT DETECTION
     if (isset($p['last_modified']) && !empty($p['last_modified'])) {
-        if ($current_post->post_modified !== $p['last_modified']) {
+        if (fn_note_version($current_post) !== $p['last_modified']) {
             return new WP_Error('conflict', __('Another user has updated this note since you opened it.', 'family-notebook'), [
                 'status' => 409,
-                'db_modified' => $current_post->post_modified,
+                'db_modified' => fn_note_version($current_post),
                 'server_blocks' => json_decode($current_post->post_content, true)
             ]);
         }
@@ -414,12 +424,18 @@ function fn_api_update_note($request) {
     }
 
     wp_update_post($update_data);
+    update_post_meta( $id, '_fn_rev', (int) get_post_meta( $id, '_fn_rev', true ) + 1 );
+    clean_post_cache( $id );
     $updated_post = get_post($id);
 
-    return rest_ensure_response([
+    $response = [
         'message' => __('Success', 'family-notebook'),
-        'last_modified' => $updated_post->post_modified
-    ]);
+        'last_modified' => fn_note_version($updated_post)
+    ];
+    // The content as stored (after HTML cleaning), so the app merges against what the
+    // server really holds rather than what it sent.
+    if ( isset($p['content']) ) $response['content'] = json_decode($updated_post->post_content, true);
+    return rest_ensure_response($response);
 }
 
 function fn_api_copy_note($request) {
@@ -467,7 +483,7 @@ function fn_api_get_single_note($request) {
         'id' => $p->ID, 
         'title' => $p->post_title, 
         'content' => $content ?: [],
-        'last_modified' => $p->post_modified // Tracked for conflict resolution
+        'last_modified' => fn_note_version($p) // Tracked for conflict resolution
     ]);
 }
 
