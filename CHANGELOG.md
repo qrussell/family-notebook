@@ -2,6 +2,26 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## 1.1.11 (2026-12-08)
+
+Text blocks now work like the OneNote app: click in and type.
+
+### New
+
+- **Just click and type.** Text blocks no longer need Edit Layout. Click anywhere in the text and start typing; your changes save on their own a moment after you stop. People with view-only access can still only read.
+- **Formatting toolbar.** While you type, a toolbar appears with undo and redo, text styles (Normal, Heading 1 to 3, Quote), bold, italic, underline, strikethrough, highlight colours, text colour, bullets, numbering, to-do checkboxes, indent, links, alignment and clear formatting. Buttons light up for the formatting where your cursor is.
+- **To-do checkboxes in text.** Add checkboxes right inside a text block and tick them any time.
+- **OneNote keyboard shortcuts.** Ctrl+1 to-do, Ctrl+. bullets, Ctrl+/ numbering, Ctrl+Alt+1 to 3 headings, Ctrl+Alt+H highlight, Ctrl+K link, Tab to indent, and more (Cmd on a Mac). Starting a line with "- ", "1. ", "[] " or "## " turns it into a list, to-do or heading.
+- **Tidy paste.** Pasting from a web page, Word or Google Docs keeps headings, lists, links and bold/italic/underline, and leaves out other fonts, sizes and pictures. A pasted web address becomes a link.
+- **Links you can open, edit or remove.** Click a link to see Open, Edit and Remove; Ctrl+click (Cmd+click) opens it.
+- **Made for phones.** On a phone the toolbar sits just above the keyboard as one row you can swipe, with a Done button.
+
+### Fixes
+
+- **Saves a second apart.** Two saves to the same note within the same second could be treated as one, so the second could overwrite the first without merging. Each save now gets its own version, so both are merged.
+
+See the [user guide](https://family-notebook.cielocloud.org/guide/#text) for all the shortcuts.
+
 ## 1.1.10 (2026-12-07)
 
 A clearer way back from a note, and two display fixes.
