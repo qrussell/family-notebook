@@ -988,9 +988,11 @@ function famnb_capture_join_code() {
 
 add_action('wp_login', 'famnb_process_pending_join_code', 10, 2);
 function famnb_process_pending_join_code($user_login, $user) {
-    if (isset($_COOKIE['famnb_pending_join_code'])) {
+    // fn_pending_join_code: set by version 1.1.x before an upgrade.
+    $cookie = isset( $_COOKIE['famnb_pending_join_code'] ) ? 'famnb_pending_join_code' : ( isset( $_COOKIE['fn_pending_join_code'] ) ? 'fn_pending_join_code' : '' );
+    if ( '' !== $cookie ) {
         global $wpdb;
-        $join_code = sanitize_text_field( wp_unslash( $_COOKIE['famnb_pending_join_code'] ) );
+        $join_code = sanitize_text_field( wp_unslash( $_COOKIE[ $cookie ] ) );
         $workspace_id = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$wpdb->prefix}famnb_workspaces WHERE join_code = %s", $join_code));
         
         if ($workspace_id) {
@@ -1005,7 +1007,7 @@ function famnb_process_pending_join_code($user_login, $user) {
                 ]);
             }
         }
-        setcookie('famnb_pending_join_code', '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN);
+        setcookie( $cookie, '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN );
     }
 }
 
@@ -1320,10 +1322,23 @@ function famnb_maybe_migrate_legacy_data() {
     if ( (int) get_option( 'famnb_data_version', 0 ) >= FAMNB_DATA_VERSION ) {
         return;
     }
+    // One request at a time: add_option() fails if another request holds the lock.
+    // A lock older than five minutes is left over from a request that died.
+    $lock = (int) get_option( 'famnb_migration_lock', 0 );
+    if ( $lock && $lock > time() - 300 ) {
+        return;
+    }
+    if ( $lock ) {
+        delete_option( 'famnb_migration_lock' );
+    }
+    if ( ! add_option( 'famnb_migration_lock', time(), '', false ) ) {
+        return;
+    }
     // Try again on the next request if the workspace tables could not be moved yet.
     if ( famnb_migrate_legacy_data() ) {
         update_option( 'famnb_data_version', FAMNB_DATA_VERSION );
     }
+    delete_option( 'famnb_migration_lock' );
 }
 
 function famnb_table_exists( $table ) {

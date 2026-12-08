@@ -57,3 +57,4 @@ foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offli
 	delete_option( 'fn_' . $famnb_option );
 }
 delete_option( 'famnb_data_version' );
+delete_option( 'famnb_migration_lock' );
