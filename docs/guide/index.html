@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="1.1.10">
+<html lang="en" data-version="1.1.11">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -292,11 +292,11 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 <main id="top">
   <section class="hero fn-ghero" aria-labelledby="fn-h1">
     <div class="fn-wrap">
-      <span class="fn-pill">Family Notebook v<span class="js-version">1.1.10</span></span>
+      <span class="fn-pill">Family Notebook v<span class="js-version">1.1.11</span></span>
       <h1 id="fn-h1">User guide</h1>
       <p class="fn-lede">Everything in Family Notebook, screen by screen: for the people who use it every day and for the administrator who sets it up. The screenshots come from a test site with a made-up family.</p>
       <div class="fn-cta">
-        <a class="fn-btn fn-btn-primary" href="https://github.com/qrussell/family-notebook/releases/latest" target="_top">Download version <span class="js-version">1.1.10</span></a>
+        <a class="fn-btn fn-btn-primary" href="https://github.com/qrussell/family-notebook/releases/latest" target="_top">Download version <span class="js-version">1.1.11</span></a>
         <a class="fn-btn fn-btn-ghost" href="../" target="_top">Back to the home page</a>
       </div>
     </div>
@@ -545,7 +545,8 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 <h3 id="view-mode-the-everyday-mode">View mode (the everyday mode)</h3>
 <p>This is how a note opens. You can:</p>
 <ul>
-<li>tick checklist items, chores and recipe ingredients,</li>
+<li>type into <strong>Text</strong> blocks (click anywhere in the text and start typing),</li>
+<li>tick checklist items, chores and recipe ingredients, and to-do boxes in text,</li>
 <li>change a recipe's servings,</li>
 <li>switch pages, and add, rename, reorder, duplicate or delete them (see <a href="#pages-tabs">Pages</a>).</li>
 </ul>
@@ -557,7 +558,7 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 <ul>
 <li><strong>Add Block:</strong> click <strong>Text</strong>, <strong>Checklist</strong>, <strong>Chore Chart</strong> or <strong>Recipe</strong> at the bottom of the page.</li>
 <li><strong>Reorder or remove blocks:</strong> use <strong>Move Up</strong>, <strong>Move Down</strong> and <strong>Delete Block</strong> on each block.</li>
-<li>Type into blocks, add items and categories, and change the note's title.</li>
+<li>Add items and categories, and change the note's title. (Text blocks can be typed into any time, Edit Layout or not.)</li>
 </ul>
 <p>When you're done, click <strong>Save Changes</strong>. In Edit Layout mode nothing is saved until you do.</p>
 <p><img loading="lazy" src="../images/edit-layout.png" width="700" height="499" alt="Edit Layout mode: each item gets a text box and a category"> <strong>💾 Save to Library</strong> saves the layout as a reusable <a href="#9-templates">template</a>.</p>
@@ -575,7 +576,109 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 <hr />
 <h2 id="8-blocks">8. Blocks</h2>
 <h3 id="text">Text</h3>
-<p>A rich-text area for notes, instructions or journaling. In Edit Layout mode the toolbar gives you <strong>Bold</strong>, <strong>Italic</strong>, <strong>Underline</strong>, <strong>Heading 2</strong>, <strong>Heading 3</strong>, <strong>Paragraph</strong>, <strong>Bullet List</strong>, <strong>Numbered List</strong>, alignment (left, center, right) and <strong>Clear Formatting</strong>.</p>
+<p>A notebook page for notes, instructions, plans or journaling, and it works like OneNote: <strong>click into the text and type</strong>. There's no need for Edit Layout, and your changes save on their own a moment after you stop typing. (Viewers can read the text but not change it.)</p>
+<p>While you type, a toolbar appears at the top of the block:</p>
+<ul>
+<li><strong>Undo</strong> and <strong>Redo</strong></li>
+<li><strong>Text style:</strong> Normal text, Heading 1, Heading 2, Heading 3 or Quote</li>
+<li><strong>Bold</strong>, <strong>Italic</strong>, <strong>Underline</strong>, <strong>Strikethrough</strong></li>
+<li><strong>Highlight</strong> (yellow, green, blue, pink or orange; the arrow picks the colour) and <strong>Text colour</strong></li>
+<li><strong>Bullets</strong>, <strong>Numbering</strong> and <strong>To-do checkboxes</strong>, plus <strong>Decrease</strong> and <strong>Increase indent</strong></li>
+<li><strong>Link</strong>, <strong>Alignment</strong> (left, center, right) and <strong>Clear formatting</strong></li>
+</ul>
+<p><img loading="lazy" src="../images/text-editor.png" width="700" height="524" alt="A text block being edited: the toolbar with text styles, highlight, lists and to-do checkboxes"></p>
+<p><strong>To-do checkboxes</strong> sit right in the text. Tick or untick one by clicking its box, any time.</p>
+<p><strong>Links:</strong> select some text and click <strong>Link</strong> (or press <strong>Ctrl+K</strong>), then paste or type the address. Click a link to see <strong>Open</strong>, <strong>Edit</strong> and <strong>Remove</strong>; <strong>Ctrl+click</strong> (<strong>⌘+click</strong> on a Mac) opens it straight away.</p>
+<p><strong>Pasting</strong> from a web page, Word or Google Docs keeps headings, lists, links and bold/italic/underline, but leaves behind other fonts, sizes, colours and pictures, so the page stays tidy. Paste a web address on its own and it becomes a link.</p>
+<p><strong>Typing shortcuts:</strong> start a new line with one of these, then a space:</p>
+<div class="fn-scroll"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>You get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-</code> or <code>*</code></td>
+<td>a bulleted list</td>
+</tr>
+<tr>
+<td><code>1.</code></td>
+<td>a numbered list</td>
+</tr>
+<tr>
+<td><code>[]</code></td>
+<td>a to-do checkbox</td>
+</tr>
+<tr>
+<td><code>#</code>, <code>##</code>, <code>###</code></td>
+<td>Heading 1, 2 or 3</td>
+</tr>
+<tr>
+<td><code>&gt;</code></td>
+<td>a quote</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Keyboard shortcuts</strong> (the same as OneNote; use <strong>⌘</strong> instead of <strong>Ctrl</strong> on a Mac). Hover over a toolbar button to see its shortcut.</p>
+<div class="fn-scroll"><table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+B / Ctrl+I / Ctrl+U</td>
+<td>Bold / Italic / Underline</td>
+</tr>
+<tr>
+<td>Ctrl+-</td>
+<td>Strikethrough</td>
+</tr>
+<tr>
+<td>Ctrl+1</td>
+<td>To-do checkbox (press again to tick it)</td>
+</tr>
+<tr>
+<td>Ctrl+.</td>
+<td>Bullets</td>
+</tr>
+<tr>
+<td>Ctrl+/</td>
+<td>Numbering</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+1, 2, 3</td>
+<td>Heading 1, 2, 3</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+N</td>
+<td>Normal text (clear formatting)</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+H</td>
+<td>Highlight</td>
+</tr>
+<tr>
+<td>Ctrl+K</td>
+<td>Link</td>
+</tr>
+<tr>
+<td>Tab / Shift+Tab</td>
+<td>Indent / outdent a list item</td>
+</tr>
+<tr>
+<td>Ctrl+Z / Ctrl+Y</td>
+<td>Undo / Redo</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>On a phone or tablet</strong> the toolbar sits just above the keyboard as one row. Swipe it sideways for more buttons, and tap <strong>✓</strong> when you're done.</p>
+<p><img loading="lazy" src="../images/m-text-editor.png" width="260" height="443" alt="Editing text on a phone, with the formatting toolbar above the keyboard"></p>
+<p>If someone else changes the same note while you're typing, their changes to other blocks are merged in. If you both change the same text block at the same moment, you'll see their version and a short notice asking you to check your last change.</p>
 <h3 id="checklist">Checklist</h3>
 <p>Perfect for groceries, packing lists and to-dos.</p>
 <ul>
@@ -634,7 +737,7 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 <h2 id="10-working-together">10. Working together</h2>
 <p>Family Notebook is built for several people using the same notes at once.</p>
 <ul>
-<li><strong>Live refresh:</strong> while a note is open in view mode, it checks for other people's changes every 15 seconds and whenever you come back to the tab or app.</li>
+<li><strong>Live refresh:</strong> while a note is open in view mode, it checks for other people's changes every 15 seconds and whenever you come back to the tab or app. While you're typing in a text block it waits, so the page never jumps under your cursor, and catches up when you click away.</li>
 <li><strong>Automatic merge:</strong> if someone else saved the note while you were working on it, the app combines both sets of changes, for example two people adding different grocery items. You'll see <em>Changes from another user were automatically merged safely!</em></li>
 <li><strong>Edit conflicts:</strong> if you both changed the <strong>same</strong> thing, you'll see <strong>⚠️ Edit Conflict Detected!</strong> with the server's version and your version side by side. You can:</li>
 <li><strong>Discard My Changes &amp; Reload</strong> to keep the other person's version,</li>

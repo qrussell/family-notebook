@@ -220,7 +220,8 @@ A note has two modes.
 
 This is how a note opens. You can:
 
-* tick checklist items, chores and recipe ingredients,
+* type into **Text** blocks (click anywhere in the text and start typing),
+* tick checklist items, chores and recipe ingredients, and to-do boxes in text,
 * change a recipe's servings,
 * switch pages, and add, rename, reorder, duplicate or delete them (see [Pages](#pages-tabs)).
 
@@ -236,7 +237,7 @@ Click **✏️ Edit Layout** to change the structure of the note:
 
 * **Add Block:** click **Text**, **Checklist**, **Chore Chart** or **Recipe** at the bottom of the page.
 * **Reorder or remove blocks:** use **Move Up**, **Move Down** and **Delete Block** on each block.
-* Type into blocks, add items and categories, and change the note's title.
+* Add items and categories, and change the note's title. (Text blocks can be typed into any time, Edit Layout or not.)
 
 When you're done, click **Save Changes**. In Edit Layout mode nothing is saved until you do.
 
@@ -261,7 +262,56 @@ Use pages to split a long note, for example one page per week or one per child.
 
 ### Text
 
-A rich-text area for notes, instructions or journaling. In Edit Layout mode the toolbar gives you **Bold**, **Italic**, **Underline**, **Heading 2**, **Heading 3**, **Paragraph**, **Bullet List**, **Numbered List**, alignment (left, center, right) and **Clear Formatting**.
+A notebook page for notes, instructions, plans or journaling, and it works like OneNote: **click into the text and type**. There's no need for Edit Layout, and your changes save on their own a moment after you stop typing. (Viewers can read the text but not change it.)
+
+While you type, a toolbar appears at the top of the block:
+
+* **Undo** and **Redo**
+* **Text style:** Normal text, Heading 1, Heading 2, Heading 3 or Quote
+* **Bold**, **Italic**, **Underline**, **Strikethrough**
+* **Highlight** (yellow, green, blue, pink or orange; the arrow picks the colour) and **Text colour**
+* **Bullets**, **Numbering** and **To-do checkboxes**, plus **Decrease** and **Increase indent**
+* **Link**, **Alignment** (left, center, right) and **Clear formatting**
+
+<img src="images/text-editor.png" width="700" alt="A text block being edited: the toolbar with text styles, highlight, lists and to-do checkboxes">
+
+**To-do checkboxes** sit right in the text. Tick or untick one by clicking its box, any time.
+
+**Links:** select some text and click **Link** (or press **Ctrl+K**), then paste or type the address. Click a link to see **Open**, **Edit** and **Remove**; **Ctrl+click** (**⌘+click** on a Mac) opens it straight away.
+
+**Pasting** from a web page, Word or Google Docs keeps headings, lists, links and bold/italic/underline, but leaves behind other fonts, sizes, colours and pictures, so the page stays tidy. Paste a web address on its own and it becomes a link.
+
+**Typing shortcuts:** start a new line with one of these, then a space:
+
+| Type | You get |
+|---|---|
+| `-` or `*` | a bulleted list |
+| `1.` | a numbered list |
+| `[]` | a to-do checkbox |
+| `#`, `##`, `###` | Heading 1, 2 or 3 |
+| `>` | a quote |
+
+**Keyboard shortcuts** (the same as OneNote; use **⌘** instead of **Ctrl** on a Mac). Hover over a toolbar button to see its shortcut.
+
+| Shortcut | Does |
+|---|---|
+| Ctrl+B / Ctrl+I / Ctrl+U | Bold / Italic / Underline |
+| Ctrl+- | Strikethrough |
+| Ctrl+1 | To-do checkbox (press again to tick it) |
+| Ctrl+. | Bullets |
+| Ctrl+/ | Numbering |
+| Ctrl+Alt+1, 2, 3 | Heading 1, 2, 3 |
+| Ctrl+Shift+N | Normal text (clear formatting) |
+| Ctrl+Alt+H | Highlight |
+| Ctrl+K | Link |
+| Tab / Shift+Tab | Indent / outdent a list item |
+| Ctrl+Z / Ctrl+Y | Undo / Redo |
+
+**On a phone or tablet** the toolbar sits just above the keyboard as one row. Swipe it sideways for more buttons, and tap **✓** when you're done.
+
+<img src="images/m-text-editor.png" width="260" alt="Editing text on a phone, with the formatting toolbar above the keyboard">
+
+If someone else changes the same note while you're typing, their changes to other blocks are merged in. If you both change the same text block at the same moment, you'll see their version and a short notice asking you to check your last change.
 
 ### Checklist
 
@@ -346,7 +396,7 @@ In the WordPress admin, open **Templates**. Each template has a **Template Scope
 
 Family Notebook is built for several people using the same notes at once.
 
-* **Live refresh:** while a note is open in view mode, it checks for other people's changes every 15 seconds and whenever you come back to the tab or app.
+* **Live refresh:** while a note is open in view mode, it checks for other people's changes every 15 seconds and whenever you come back to the tab or app. While you're typing in a text block it waits, so the page never jumps under your cursor, and catches up when you click away.
 * **Automatic merge:** if someone else saved the note while you were working on it, the app combines both sets of changes, for example two people adding different grocery items. You'll see *Changes from another user were automatically merged safely!*
 * **Edit conflicts:** if you both changed the **same** thing, you'll see **⚠️ Edit Conflict Detected!** with the server's version and your version side by side. You can:
   * **Discard My Changes & Reload** to keep the other person's version,

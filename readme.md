@@ -49,7 +49,7 @@ You need a WordPress site (6.0 or newer, PHP 7.4 or newer) and an administrator 
 1. Open your app page. Visitors who are signed out see a login form; sign in with your WordPress account.
 2. Click **+ New Workspace**, give it a name (for example *The Smith Family*), pick a color and click **Create Workspace**.
 3. Open the workspace, click the round **+** button (Quick Add) and create a folder, then a note inside it.
-4. In the note, click **Edit Layout**, add a **Checklist**, **Chore Chart**, **Text** or **Recipe** block, and click **Save Changes**.
+4. In the note, click **Edit Layout**, add a **Checklist**, **Chore Chart**, **Text** or **Recipe** block, and click **Save Changes**. After that, just click into a Text block to type in it.
 
 ![Your workspaces, each with its own color](docs/images/workspaces.png)
 
@@ -81,7 +81,7 @@ That's it. See the [User Guide](https://family-notebook.cielocloud.org/guide/) f
 * **Folders, notes and pages:** folders hold notes, and each note can have several pages (tabs) that you can rename, reorder, duplicate and delete.
 * **Easy to get around:** the address follows where you are, so the browser's Back button and the phone's back swipe work as you'd expect. On a computer, breadcrumbs and a folder list with note counts; on a phone, simple lists you tap through, a labeled back button and a tappable path.
 * **Content blocks:**
-  * **Text** with headings, bold/italic/underline, lists and alignment.
+  * **Text** that works like OneNote: click in and type, and it saves as you go. A toolbar (above the keyboard on phones) gives headings, bold/italic/underline/strikethrough, highlight and text colour, bullets, numbering, to-do checkboxes, links and alignment, with OneNote's keyboard shortcuts, typing shortcuts like `- ` and `[] `, and tidy paste from web pages, Word and Google Docs.
   * **Checklist** with optional categories that sort themselves, which is great for grouping a grocery list by aisle.
   * **Chore Chart** with a Monday-to-Sunday grid for each chore.
   * **Recipe** with ingredients, instructions, a ½×/1×/2×/3× servings switch, an importer that fills the recipe in from a recipe website's URL, and an **Add to List** button that sends the ingredients to a shopping list.
