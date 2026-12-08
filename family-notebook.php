@@ -1205,12 +1205,19 @@ define( 'FN_GITHUB_REPO', 'qrussell/family-notebook' );
  */
 add_filter( 'pre_set_site_transient_update_plugins', 'fn_check_for_github_updates' );
 function fn_check_for_github_updates( $transient ) {
-    if ( empty( $transient->checked ) ) {
+    if ( ! is_object( $transient ) ) {
         return $transient;
     }
 
     $plugin_slug = plugin_basename( __FILE__ );
-    $current_version = $transient->checked[$plugin_slug];
+    // WordPress only fills "checked" after wordpress.org answers. If that
+    // request fails (firewall, outage), still check GitHub using our own header.
+    if ( ! empty( $transient->checked[ $plugin_slug ] ) ) {
+        $current_version = $transient->checked[ $plugin_slug ];
+    } else {
+        $header = get_file_data( __FILE__, array( 'Version' => 'Version' ) );
+        $current_version = $header['Version'];
+    }
 
     // Query the GitHub API for the latest release
     $github_api_url = 'https://api.github.com/repos/' . FN_GITHUB_REPO . '/releases/latest';
@@ -1222,12 +1229,13 @@ function fn_check_for_github_updates( $transient ) {
     ) );
 
     if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) !== 200 ) {
+        $GLOBALS['fn_github_update_check_failed'] = true;
         return $transient;
     }
 
     $release_data = json_decode( wp_remote_retrieve_body( $response ) );
 
-    if ( ! empty( $release_data ) ) {
+    if ( ! empty( $release_data ) && ! empty( $release_data->tag_name ) ) {
         // Remove the 'v' from the tag name if present (e.g., 'v1.1.2' becomes '1.1.2')
         $latest_version = ltrim( $release_data->tag_name, 'v' );
 
@@ -1259,8 +1267,9 @@ function fn_check_for_github_updates( $transient ) {
  */
 add_filter( 'plugins_api', 'fn_github_plugin_info', 20, 3 );
 function fn_github_plugin_info( $res, $action, $args ) {
+    // Leave every other plugins_api request (and other plugins' answers) untouched.
     if ( 'plugin_information' !== $action ) {
-        return false;
+        return $res;
     }
 
     $plugin_slug = current( explode( '/', plugin_basename( __FILE__ ) ) );
@@ -1297,6 +1306,79 @@ function fn_github_plugin_info( $res, $action, $args ) {
     );
 
     return $res;
+}
+
+/**
+ * 3. "Check for updates" link on the Plugins page row.
+ *
+ * WordPress only asks GitHub every 12 hours, so this link lets an admin ask
+ * right away. It clears WordPress's cached update data, runs the check, and
+ * comes back to the Plugins page with a notice saying what it found.
+ */
+add_filter( 'plugin_row_meta', 'fn_plugin_row_check_link', 10, 2 );
+function fn_plugin_row_check_link( $links, $file ) {
+    if ( plugin_basename( __FILE__ ) !== $file || ! current_user_can( 'update_plugins' ) ) {
+        return $links;
+    }
+    $url = wp_nonce_url( self_admin_url( 'plugins.php?fn_check_for_updates=1' ), 'fn_check_for_updates' );
+    $links[] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Check for updates', 'family-notebook' ) . '</a>';
+    return $links;
+}
+
+add_action( 'admin_init', 'fn_handle_check_for_updates' );
+function fn_handle_check_for_updates() {
+    if ( empty( $_GET['fn_check_for_updates'] ) ) {
+        return;
+    }
+    if ( ! current_user_can( 'update_plugins' ) ) {
+        wp_die( esc_html__( 'Sorry, you are not allowed to update plugins.', 'family-notebook' ), 403 );
+    }
+    check_admin_referer( 'fn_check_for_updates' );
+
+    $GLOBALS['fn_github_update_check_failed'] = false;
+    delete_site_transient( 'update_plugins' );
+    wp_update_plugins();
+
+    $basename = plugin_basename( __FILE__ );
+    $updates  = get_site_transient( 'update_plugins' );
+    if ( ! empty( $GLOBALS['fn_github_update_check_failed'] ) ) {
+        $result = 'error';
+    } elseif ( is_object( $updates ) && isset( $updates->response[ $basename ] ) ) {
+        $result = 'update';
+    } else {
+        $result = 'none';
+    }
+
+    wp_safe_redirect( add_query_arg( 'fn_update_check', $result, self_admin_url( 'plugins.php' ) ) );
+    exit;
+}
+
+add_action( 'admin_notices', 'fn_check_for_updates_notice' );
+add_action( 'network_admin_notices', 'fn_check_for_updates_notice' );
+function fn_check_for_updates_notice() {
+    if ( empty( $_GET['fn_update_check'] ) || ! current_user_can( 'update_plugins' ) ) {
+        return;
+    }
+    $result = sanitize_key( wp_unslash( $_GET['fn_update_check'] ) );
+    if ( 'update' === $result ) {
+        $updates = get_site_transient( 'update_plugins' );
+        $basename = plugin_basename( __FILE__ );
+        $version = isset( $updates->response[ $basename ]->new_version ) ? $updates->response[ $basename ]->new_version : '';
+        /* translators: %s: new version number */
+        $message = sprintf( __( 'Family Notebook %s is available. Use "update now" below.', 'family-notebook' ), $version );
+        $class = 'notice-warning';
+    } elseif ( 'none' === $result ) {
+        $data = get_file_data( __FILE__, array( 'Version' => 'Version' ) );
+        /* translators: %s: installed version number */
+        $message = sprintf( __( 'Family Notebook is up to date (version %s).', 'family-notebook' ), $data['Version'] );
+        $class = 'notice-success';
+    } elseif ( 'error' === $result ) {
+        $message = __( 'Family Notebook could not reach GitHub to check for updates. Please try again later.', 'family-notebook' );
+        $class = 'notice-error';
+    } else {
+        return;
+    }
+    echo '<div class="notice ' . esc_attr( $class ) . ' is-dismissible"><p>' . esc_html( $message ) . '</p></div>';
 }
 
 add_shortcode( 'family_notebook_app', 'fn_render_app_shortcode' );
