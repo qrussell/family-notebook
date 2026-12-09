@@ -2,6 +2,14 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## 1.2.6 (2026-12-09)
+
+Give the notebook your own name and icon.
+
+### New
+
+- **App name and icon.** Two new settings on the Family Notebook settings page: **App Name**, and **App Icon**, picked from your Media Library. They change the name and icon at the top of the notebook, the browser tab on the notebook page, the login card, and the app people install on their phone or computer (its name, home screen icon and title). Leave them empty to keep "Family Notebook" and the standard icon. Use a square image of at least 512 by 512 pixels. People who already installed the app may need to reinstall it to see a new icon.
+
 ## 1.2.5 (2026-12-09)
 
 The WordPress toolbar is only hidden on the notebook page, with a setting for each editing role.

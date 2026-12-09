@@ -4,7 +4,7 @@ Tags: family, notes, checklist, chores, recipes
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.5
+Stable tag: 1.2.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,6 +108,9 @@ Deactivating keeps your data. Deleting the plugin from the Plugins screen perman
 9. The settings page in the WordPress admin.
 
 == Changelog ==
+
+= 1.2.6 =
+* Feature: App Name and App Icon settings (icon from the Media Library) change the name and icon in the notebook, the browser tab and the installed app.
 
 = 1.2.5 =
 * Fix: The WordPress toolbar is no longer hidden across the whole site. It is only hidden on the notebook page, always for Subscribers and other non-editing roles.
