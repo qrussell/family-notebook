@@ -1,4 +1,4 @@
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import WorkspaceList from './components/WorkspaceList';
@@ -18,6 +18,9 @@ if (!apiFetch.nonceMiddleware) {
 // Registered last so it runs first: answers from the device copy when offline.
 apiFetch.use(offline.offlineMiddleware);
 offline.init();
+
+// App name and icon from the Family Notebook settings (empty icon: none shown).
+const appConfig = window.famnbAppConfig || {};
 
 // NEW: iOS Detection Helpers
 const isIos = () => {
@@ -170,7 +173,10 @@ const App = () => {
             {!activeWorkspace && (
                 <div className="fn-app-header-padding">
                     <div className="fn-dash-head">
-                        <h1>{__('Family Notebook', 'family-notebook')}</h1>
+                        <h1 className="fn-app-title">
+                            {appConfig.appIcon && <img className="fn-app-icon" src={appConfig.appIcon} alt="" />}
+                            <span>{appConfig.appName || __('Family Notebook', 'family-notebook')}</span>
+                        </h1>
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                             <OfflineToggleButton onClick={() => setShowOfflineDialog(true)} />
                             {needsIosInstallPrompt && (
@@ -212,7 +218,9 @@ const App = () => {
             {showInstallModal && (
                 <div className="fn-modal-overlay" onClick={() => setShowInstallModal(false)}>
                     <div className="fn-modal-content" onClick={e => e.stopPropagation()}>
-                        <h3 style={{ marginTop: 0, color: '#0f172a' }}>{__('Install Family Notebook', 'family-notebook')}</h3>
+                        <h3 style={{ marginTop: 0, color: '#0f172a' }}>{sprintf(
+                            /* translators: %s: the app's name */
+                            __('Install %s', 'family-notebook'), appConfig.appName || __('Family Notebook', 'family-notebook'))}</h3>
                         <p style={{ fontSize: '15px', lineHeight: '1.5', color: '#475569' }}>
                             {__('Install this application on your home screen for a full-screen, native app experience.', 'family-notebook')}
                         </p>

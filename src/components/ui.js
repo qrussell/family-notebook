@@ -278,6 +278,8 @@ export const uiStyles = `
 /* Workspace tiles (dashboard) */
 .fn-dash-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 0 18px; margin-bottom: 18px; border-bottom: 1px solid var(--fn-line); }
 .fn-dash-head h1 { margin: 0 !important; font-size: 26px !important; line-height: 1.2 !important; color: var(--fn-ink) !important; font-weight: 800 !important; letter-spacing: -.02em; }
+.fn-dash-head .fn-app-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.fn-app-icon { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex: none; }
 .fn-dash-sub { color: var(--fn-muted); font-size: 14px; margin: 0 0 14px; font-weight: 600; }
 .fn-ws-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
 .fn-ws-tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 128px; padding: 18px; border-radius: 16px; border: none; text-align: left; cursor: pointer; font-size: 19px; font-weight: 700; overflow: hidden; transition: transform .15s, box-shadow .15s; box-shadow: 0 6px 18px -10px rgba(15,23,42,.45); }

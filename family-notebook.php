@@ -289,7 +289,9 @@ function famnb_enqueue_react_app() {
                 'rootUrl'   => esc_url_raw( rest_url() ),
                 'nonce'     => wp_create_nonce( 'wp_rest' ),
                 'siteUrl'   => site_url(),
-                'pluginUrl' => FAMNB_PLUGIN_URL, 
+                'pluginUrl' => FAMNB_PLUGIN_URL,
+                'appName'   => famnb_app_name(),
+                'appIcon'   => famnb_app_icon_id() ? famnb_app_icon( 192 )[0] : '',
                 'offline'   => [
                     'enabled' => famnb_offline_enabled(),
                     'notice'  => famnb_offline_notice(),
@@ -901,7 +903,13 @@ function famnb_enqueue_admin_assets( $hook ) {
         return;
     }
     $version = get_file_data( FAMNB_PLUGIN_FILE, array( 'Version' => 'Version' ) )['Version'];
-    wp_enqueue_script( 'famnb-admin-settings', FAMNB_PLUGIN_URL . 'assets/js/admin-settings.js', array(), $version, true );
+    wp_enqueue_media();
+    wp_enqueue_script( 'famnb-admin-settings', FAMNB_PLUGIN_URL . 'assets/js/admin-settings.js', array( 'jquery' ), $version, true );
+    wp_localize_script( 'famnb-admin-settings', 'famnbAdminSettings', array(
+        'chooseIcon' => __( 'Choose app icon', 'family-notebook' ),
+        'useIcon'    => __( 'Use this icon', 'family-notebook' ),
+        'defaultIcon' => FAMNB_PLUGIN_URL . 'assets/icon-192.png',
+    ) );
 }
 
 add_action( 'admin_init', 'famnb_register_plugin_settings' );
@@ -910,6 +918,8 @@ function famnb_register_plugin_settings() {
     register_setting( 'famnb_settings_group', 'famnb_starter_workspace_id', [ 'type' => 'integer', 'sanitize_callback' => 'absint' ] );
     register_setting( 'famnb_settings_group', 'famnb_offline_mode', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '0' ] );
     register_setting( 'famnb_settings_group', 'famnb_offline_notice', [ 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ] );
+    register_setting( 'famnb_settings_group', 'famnb_app_name', [ 'type' => 'string', 'sanitize_callback' => 'famnb_sanitize_app_name', 'default' => '' ] );
+    register_setting( 'famnb_settings_group', 'famnb_app_icon_id', [ 'type' => 'integer', 'sanitize_callback' => 'famnb_sanitize_app_icon', 'default' => 0 ] );
     register_setting( 'famnb_settings_group', 'famnb_toolbar_roles', [ 'type' => 'array', 'sanitize_callback' => 'famnb_sanitize_toolbar_roles', 'default' => [] ] );
 }
 
@@ -930,6 +940,26 @@ function famnb_render_admin_settings() {
                 do_settings_sections( 'famnb_settings_group' ); 
             ?>
             <table class="form-table">
+                <tr valign="top">
+                    <th scope="row"><label for="famnb-app-name"><?php esc_html_e('App Name', 'family-notebook'); ?></label></th>
+                    <td>
+                        <input type="text" id="famnb-app-name" name="famnb_app_name" maxlength="60" value="<?php echo esc_attr( get_option( 'famnb_app_name', '' ) ); ?>" placeholder="<?php esc_attr_e('Family Notebook', 'family-notebook'); ?>" style="width: 100%; max-width: 400px;" />
+                        <p class="description"><?php esc_html_e('Shown at the top of the notebook, in the browser tab and under the icon when someone installs the app. Leave empty for "Family Notebook". A short name fits best on a phone home screen.', 'family-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('App Icon', 'family-notebook'); ?></th>
+                    <td>
+                        <?php $famnb_icon_id = famnb_app_icon_id(); ?>
+                        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                            <img id="famnb-app-icon-preview" src="<?php echo esc_url( famnb_app_icon( 192 )[0] ); ?>" alt="" width="64" height="64" style="width: 64px; height: 64px; object-fit: cover; border-radius: 14px; border: 1px solid #dcdcde; background: #fff;" />
+                            <input type="hidden" id="famnb-app-icon-id" name="famnb_app_icon_id" value="<?php echo esc_attr( $famnb_icon_id ); ?>" />
+                            <button type="button" class="button" id="famnb-app-icon-choose"><?php esc_html_e('Choose from Media Library', 'family-notebook'); ?></button>
+                            <button type="button" class="button-link" id="famnb-app-icon-reset"<?php echo $famnb_icon_id ? '' : ' hidden'; ?>><?php esc_html_e('Use the default icon', 'family-notebook'); ?></button>
+                        </div>
+                        <p class="description"><?php esc_html_e('Shown next to the app name, in the browser tab and on the home screen when someone installs the app. Use a square PNG or JPG, at least 512 by 512 pixels. People who already installed the app may need to reinstall it to see a new icon.', 'family-notebook'); ?></p>
+                    </td>
+                </tr>
                 <tr valign="top">
                     <th scope="row"><?php esc_html_e('App Login URL', 'family-notebook'); ?></th>
                     <td>
@@ -1137,17 +1167,17 @@ function famnb_serve_pwa_assets() {
 
         echo wp_json_encode([
             "id" => "family-notebook-app-v1", 
-            "name" => "Family Notebook",
-            "short_name" => "Notebook",
+            "name" => famnb_app_name(),
+            "short_name" => famnb_app_short_name(),
             "start_url" => $app_url,         
             "scope" => $app_path,            
             "display" => "standalone",
             "background_color" => "#f1f5f9",
             "theme_color" => "#0f172a",
-            "icons" => [
-                [ "src" => FAMNB_PLUGIN_URL . "assets/icon-192.png", "sizes" => "192x192", "type" => "image/png" ],
-                [ "src" => FAMNB_PLUGIN_URL . "assets/icon-512.png", "sizes" => "512x512", "type" => "image/png" ]
-            ]
+            "icons" => array_map( function ( $size ) {
+                $icon = famnb_app_icon( $size );
+                return [ "src" => $icon[0], "sizes" => $icon[1] . "x" . $icon[2], "type" => $icon[3] ];
+            }, [ 192, 512 ] )
         ]);
         exit;
     }
@@ -1159,6 +1189,118 @@ function famnb_serve_pwa_assets() {
         echo famnb_service_worker_js(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JavaScript file served as application/javascript.
         exit;
     }
+}
+
+/**
+ * App name and icon (admin settings famnb_app_name and famnb_app_icon_id).
+ * Used in the notebook header, the browser tab and the installed app.
+ * Empty settings keep "Family Notebook" and the bundled icon.
+ */
+function famnb_app_name() {
+    $name = trim( (string) get_option( 'famnb_app_name', '' ) );
+    return '' !== $name ? $name : __( 'Family Notebook', 'family-notebook' );
+}
+
+/** Name under the icon on a home screen: the custom name, or "Notebook". */
+function famnb_app_short_name() {
+    $name = trim( (string) get_option( 'famnb_app_name', '' ) );
+    return '' !== $name ? $name : __( 'Notebook', 'family-notebook' );
+}
+
+function famnb_sanitize_app_name( $value ) {
+    $value = sanitize_text_field( (string) $value );
+    return function_exists( 'mb_substr' ) ? mb_substr( $value, 0, 60 ) : substr( $value, 0, 60 );
+}
+
+/** Keeps the attachment id only if it is an image, and makes its square app icon sizes. */
+function famnb_sanitize_app_icon( $value ) {
+    $id = absint( $value );
+    if ( ! $id || ! wp_attachment_is_image( $id ) ) {
+        return 0;
+    }
+    famnb_make_app_icon_sizes( $id );
+    return $id;
+}
+
+/** Sizes the installed app needs: 192 and 512 (manifest), 180 (iPhone home screen). */
+function famnb_app_icon_sizes() {
+    return array( 180, 192, 512 );
+}
+
+/**
+ * Creates square, cropped copies of the chosen image for the app icon and records them
+ * in the attachment's metadata, so WordPress deletes them with the image.
+ */
+function famnb_make_app_icon_sizes( $id ) {
+    $file = get_attached_file( $id );
+    $meta = wp_get_attachment_metadata( $id );
+    if ( ! $file || ! file_exists( $file ) || ! is_array( $meta ) ) {
+        return;
+    }
+    if ( ! function_exists( 'image_make_intermediate_size' ) ) {
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+    }
+    $changed = false;
+    foreach ( famnb_app_icon_sizes() as $size ) {
+        $key = 'famnb-app-icon-' . $size;
+        if ( ! empty( $meta['sizes'][ $key ]['file'] ) && file_exists( path_join( dirname( $file ), $meta['sizes'][ $key ]['file'] ) ) ) {
+            continue;
+        }
+        $made = image_make_intermediate_size( $file, $size, $size, true );
+        if ( $made ) {
+            $meta['sizes'][ $key ] = $made;
+            $changed = true;
+        }
+    }
+    if ( $changed ) {
+        wp_update_attachment_metadata( $id, $meta );
+    }
+}
+
+/** The chosen icon's attachment id, or 0 for the bundled icon. */
+function famnb_app_icon_id() {
+    $id = absint( get_option( 'famnb_app_icon_id', 0 ) );
+    return ( $id && wp_attachment_is_image( $id ) ) ? $id : 0;
+}
+
+/**
+ * The app icon at a size (180, 192 or 512): array( url, width, height, mime type ).
+ * Falls back to the closest copy WordPress has when the image was too small to crop.
+ */
+function famnb_app_icon( $size ) {
+    $id = famnb_app_icon_id();
+    if ( $id ) {
+        $src = wp_get_attachment_image_src( $id, 'famnb-app-icon-' . $size );
+        if ( ! $src || empty( $src[1] ) ) {
+            $src = wp_get_attachment_image_src( $id, array( $size, $size ) );
+        }
+        if ( $src && ! empty( $src[0] ) ) {
+            $type = wp_check_filetype( wp_parse_url( $src[0], PHP_URL_PATH ) );
+            return array( $src[0], (int) $src[1], (int) $src[2], $type['type'] ? $type['type'] : 'image/png' );
+        }
+    }
+    $bundled = $size > 192 ? 512 : 192;
+    return array( FAMNB_PLUGIN_URL . 'assets/icon-' . $bundled . '.png', $bundled, $bundled, 'image/png' );
+}
+
+// With a custom name, the notebook page's browser tab shows it instead of the page title.
+add_filter( 'document_title_parts', 'famnb_app_document_title' );
+function famnb_app_document_title( $parts ) {
+    if ( '' !== trim( (string) get_option( 'famnb_app_name', '' ) ) && famnb_is_app_page() ) {
+        $parts['title'] = famnb_app_name();
+    }
+    return $parts;
+}
+
+// With a custom icon, the notebook page's browser tab shows it instead of the site icon.
+add_action( 'wp_head', 'famnb_app_tab_icon', 1 );
+function famnb_app_tab_icon() {
+    if ( ! famnb_app_icon_id() || ! famnb_is_app_page() ) {
+        return;
+    }
+    remove_action( 'wp_head', 'wp_site_icon', 99 );
+    $icon = famnb_app_icon( 192 );
+    echo '<link rel="icon" href="' . esc_url( $icon[0] ) . '" sizes="' . esc_attr( $icon[1] . 'x' . $icon[2] ) . '">' . "\n";
 }
 
 /**
@@ -1253,12 +1395,12 @@ add_action('wp_head', 'famnb_inject_pwa_meta_tags');
 function famnb_inject_pwa_meta_tags() {
     global $post;
     if ( is_a( $post, 'WP_Post' ) && has_shortcode( $post->post_content, 'family_notebook_app' ) ) {
-        $icon_url = FAMNB_PLUGIN_URL . 'assets/icon-192.png';
+        $icon_url = famnb_app_icon( famnb_app_icon_id() ? 180 : 192 )[0];
         echo "\n";
         echo '<link rel="apple-touch-icon" href="' . esc_url($icon_url) . '">' . "\n";
         echo '<meta name="apple-mobile-web-app-capable" content="yes">' . "\n";
         echo '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' . "\n";
-        echo '<meta name="apple-mobile-web-app-title" content="Notebook">' . "\n";
+        echo '<meta name="apple-mobile-web-app-title" content="' . esc_attr( famnb_app_short_name() ) . '">' . "\n";
     }
 }
 
@@ -1278,7 +1420,7 @@ function famnb_render_app_shortcode() {
         ob_start();
         ?>
         <div style="max-width: 400px; margin: 40px auto; padding: 30px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); font-family: sans-serif;">
-            <h2 style="text-align: center; color: #1e293b; margin-top: 0; margin-bottom: 25px;"><?php esc_html_e('Family Notebook', 'family-notebook'); ?></h2>
+            <h2 style="text-align: center; color: #1e293b; margin-top: 0; margin-bottom: 25px;"><?php echo esc_html( famnb_app_name() ); ?></h2>
             
             <?php 
             if ( shortcode_exists( 'nextend_social_login' ) ) {
@@ -1318,7 +1460,8 @@ function famnb_render_app_shortcode() {
     
     return '
         <div class="fn-native-app-header">
-            <h1>' . esc_html__('Family Notebook', 'family-notebook') . '</h1>
+            ' . ( famnb_app_icon_id() ? '<img class="fn-native-app-icon" src="' . esc_url( famnb_app_icon( 192 )[0] ) . '" alt="" width="28" height="28">' : '' ) . '
+            <h1>' . esc_html( famnb_app_name() ) . '</h1>
         </div>
         <div id="family-notebook-root">' . esc_html__('Loading...', 'family-notebook') . '</div>
     ';
