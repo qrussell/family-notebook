@@ -116,7 +116,7 @@ Templates that every workspace can see are managed under **Templates** in the ad
 
 * Everything lives in your own WordPress database. Nothing is sent to a third-party service, except that the recipe importer fetches the page whose URL you paste.
 * Every request requires a signed-in WordPress user, and workspace data is only returned to that workspace's members.
-* The WordPress admin bar is hidden for non-administrators so the app feels like an app.
+* On the notebook page, the WordPress toolbar is hidden for Subscribers and other non-editing roles so the app feels like an app. For Administrators, Editors, Authors and Contributors, **Family Notebook → WordPress Toolbar** sets Show, Show on desktop only (default; hidden on phone-sized screens) or Hide. The rest of the site is unchanged. Developers can override the result with the `famnb_toolbar_mode` filter.
 
 ## 🗑️ Uninstalling
 

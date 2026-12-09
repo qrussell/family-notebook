@@ -41,7 +41,7 @@ The full [User Guide](https://family-notebook.cielocloud.org/guide/) covers memb
 
 = Privacy =
 
-Family Notebook stores workspaces, notes and members in your WordPress database. It does not track visitors, show ads or send your data to the plugin author. Every request requires a signed-in user, and a workspace's data is only returned to its members. The WordPress toolbar is hidden on the front end for people who are not administrators, so the notebook feels like an app.
+Family Notebook stores workspaces, notes and members in your WordPress database. It does not track visitors, show ads or send your data to the plugin author. Every request requires a signed-in user, and a workspace's data is only returned to its members. On the notebook page, the WordPress toolbar is hidden for Subscribers and for people with other non-editing roles, so the notebook feels like an app. For Administrators, Editors, Authors and Contributors you choose Show, Show on desktop only (the default) or Hide in the settings. The rest of your site is unchanged.
 
 == External services ==
 
