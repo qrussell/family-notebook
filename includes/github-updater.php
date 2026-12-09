@@ -184,8 +184,8 @@ function famnb_github_plugin_info( $res, $action, $args ) {
     $res->name           = 'Family Notebook';
     $res->slug           = $plugin_slug;
     $res->version        = $version;
-    $res->author         = '<a href="https://family-notebook.cielocloud.org/">Cielocloud Plugins</a>';
-    $res->author_profile = 'https://family-notebook.cielocloud.org/';
+    $res->author         = '<a href="https://cielocloud.org/">Cielocloud Plugins</a>';
+    $res->author_profile = 'https://cielocloud.org/';
     $res->homepage       = 'https://family-notebook.cielocloud.org/';
     $res->requires       = $header['requires'];
     $res->requires_php   = $header['requires_php'];
