@@ -22,27 +22,95 @@ define( 'FAMNB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FAMNB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 /**
- * 1. Hide the front-end toolbar on the Family Notebook page for people who
- * shouldn't see it: Subscribers and anyone whose roles are all outside
- * WordPress's standard editing roles (Administrator, Editor, Author,
- * Contributor). Everywhere else WordPress decides, as usual.
+ * 1. The WordPress toolbar on the Family Notebook page.
+ *
+ * Subscribers and anyone whose roles are all outside WordPress's editing roles
+ * never see it there. For Administrators, Editors, Authors and Contributors the
+ * site owner picks Show, Show on desktop only (hidden on phones) or Hide under
+ * Family Notebook settings. Everywhere else WordPress decides, as usual.
  */
+function famnb_toolbar_roles() {
+    return array(
+        'administrator' => __( 'Administrators', 'family-notebook' ),
+        'editor'        => __( 'Editors', 'family-notebook' ),
+        'author'        => __( 'Authors', 'family-notebook' ),
+        'contributor'   => __( 'Contributors', 'family-notebook' ),
+    );
+}
+
+function famnb_toolbar_choices() {
+    return array(
+        'show'    => __( 'Show', 'family-notebook' ),
+        'desktop' => __( 'Show on desktop only (hidden on phones)', 'family-notebook' ),
+        'hide'    => __( 'Hide', 'family-notebook' ),
+    );
+}
+
+/** Saved choice per editing role, with "desktop" as the default. */
+function famnb_toolbar_settings() {
+    $saved    = get_option( 'famnb_toolbar_roles', array() );
+    $saved    = is_array( $saved ) ? $saved : array();
+    $settings = array();
+    foreach ( array_keys( famnb_toolbar_roles() ) as $role ) {
+        $settings[ $role ] = ( isset( $saved[ $role ] ) && isset( famnb_toolbar_choices()[ $saved[ $role ] ] ) ) ? $saved[ $role ] : 'desktop';
+    }
+    return $settings;
+}
+
+function famnb_sanitize_toolbar_roles( $value ) {
+    $value = is_array( $value ) ? $value : array();
+    $clean = array();
+    foreach ( array_keys( famnb_toolbar_roles() ) as $role ) {
+        $choice         = isset( $value[ $role ] ) ? sanitize_key( $value[ $role ] ) : 'desktop';
+        $clean[ $role ] = isset( famnb_toolbar_choices()[ $choice ] ) ? $choice : 'desktop';
+    }
+    return $clean;
+}
+
+/**
+ * How the toolbar behaves for the current user on the app page: show, desktop or hide.
+ * A user with several editing roles gets the most visible of their roles' choices.
+ */
+function famnb_toolbar_mode() {
+    $user     = wp_get_current_user();
+    $settings = famnb_toolbar_settings();
+    $roles    = (array) $user->roles;
+    if ( is_super_admin( $user->ID ) ) {
+        $roles[] = 'administrator';
+    }
+    $rank = array( 'hide' => 0, 'desktop' => 1, 'show' => 2 );
+    $mode = 'hide';
+    foreach ( $roles as $role ) {
+        if ( isset( $settings[ $role ] ) && $rank[ $settings[ $role ] ] > $rank[ $mode ] ) {
+            $mode = $settings[ $role ];
+        }
+    }
+    /**
+     * Filters how the toolbar behaves for this user on the Family Notebook page.
+     *
+     * @param string  $mode 'show', 'desktop' (hidden on phones) or 'hide'.
+     * @param WP_User $user The current user.
+     */
+    $mode = apply_filters( 'famnb_toolbar_mode', $mode, $user );
+    return isset( $rank[ $mode ] ) ? $mode : 'hide';
+}
+
 add_filter( 'show_admin_bar', 'famnb_hide_admin_bar' );
 function famnb_hide_admin_bar( $show ) {
     if ( ! $show || is_admin() || ! is_user_logged_in() || ! famnb_is_app_page() ) {
         return $show;
     }
-    $user         = wp_get_current_user();
-    $editing_role = array_intersect( (array) $user->roles, array( 'administrator', 'editor', 'author', 'contributor' ) );
-    $hide         = empty( $editing_role ) && ! is_super_admin( $user->ID );
-    /**
-     * Filters whether Family Notebook hides the toolbar on its app page for this user.
-     *
-     * @param bool    $hide True to hide the toolbar.
-     * @param WP_User $user The current user.
-     */
-    $hide = (bool) apply_filters( 'famnb_hide_toolbar_on_app_page', $hide, $user );
-    return $hide ? false : $show;
+    return 'hide' === famnb_toolbar_mode() ? false : $show;
+}
+
+// "Show on desktop only": hide the toolbar on phone-sized screens with CSS, so
+// it also works when the page is served from a cache.
+add_action( 'wp_enqueue_scripts', 'famnb_toolbar_phone_css', 20 );
+function famnb_toolbar_phone_css() {
+    if ( ! is_user_logged_in() || ! famnb_is_app_page() || ! is_admin_bar_showing() || 'desktop' !== famnb_toolbar_mode() ) {
+        return;
+    }
+    wp_add_inline_style( 'famnb-app-shell', '@media screen and (max-width: 600px) { #wpadminbar { display: none !important; } html { margin-top: 0 !important; } body.admin-bar { --wp-admin--admin-bar--height: 0px; } }' );
 }
 
 /**
@@ -842,6 +910,7 @@ function famnb_register_plugin_settings() {
     register_setting( 'famnb_settings_group', 'famnb_starter_workspace_id', [ 'type' => 'integer', 'sanitize_callback' => 'absint' ] );
     register_setting( 'famnb_settings_group', 'famnb_offline_mode', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '0' ] );
     register_setting( 'famnb_settings_group', 'famnb_offline_notice', [ 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ] );
+    register_setting( 'famnb_settings_group', 'famnb_toolbar_roles', [ 'type' => 'array', 'sanitize_callback' => 'famnb_sanitize_toolbar_roles', 'default' => [] ] );
 }
 
 function famnb_render_admin_settings() {
@@ -899,6 +968,26 @@ function famnb_render_admin_settings() {
                     <td>
                         <textarea name="famnb_offline_notice" rows="3" style="width: 100%; max-width: 400px;" placeholder="<?php echo esc_attr( famnb_offline_default_notice() ); ?>"><?php echo esc_textarea( get_option( 'famnb_offline_notice', '' ) ); ?></textarea>
                         <p class="description"><?php esc_html_e('Shown before someone turns on offline use, telling them their data will be stored locally on the device. Leave empty for the default text shown above.', 'family-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('WordPress Toolbar', 'family-notebook'); ?></th>
+                    <td>
+                        <fieldset>
+                            <legend class="screen-reader-text"><?php esc_html_e('WordPress toolbar on the notebook page', 'family-notebook'); ?></legend>
+                            <?php $famnb_toolbar = famnb_toolbar_settings(); ?>
+                            <?php foreach ( famnb_toolbar_roles() as $famnb_role => $famnb_label ) : ?>
+                                <p>
+                                    <label for="famnb-toolbar-<?php echo esc_attr( $famnb_role ); ?>" style="display: inline-block; min-width: 110px;"><?php echo esc_html( $famnb_label ); ?></label>
+                                    <select id="famnb-toolbar-<?php echo esc_attr( $famnb_role ); ?>" name="famnb_toolbar_roles[<?php echo esc_attr( $famnb_role ); ?>]">
+                                        <?php foreach ( famnb_toolbar_choices() as $famnb_value => $famnb_text ) : ?>
+                                            <option value="<?php echo esc_attr( $famnb_value ); ?>" <?php selected( $famnb_toolbar[ $famnb_role ], $famnb_value ); ?>><?php echo esc_html( $famnb_text ); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </p>
+                            <?php endforeach; ?>
+                        </fieldset>
+                        <p class="description"><?php esc_html_e('How the WordPress toolbar behaves on the notebook page for each role. Subscribers and other roles never see it there. The rest of your site is not affected.', 'family-notebook'); ?></p>
                     </td>
                 </tr>
             </table>

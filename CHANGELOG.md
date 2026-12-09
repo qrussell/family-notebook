@@ -6,7 +6,7 @@ All notable changes to Family Notebook are listed here, newest first. Version nu
 
 ### Fixes
 
-- **Toolbar only hidden on the notebook page.** Family Notebook used to hide the WordPress toolbar across the whole site for everyone except administrators. Now it hides it only on the notebook page, and only for Subscribers and people with other non-editing roles. Administrators, Editors, Authors and Contributors keep it, and the rest of your site is unchanged.
+- **Toolbar only hidden on the notebook page.** Family Notebook used to hide the WordPress toolbar across the whole site for everyone except administrators. Now it only changes the notebook page, and the rest of your site is left to WordPress. On that page the toolbar is always hidden for Subscribers and people with other non-editing roles. For Administrators, Editors, Authors and Contributors, a new **WordPress Toolbar** setting chooses Show, Show on desktop only (the default, hidden on phones) or Hide for each role.
 
 ## 1.2.4 (2026-12-08)
 
