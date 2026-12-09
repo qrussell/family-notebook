@@ -2,6 +2,12 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## Unreleased
+
+### Fixes
+
+- **Author name.** The Plugins row now reads "By Cielo Cloud Plugins", as on the website.
+
 ## 1.2.3 (2026-12-08)
 
 A tidier Plugins page row.
