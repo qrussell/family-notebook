@@ -2,6 +2,13 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## Unreleased
+
+### Fixes
+
+- **View details always shows on the Plugins page.** Sites that installed from GitHub could lose the link (and see "Visit plugin site" instead) when GitHub couldn't be reached during an update check, for example because of shared-hosting rate limits. The link no longer depends on that check.
+- **One cielocloud.org link.** The extra cielocloud.org link on the Plugins row is gone; "By Cielocloud.org" already links there.
+
 ## 1.2.2 (2026-12-08)
 
 A complete details window on the Plugins page.
