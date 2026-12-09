@@ -54,10 +54,16 @@ function famnb_check_for_github_updates( $transient ) {
 
     if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) !== 200 ) {
         $GLOBALS['famnb_github_update_check_failed'] = true;
-        return $transient;
+        // Keep the "View details" link even when GitHub can't be reached
+        // (rate limits on shared hosting are common).
+        return famnb_add_no_update_entry( $transient );
     }
 
     $release_data = json_decode( wp_remote_retrieve_body( $response ) );
+
+    if ( empty( $release_data ) || empty( $release_data->tag_name ) ) {
+        return famnb_add_no_update_entry( $transient );
+    }
 
     if ( ! empty( $release_data ) && ! empty( $release_data->tag_name ) ) {
         // Remove the 'v' from the tag name if present (e.g., 'v1.1.2' becomes '1.1.2')
@@ -85,20 +91,56 @@ function famnb_check_for_github_updates( $transient ) {
         } else {
             // Up to date: listing the plugin under no_update gives its Plugins
             // row a "View details" link, as WordPress.org plugins have.
-            $transient->no_update[ $plugin_slug ] = (object) array(
-                'id'          => 'github.com/' . FAMNB_GITHUB_REPO,
-                'slug'        => current( explode( '/', $plugin_slug ) ),
-                'plugin'      => $plugin_slug,
-                'new_version' => $latest_version,
-                'url'         => 'https://family-notebook.cielocloud.org/',
-                'package'     => '',
-                'icons'       => FAMNB_Update_Details::icons(),
-            );
+            unset( $transient->response[ $plugin_slug ] );
+            $transient = famnb_add_no_update_entry( $transient, $latest_version );
         }
     }
 
     return $transient;
 }
+
+/**
+ * Lists Family Notebook under no_update in the update_plugins transient, unless
+ * the transient already has an entry for it. WordPress shows the Plugins row's
+ * "View details" link only for plugins that have such an entry.
+ *
+ * @param object      $transient Value of the update_plugins transient.
+ * @param string|null $version   Latest known version; defaults to the installed one.
+ * @return object
+ */
+function famnb_add_no_update_entry( $transient, $version = null ) {
+    if ( ! is_object( $transient ) ) {
+        return $transient;
+    }
+    $plugin_file = plugin_basename( FAMNB_PLUGIN_FILE );
+    if ( isset( $transient->response[ $plugin_file ] ) ) {
+        return $transient;
+    }
+    if ( isset( $transient->no_update[ $plugin_file ] ) && null === $version ) {
+        return $transient;
+    }
+    if ( null === $version ) {
+        $header  = get_file_data( FAMNB_PLUGIN_FILE, array( 'Version' => 'Version' ) );
+        $version = $header['Version'];
+    }
+    if ( ! isset( $transient->no_update ) || ! is_array( $transient->no_update ) ) {
+        $transient->no_update = array();
+    }
+    $transient->no_update[ $plugin_file ] = (object) array(
+        'id'          => 'github.com/' . FAMNB_GITHUB_REPO,
+        'slug'        => dirname( $plugin_file ),
+        'plugin'      => $plugin_file,
+        'new_version' => $version,
+        'url'         => 'https://family-notebook.cielocloud.org/',
+        'package'     => '',
+        'icons'       => FAMNB_Update_Details::icons(),
+    );
+    return $transient;
+}
+
+// Also when the transient is read: a saved transient from before this version,
+// or one another updater rewrote, may lack the entry. No network request here.
+add_filter( 'site_transient_update_plugins', 'famnb_add_no_update_entry' );
 
 /**
  * 2. Populate the "View version details" modal with GitHub Release Notes
