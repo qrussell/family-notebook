@@ -4,7 +4,7 @@ Tags: family, notes, checklist, chores, recipes
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,6 +108,10 @@ Deactivating keeps your data. Deleting the plugin from the Plugins screen perman
 9. The settings page in the WordPress admin.
 
 == Changelog ==
+
+= 1.2.3 =
+* Fix: View details always shows on the Plugins page, even when GitHub can't be reached.
+* Fix: The author line reads By Cielocloud Plugins, without a second cielocloud.org link.
 
 = 1.2.2 =
 * Feature: View details shows the full listing: Description, Installation, FAQ, Screenshots and Changelog tabs, with the banner and icon.
