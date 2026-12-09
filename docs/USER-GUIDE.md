@@ -72,7 +72,7 @@ Open **Family Notebook** in the admin menu. (There's a screenshot of this screen
 
 ### A tip for a cleaner look
 
-The plugin hides the WordPress admin bar for everyone except administrators. When the app is opened from a phone's home screen, it also hides common theme headers and footers (including Divi's) and shows its own slim title bar. If you want the same distraction-free look in a normal browser, give the app page a blank template with no header or footer.
+On the notebook page, the plugin hides the WordPress toolbar for Subscribers and for anyone whose roles aren't one of WordPress's editing roles (Administrator, Editor, Author, Contributor). Those editing roles still see it, and the toolbar on the rest of your site is left to WordPress. When the app is opened from a phone's home screen, it also hides common theme headers and footers (including Divi's) and shows its own slim title bar. If you want the same distraction-free look in a normal browser, give the app page a blank template with no header or footer.
 
 ---
 

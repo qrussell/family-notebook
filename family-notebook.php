@@ -22,13 +22,38 @@ define( 'FAMNB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FAMNB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 /**
- * 1. Hide the Admin Bar for non-administrators
+ * 1. Hide the front-end toolbar on the Family Notebook page for people who
+ * shouldn't see it: Subscribers and anyone whose roles are all outside
+ * WordPress's standard editing roles (Administrator, Editor, Author,
+ * Contributor). Everywhere else WordPress decides, as usual.
  */
-add_action('after_setup_theme', 'famnb_hide_admin_bar');
-function famnb_hide_admin_bar() {
-    if ( ! current_user_can('manage_options') && ! is_admin() ) {
-        show_admin_bar(false);
+add_filter( 'show_admin_bar', 'famnb_hide_admin_bar' );
+function famnb_hide_admin_bar( $show ) {
+    if ( ! $show || is_admin() || ! is_user_logged_in() || ! famnb_is_app_page() ) {
+        return $show;
     }
+    $user         = wp_get_current_user();
+    $editing_role = array_intersect( (array) $user->roles, array( 'administrator', 'editor', 'author', 'contributor' ) );
+    $hide         = empty( $editing_role ) && ! is_super_admin( $user->ID );
+    /**
+     * Filters whether Family Notebook hides the toolbar on its app page for this user.
+     *
+     * @param bool    $hide True to hide the toolbar.
+     * @param WP_User $user The current user.
+     */
+    $hide = (bool) apply_filters( 'famnb_hide_toolbar_on_app_page', $hide, $user );
+    return $hide ? false : $show;
+}
+
+/**
+ * Whether the current front-end request shows the Family Notebook app page.
+ */
+function famnb_is_app_page() {
+    if ( ! is_singular() ) {
+        return false;
+    }
+    $post = get_queried_object();
+    return $post instanceof WP_Post && has_shortcode( $post->post_content, 'family_notebook_app' );
 }
 
 /**

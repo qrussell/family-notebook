@@ -2,6 +2,12 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## Unreleased
+
+### Fixes
+
+- **Toolbar only hidden on the notebook page.** Family Notebook used to hide the WordPress toolbar across the whole site for everyone except administrators. Now it hides it only on the notebook page, and only for Subscribers and people with other non-editing roles. Administrators, Editors, Authors and Contributors keep it, and the rest of your site is unchanged.
+
 ## 1.2.4 (2026-12-08)
 
 The author name now matches the website.
