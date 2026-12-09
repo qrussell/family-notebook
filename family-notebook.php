@@ -3,7 +3,7 @@
  * Plugin Name:       Family Notebook
  * Plugin URI:        https://family-notebook.cielocloud.org/
  * Description:       A private, shared notebook for your family: workspaces, folders, notes, checklists, chore charts and recipes in an installable app.
- * Version:           1.2.5
+ * Version:           1.2.6
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Cielo Cloud Plugins
