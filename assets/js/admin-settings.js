@@ -13,3 +13,40 @@
         });
     });
 })();
+
+/* App Icon: pick an image from the Media Library. */
+(function () {
+    var choose = document.getElementById('famnb-app-icon-choose');
+    if (!choose || !window.wp || !wp.media) return;
+    var input = document.getElementById('famnb-app-icon-id');
+    var preview = document.getElementById('famnb-app-icon-preview');
+    var reset = document.getElementById('famnb-app-icon-reset');
+    var strings = window.famnbAdminSettings || {};
+    var frame;
+    choose.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!frame) {
+            frame = wp.media({
+                title: strings.chooseIcon,
+                button: { text: strings.useIcon },
+                library: { type: 'image' },
+                multiple: false
+            });
+            frame.on('select', function () {
+                var img = frame.state().get('selection').first().toJSON();
+                var sizes = img.sizes || {};
+                var pick = sizes.thumbnail || sizes.medium || sizes.full || img;
+                input.value = img.id;
+                preview.src = pick.url;
+                reset.hidden = false;
+            });
+        }
+        frame.open();
+    });
+    reset.addEventListener('click', function (e) {
+        e.preventDefault();
+        input.value = '0';
+        preview.src = strings.defaultIcon;
+        reset.hidden = true;
+    });
+})();

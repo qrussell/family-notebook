@@ -41,3 +41,7 @@ body.fn-is-standalone .fn-native-app-header {
 .fn-native-app-header h1 {
     margin: 0 !important; font-size: 20px !important; font-weight: bold !important; color: #ffffff !important; letter-spacing: 0.5px; padding: 0 !important; line-height: 1 !important;
 }
+
+.fn-native-app-icon {
+    width: 28px; height: 28px; border-radius: 7px; object-fit: cover; margin-right: 10px; flex: none;
+}
