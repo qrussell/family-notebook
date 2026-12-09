@@ -6,8 +6,8 @@
  * Version:           1.2.2
  * Requires at least: 6.2
  * Requires PHP:      7.4
- * Author:            Cielocloud.org
- * Author URI:        https://cielocloud.org/
+ * Author:            Cielocloud Plugins
+ * Author URI:        https://family-notebook.cielocloud.org/
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       family-notebook
