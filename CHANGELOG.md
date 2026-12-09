@@ -2,7 +2,9 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
-## Unreleased
+## 1.2.4 (2026-12-08)
+
+The author name now matches the website.
 
 ### Fixes
 
