@@ -2,6 +2,14 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## 1.2.7 (2026-12-10)
+
+Deleting the plugin now removes every setting it added.
+
+### Fixes
+
+- **Clean uninstall.** Deleting Family Notebook now also removes the App Name and App Icon settings added in 1.2.6. The icon image itself stays in your Media Library.
+
 ## 1.2.6 (2026-12-09)
 
 Give the notebook your own name and icon.
