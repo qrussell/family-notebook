@@ -52,7 +52,7 @@ foreach ( array( 'famnb_workspaces', 'famnb_workspace_members', 'fn_workspaces',
 /**
  * 3. DELETE PLUGIN OPTIONS
  */
-foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles' ) as $famnb_option ) {
+foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id' ) as $famnb_option ) {
 	delete_option( 'famnb_' . $famnb_option );
 	delete_option( 'fn_' . $famnb_option );
 }
