@@ -2,7 +2,8 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import NoteEditor from './NoteEditor';
-import { useNav, navigate, goBack, getDirection, level as navLevel } from '../nav';
+import { useNav, navigate, goBack, getDirection, level as navLevel, setPendingPage } from '../nav';
+import SearchSheet, { SearchButton } from './SearchSheet';
 import { Sheet, ActionMenu, Icon, useIsMobile } from './ui';
 
 // Helper function to safely format ANY database color string into a valid HTML5 picker color
@@ -43,6 +44,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
     const [quickAddType, setQuickAddType] = useState('note');
     const [quickAddTargetFolder, setQuickAddTargetFolder] = useState('');
     const [actionNote, setActionNote] = useState(null);
+    const [isSearching, setIsSearching] = useState(false);
     
     const isMobile = useIsMobile();
     const [renameFolderValue, setRenameFolderValue] = useState(null);
@@ -455,6 +457,20 @@ const WorkspaceView = ({ workspace, onBack }) => {
     const barTitle = activeNote ? activeNote.title : selectedFolder ? selectedFolder.title : workspace.name;
     const backLabel = activeNote && selectedFolder ? selectedFolder.title : selectedFolder ? workspace.name : __('Workspaces', 'family-notebook');
 
+    // Template choices: the workspace's own, then the ones that ship with the plugin.
+    const ownTemplates = templates.filter(t => !t.builtin);
+    const builtinTemplates = templates.filter(t => t.builtin);
+    const templateOptions = (
+        <>
+            {ownTemplates.map(tpl => <option key={tpl.id} value={tpl.id}>{tpl.title}</option>)}
+            {builtinTemplates.length > 0 && (
+                <optgroup label={__('Built-in', 'family-notebook')}>
+                    {builtinTemplates.map(tpl => <option key={tpl.id} value={tpl.id}>{tpl.title}</option>)}
+                </optgroup>
+            )}
+        </>
+    );
+
     // --- PIECES ---
     const folderRows = (
         <div className="fn-list">
@@ -545,7 +561,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                         <label className="fn-label" htmlFor="fn-new-note-tpl">{__('Start From Template', 'family-notebook')}</label>
                         <select id="fn-new-note-tpl" className="fn-input" value={selectedTemplateId} onChange={(e) => setSelectedTemplateId(e.target.value)}>
                             <option value="">{__('Blank Note', 'family-notebook')}</option>
-                            {templates.map(tpl => <option key={tpl.id} value={tpl.id}>{tpl.title}</option>)}
+                            {templateOptions}
                         </select>
                     </div>
                     <div className="fn-form-actions">
@@ -619,6 +635,15 @@ const WorkspaceView = ({ workspace, onBack }) => {
                 .fn-ws .fn-main .fn-print-zone h2 { letter-spacing: -.01em; }
             `}</style>
 
+            {isSearching && (
+                <SearchSheet workspaceId={workspace.id} folders={folders} onClose={() => setIsSearching(false)}
+                    onOpen={(hit) => {
+                        setIsSearching(false);
+                        setPendingPage(hit.id, Number(hit.id) === activeNoteId ? null : hit.page_id);
+                        openNote(hit.id, hit.parent_id);
+                    }} />
+            )}
+
             <input type="file" accept=".json" ref={fileInputRef} style={{ display: 'none' }} onChange={handleFileChange} />
 
             {/* APP BAR: back, where you are, workspace actions */}
@@ -641,6 +666,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                     )}
                 </div>
                 <div className="fn-appbar-actions">
+                    <SearchButton isMobile={isMobile} onClick={() => setIsSearching(true)} />
                     {!isMobile && canManageUsers && (
                         <button type="button" className="fn-appbar-btn" onClick={() => setIsManagingUsers(true)}>{Icon.users(18)} {__('Manage Access', 'family-notebook')}</button>
                     )}
@@ -747,7 +773,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                                 </select>
                                 <select className="fn-input" value={selectedTemplateId} onChange={(e) => setSelectedTemplateId(e.target.value)}>
                                     <option value="">{__('(Optional) Start from Template', 'family-notebook')}</option>
-                                    {templates.map(tpl => <option key={tpl.id} value={tpl.id}>{tpl.title}</option>)}
+                                    {templateOptions}
                                 </select>
                             </>
                         )}
