@@ -2,6 +2,37 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## 1.3.0 (2026-12-11)
+
+The biggest Family Notebook update yet: new blocks for organizing a household, templates, comments and email alerts, easier invitations, and private photos and files.
+
+### New
+
+- **Links block** for the sites your family uses (school portal, bill accounts), grouped by category, with pinning and copy. **Import Bookmarks** reads the bookmarks file that Chrome, Edge, Firefox or Safari exports, or addresses you paste, right on your device.
+- **Contacts block** for doctors, sitters and neighbours, with tap-to-call, email and map buttons.
+- **Dates block and Upcoming.** Birthdays, appointments and bills, with repeats and reminders. The calendar button shows everything coming up in a workspace.
+- **Table, Board and Meal plan blocks.** A table with column types, sorting, filtering and totals. A board with columns, cards, a person and a due date (due cards show in Upcoming). A weekly meal plan that links meals to recipe notes and adds their ingredients to a shopping list.
+- **Photos and Files blocks.** Photos are shrunk on the device before upload. Files are kept in a private folder (never in the Media Library) and only shown to members of their workspace. The settings page sets the storage per workspace (500 MB by default) and the largest file, and files no note uses any more are removed after 30 days.
+- **Search** across all notes in a workspace.
+- **More in text:** an insert menu with dividers, callouts, collapsible sections, code, links to other notes and date chips, plus **text templates** with fill-ins like today's date and your name.
+- **Template gallery** with ready-made household packs, page templates (add one page to a note) and your own templates.
+- **Comments and @mentions** on notes. Viewers can comment too.
+- **Email alerts** for mentions, comments and date reminders, with an optional weekly digest. Each person picks theirs in the app, and a site-wide switch turns them all off.
+- **Invite link and QR code.** Share a link or let someone scan a code to join a workspace, or join with a code. New members join as Viewers unless you choose otherwise.
+- **Workspace card:** a logo (emoji or picture), a short "about" line, pinned notes and the members, at the top of each workspace.
+- **First-run guide** that helps a new person start a workspace with ready-made notes, or join with an invite code.
+- **Choose the blocks.** A new **Blocks** setting lets the site administrator turn off block types the family doesn't need. They leave the Add Block menu and the template gallery; blocks already in notes are kept.
+
+### Under the hood
+
+- Blocks are now registered in one place, cleaned field by field on the server, and indexed for search. A block saved by a newer version is kept untouched and shown with a notice.
+
+### Upgrading
+
+- No action needed; existing notes are unchanged.
+- Email alerts and reminders are sent with WordPress's own mail and scheduled tasks (WP-Cron). If your site can't send email, add an SMTP plugin.
+- On Nginx, add the rule shown in **Tools > Site Health** so the private photo and file folder can't be opened directly. Apache needs nothing.
+
 ## 1.2.7 (2026-12-10)
 
 Deleting the plugin now removes every setting it added.
