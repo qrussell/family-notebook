@@ -30,7 +30,7 @@ for zip in "${ZIPS[@]}"; do
     v="$(unzip -p "$zip" "$n/style.css" 2>/dev/null | sed -n 's/^Version:[[:space:]]*\([0-9][^[:space:]]*\).*/\1/p' | head -n1)"
     run "$(echo "$n-$v" | tr '[:upper:]' '[:lower:]')" "$zip"
 done
-pkill -f "php -S localhost:8099" 2>/dev/null || true
+pkill -f "php -S [l1][o2][c7].*:8099" 2>/dev/null || true
 echo
 if [ ${#failed[@]} -gt 0 ]; then echo "Theme checks failed: ${failed[*]}"; exit 1; fi
 echo "Theme checks passed: default ${ZIPS[*]:+and ${#ZIPS[@]} more}"

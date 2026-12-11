@@ -9,7 +9,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$HERE/../.." && pwd)"
 ROOT="${SITE_ROOT:-/tmp/famnb-site}"; WP_TAG="${WP_TAG:-7.2}"; SQLITE_TAG="${SQLITE_TAG:-v2.2.15}"
-pkill -f "php -S localhost:8099" 2>/dev/null || true
+pkill -f "php -S [l1][o2][c7].*:8099" 2>/dev/null || true
 rm -rf "$ROOT"; mkdir -p "$ROOT"; cd "$ROOT"
 git -c advice.detachedHead=false clone -q --depth 1 --branch "$WP_TAG" https://github.com/WordPress/WordPress.git site
 # sqlite-database-integration main is a monorepo now; the v2.2.15 tag is the plain plugin.
@@ -29,6 +29,8 @@ if [ -n "${THEME_ZIP:-}" ]; then
 fi
 SITE="$ROOT/site" php "$HERE/install.php"
 SITE="$ROOT/site" CREDS="$ROOT/creds.json" THEME="$THEME" php "$HERE/setup.php"
-nohup php -S localhost:8099 -t site router.php > "$ROOT/server.log" 2>&1 &
+# 127.0.0.1, not localhost: php -S binds only the first address (::1 on some systems), and
+# Node's fetch then fails on 127.0.0.1. Browsers try both.
+nohup php -S 127.0.0.1:8099 -t site router.php > "$ROOT/server.log" 2>&1 &
 for _ in $(seq 1 30); do curl -s -o /dev/null http://localhost:8099/wp-login.php && break; sleep 0.5; done
 echo "Site: http://localhost:8099 (admin / admin-pass-123). Credentials for tests: $ROOT/creds.json"
