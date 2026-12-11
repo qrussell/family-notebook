@@ -238,6 +238,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/comments.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/email-alerts.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/invites.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/workspace-card.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/media.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -287,6 +288,7 @@ function famnb_enqueue_react_app() {
                 'appIcon'   => famnb_app_icon_id() ? famnb_app_icon( 192 )[0] : '',
                 'currentUser' => [ 'id' => get_current_user_id(), 'name' => wp_get_current_user()->display_name ],
                 'emailAlerts' => famnb_email_alerts_enabled(),
+                'mediaUrl'  => home_url( '/' ),
                 'offline'   => [
                     'enabled' => famnb_offline_enabled(),
                     'notice'  => famnb_offline_notice(),
@@ -319,6 +321,8 @@ function famnb_register_api_endpoints() {
     register_rest_route( 'family-notebook/v1', '/workspaces/(?P<id>\d+)/invite', [['methods' => 'GET', 'callback' => 'famnb_api_get_invite', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'PUT', 'callback' => 'famnb_api_save_invite', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'family-notebook/v1', '/workspaces/(?P<id>\d+)/invite/reset', ['methods' => 'POST', 'callback' => 'famnb_api_reset_invite', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/workspaces/(?P<id>\d+)/card', [['methods' => 'GET', 'callback' => 'famnb_api_get_card', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'PUT', 'callback' => 'famnb_api_save_card', 'permission_callback' => 'is_user_logged_in']]);
+    register_rest_route( 'family-notebook/v1', '/media', ['methods' => 'POST', 'callback' => 'famnb_api_upload_media', 'permission_callback' => 'is_user_logged_in']);
+    register_rest_route( 'family-notebook/v1', '/media/usage', ['methods' => 'GET', 'callback' => 'famnb_api_media_usage', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/join', ['methods' => 'POST', 'callback' => 'famnb_api_join', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/upcoming', ['methods' => 'GET', 'callback' => 'famnb_api_upcoming', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/templates', [['methods' => 'GET', 'callback' => 'famnb_api_get_templates', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'famnb_api_save_template', 'permission_callback' => 'is_user_logged_in']]);
@@ -927,6 +931,7 @@ function famnb_api_delete_workspace($request) {
     $wpdb->delete($wpdb->prefix . 'famnb_workspaces', ['id' => $ws]);
     $wpdb->delete($wpdb->prefix . 'famnb_workspace_members', ['workspace_id' => $ws]);
     famnb_delete_workspace_card($ws);
+    famnb_delete_workspace_media($ws);
     
     $notes = get_posts(['post_type' => ['famnb_note_page', 'famnb_template'], 'post_status' => 'any', 'meta_key' => '_famnb_workspace_id', 'meta_value' => $ws, 'posts_per_page' => -1]);
     foreach($notes as $n) wp_delete_post($n->ID, true);
@@ -961,6 +966,8 @@ function famnb_register_plugin_settings() {
     register_setting( 'famnb_settings_group', 'famnb_starter_workspace_id', [ 'type' => 'integer', 'sanitize_callback' => 'absint' ] );
     register_setting( 'famnb_settings_group', 'famnb_offline_mode', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '0' ] );
     register_setting( 'famnb_settings_group', 'famnb_email_alerts', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '1' ] );
+    register_setting( 'famnb_settings_group', 'famnb_media_quota_mb', [ 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => 500 ] );
+    register_setting( 'famnb_settings_group', 'famnb_media_file_mb', [ 'type' => 'integer', 'sanitize_callback' => function ( $v ) { return max( 1, min( 200, absint( $v ) ) ); }, 'default' => 15 ] );
     register_setting( 'famnb_settings_group', 'famnb_offline_notice', [ 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ] );
     register_setting( 'famnb_settings_group', 'famnb_app_name', [ 'type' => 'string', 'sanitize_callback' => 'famnb_sanitize_app_name', 'default' => '' ] );
     register_setting( 'famnb_settings_group', 'famnb_app_icon_id', [ 'type' => 'integer', 'sanitize_callback' => 'famnb_sanitize_app_icon', 'default' => 0 ] );
@@ -1046,6 +1053,16 @@ function famnb_render_admin_settings() {
                             <?php esc_html_e('Send email alerts to members', 'family-notebook'); ?>
                         </label>
                         <p class="description"><?php esc_html_e('Mentions, comments on notes they take part in, date reminders and an optional weekly digest. Each person chooses which ones they get in the app (workspace menu, Email Alerts). Emails are sent by this site with wp_mail(); if your site cannot send email, install an SMTP plugin.', 'family-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('Photos and Files', 'family-notebook'); ?></th>
+                    <td>
+                        <label><?php esc_html_e('Storage per workspace (MB):', 'family-notebook'); ?>
+                            <input type="number" min="0" step="1" name="famnb_media_quota_mb" value="<?php echo esc_attr( (int) get_option( 'famnb_media_quota_mb', 500 ) ); ?>" class="small-text" /></label>
+                        &nbsp; <label><?php esc_html_e('Largest file (MB):', 'family-notebook'); ?>
+                            <input type="number" min="1" max="200" step="1" name="famnb_media_file_mb" value="<?php echo esc_attr( (int) get_option( 'famnb_media_file_mb', 15 ) ); ?>" class="small-text" /></label>
+                        <p class="description"><?php esc_html_e('Photos are shrunk on the person\'s device before upload. Files are stored in a private folder in uploads, never in the Media Library, and are shown only to members of their workspace. Use 0 for no storage limit. Files that no note uses any more are deleted after 30 days.', 'family-notebook'); ?></p>
                     </td>
                 </tr>
                 <tr valign="top">
@@ -1513,6 +1530,7 @@ register_deactivation_hook( __FILE__, 'famnb_plugin_deactivation' );
 /** Stop the daily email job; it is scheduled again on the next page load after reactivation. */
 function famnb_plugin_deactivation() {
     wp_clear_scheduled_hook( 'famnb_daily_emails' );
+    wp_clear_scheduled_hook( 'famnb_media_cleanup' );
 }
 function famnb_plugin_activation() {
     $moved = famnb_migrate_legacy_data();

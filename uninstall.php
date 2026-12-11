@@ -19,7 +19,7 @@ global $wpdb;
  * Direct SQL instead of wp_delete_post(): a family notebook can hold thousands
  * of notes, and deleting them one by one could time out.
  */
-$famnb_post_types = array( 'famnb_note_page', 'famnb_template', 'fn_note_page', 'fn_template' );
+$famnb_post_types = array( 'famnb_note_page', 'famnb_template', 'famnb_media', 'fn_note_page', 'fn_template' );
 
 foreach ( $famnb_post_types as $famnb_post_type ) {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
@@ -60,7 +60,7 @@ foreach ( array( 'famnb_workspaces', 'famnb_workspace_members', 'fn_workspaces',
 /**
  * 3. DELETE PLUGIN OPTIONS
  */
-foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'email_alerts', 'join_roles' ) as $famnb_option ) {
+foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'email_alerts', 'join_roles', 'media_quota_mb', 'media_file_mb' ) as $famnb_option ) {
 	delete_option( 'famnb_' . $famnb_option );
 	delete_option( 'fn_' . $famnb_option );
 }
@@ -77,3 +77,14 @@ foreach ( array( 'famnb_email_prefs', 'famnb_reminders_sent', 'famnb_digest_sent
 	delete_metadata( 'user', 0, $famnb_meta_key, '', true );
 }
 wp_clear_scheduled_hook( 'famnb_daily_emails' );
+wp_clear_scheduled_hook( 'famnb_media_cleanup' );
+
+/**
+ * 5. PRIVATE PHOTOS AND FILES (uploads/family-notebook)
+ */
+require_once ABSPATH . 'wp-admin/includes/file.php';
+if ( WP_Filesystem() ) {
+	global $wp_filesystem;
+	$famnb_uploads = wp_upload_dir( null, false );
+	$wp_filesystem->rmdir( trailingslashit( $famnb_uploads['basedir'] ) . 'family-notebook', true );
+}
