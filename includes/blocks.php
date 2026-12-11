@@ -555,3 +555,120 @@ function famnb_builtin_template_content( $template_id ) {
 	$slug = substr( $template_id, 8 );
 	return isset( $all[ $slug ]['content'] ) ? $all[ $slug ]['content'] : null;
 }
+
+/* -------------------------------------------------------------------------
+ * Text templates (snippets)
+ * ---------------------------------------------------------------------- */
+
+/** "note" or "snippet". Templates saved before snippets existed are note templates. */
+function famnb_template_kind( $template_id ) {
+	return 'snippet' === get_post_meta( $template_id, '_famnb_template_kind', true ) ? 'snippet' : 'note';
+}
+
+/** A text template as stored JSON (see famnb_encode_note_content for the flags). */
+function famnb_encode_snippet( $html ) {
+	$flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+	return wp_slash(
+		wp_json_encode(
+			array(
+				'kind' => 'snippet',
+				'html' => wp_kses_post( $html ),
+			),
+			$flags
+		)
+	);
+}
+
+/**
+ * Text templates that ship with the plugin. Placeholders are filled in when one is
+ * inserted: {{date}}, {{time}}, {{me}}, {{note}}, {{workspace}}.
+ *
+ * @return array slug => [ title, content => [ kind, html ] ]
+ */
+function famnb_builtin_snippets() {
+	$h = function ( $text ) {
+		return esc_html( $text );
+	};
+	$snippets = array(
+		'doctor-visit'     => array(
+			'title' => __( 'Doctor visit', 'family-notebook' ),
+			'html'  => '<h3>' . $h( __( 'Doctor visit', 'family-notebook' ) ) . ' · {{date}}</h3>'
+				. '<p><strong>' . $h( __( 'Who:', 'family-notebook' ) ) . '</strong> </p>'
+				. '<p><strong>' . $h( __( 'Reason:', 'family-notebook' ) ) . '</strong> </p>'
+				. '<p><strong>' . $h( __( 'What the doctor said:', 'family-notebook' ) ) . '</strong> </p>'
+				. '<ul class="fn-todo"><li data-checked="false">' . $h( __( 'Next steps', 'family-notebook' ) ) . '</li></ul>',
+		),
+		'babysitter-night' => array(
+			'title' => __( 'Babysitter night', 'family-notebook' ),
+			'html'  => '<h3>' . $h( __( 'Babysitter night', 'family-notebook' ) ) . ' · {{date}}</h3>'
+				. '<div class="fn-callout" data-tone="warn"><p><strong>' . $h( __( 'Allergies and medicine:', 'family-notebook' ) ) . '</strong> </p></div>'
+				. '<p><strong>' . $h( __( 'Dinner:', 'family-notebook' ) ) . '</strong> </p>'
+				. '<p><strong>' . $h( __( 'Bedtime:', 'family-notebook' ) ) . '</strong> </p>'
+				. '<p><strong>' . $h( __( 'We will be at:', 'family-notebook' ) ) . '</strong> </p>'
+				. '<p><strong>' . $h( __( 'Back by:', 'family-notebook' ) ) . '</strong> </p>',
+		),
+		'trip-day'         => array(
+			'title' => __( 'Trip day', 'family-notebook' ),
+			'html'  => '<h3>' . $h( __( 'Trip day', 'family-notebook' ) ) . ' · {{date}}</h3>'
+				. '<p><strong>' . $h( __( 'Where:', 'family-notebook' ) ) . '</strong> </p>'
+				. '<ul class="fn-todo"><li data-checked="false">' . $h( __( 'Tickets', 'family-notebook' ) ) . '</li><li data-checked="false">' . $h( __( 'Snacks and water', 'family-notebook' ) ) . '</li><li data-checked="false">' . $h( __( 'Chargers', 'family-notebook' ) ) . '</li></ul>'
+				. '<p><strong>' . $h( __( 'Notes:', 'family-notebook' ) ) . '</strong> </p>',
+		),
+		'meeting-notes'    => array(
+			'title' => __( 'Family meeting', 'family-notebook' ),
+			'html'  => '<h3>' . $h( __( 'Family meeting', 'family-notebook' ) ) . ' · {{date}}</h3>'
+				. '<p><strong>' . $h( __( 'Notes by:', 'family-notebook' ) ) . '</strong> {{me}}</p>'
+				. '<ul><li>' . $h( __( 'Topic', 'family-notebook' ) ) . '</li></ul>'
+				. '<ul class="fn-todo"><li data-checked="false">' . $h( __( 'Who does what', 'family-notebook' ) ) . '</li></ul>',
+		),
+	);
+	$out = array();
+	foreach ( $snippets as $slug => $s ) {
+		$out[ $slug ] = array(
+			'title'   => $s['title'],
+			'content' => array(
+				'kind' => 'snippet',
+				'html' => $s['html'],
+			),
+		);
+	}
+
+	/**
+	 * Filters the built-in text templates.
+	 *
+	 * @param array $out slug => [ title, content => [ kind, html ] ].
+	 */
+	return apply_filters( 'famnb_builtin_snippets', $out );
+}
+
+/**
+ * Create a template from a backup or starter kit entry (note templates and text templates).
+ *
+ * @param array $t     Entry with title, content and optional kind.
+ * @param int   $ws_id Workspace it belongs to (0 = global).
+ * @return int|WP_Error New template id.
+ */
+function famnb_import_template( $t, $ws_id ) {
+	$is_snippet = 'snippet' === ( $t['kind'] ?? '' );
+	if ( $is_snippet ) {
+		$content = is_string( $t['content'] ) ? json_decode( $t['content'], true ) : $t['content'];
+		$encoded = famnb_encode_snippet( is_array( $content ) && isset( $content['html'] ) ? (string) $content['html'] : '' );
+	} else {
+		$encoded = famnb_encode_note_content( $t['content'] );
+	}
+	$id = wp_insert_post(
+		array(
+			'post_title'   => sanitize_text_field( $t['title'] ?? '' ),
+			'post_content' => $encoded,
+			'post_type'    => 'famnb_template',
+			'post_status'  => 'publish',
+		)
+	);
+	if ( $id && ! is_wp_error( $id ) ) {
+		update_post_meta( $id, '_famnb_workspace_id', intval( $ws_id ) );
+		if ( $is_snippet ) {
+			update_post_meta( $id, '_famnb_template_kind', 'snippet' );
+		}
+	}
+	return $id;
+}
