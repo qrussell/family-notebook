@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="1.2.6">
+<html lang="en" data-version="1.3.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -292,11 +292,11 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 <main id="top">
   <section class="hero fn-ghero" aria-labelledby="fn-h1">
     <div class="fn-wrap">
-      <span class="fn-pill">Family Notebook v<span class="js-version">1.2.6</span></span>
+      <span class="fn-pill">Family Notebook v<span class="js-version">1.3.0</span></span>
       <h1 id="fn-h1">User guide</h1>
       <p class="fn-lede">Everything in Family Notebook, screen by screen: for the people who use it every day and for the administrator who sets it up. The screenshots come from a test site with a made-up family.</p>
       <div class="fn-cta">
-        <a class="fn-btn fn-btn-primary" href="https://github.com/qrussell/family-notebook/releases/latest" target="_top">Download version <span class="js-version">1.2.6</span></a>
+        <a class="fn-btn fn-btn-primary" href="https://github.com/qrussell/family-notebook/releases/latest" target="_top">Download version <span class="js-version">1.3.0</span></a>
         <a class="fn-btn fn-btn-ghost" href="../" target="_top">Back to the home page</a>
       </div>
     </div>
@@ -356,8 +356,8 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 </tr>
 <tr>
 <td><strong>Block</strong></td>
-<td>A piece of content on a page: Text, Checklist, Chore Chart or Recipe.</td>
-<td>A grocery checklist, a chore grid</td>
+<td>A piece of content on a page: Text, Checklist, Chore Chart, Recipe, Table, Board, Meal Plan, Links, Contacts, Dates, Photos or Files.</td>
+<td>A grocery checklist, a chore grid, the school's phone numbers</td>
 </tr>
 </tbody>
 </table></div>
@@ -391,6 +391,9 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 <li><strong>App Login URL:</strong> paste the URL of your app page and save. Invitation emails link here, and the installed phone app opens here. If you skip this, links point to your site's home page instead.</li>
 <li><strong>Starter Kit Workspace:</strong> choose a workspace whose folders and notes are copied into every <strong>new</strong> workspace. This is a handy way to give each family a ready-made grocery list, chore chart and so on. Choose <em>None (Start Empty)</em> to turn it off. Existing workspaces are not changed.</li>
 <li><strong>Offline Use:</strong> tick <em>Let people use the app without a connection</em> to let each person keep a copy on their device (see <a href="#using-the-app-offline">Using the app offline</a>). It is off until you turn it on. Turning it off later removes the copy from each device the next time the app opens there.</li>
+<li><strong>Email Alerts:</strong> tick <em>Send email alerts to members</em> to let people get emails about mentions, comments, date reminders and an optional weekly digest. Each person chooses which ones they want in the app. Emails are sent by your site, so it must be able to send email.</li>
+<li><strong>Blocks:</strong> untick any block type your family doesn't need. It disappears from the <strong>Add Block</strong> menu, and templates that use it are hidden. Blocks of that type already in notes are kept and still work. Text is always on.</li>
+<li><strong>Photos and Files:</strong> the storage allowed per workspace (500 MB by default, 0 for no limit) and the largest single file (15 MB by default). Photos and files are kept in a private folder inside your uploads folder, never in the Media Library, and only members of the workspace can open them. Files that no note uses any more are deleted after 30 days. On an Nginx server, add the rule shown in <strong>Tools → Site Health</strong> so that folder can't be opened directly; Apache needs nothing.</li>
 <li><strong>Offline Notice:</strong> the message people see before they turn offline use on, telling them their data will be stored on the device. Leave it empty to use the built-in wording.</li>
 </ul>
 <h3 id="a-tip-for-a-cleaner-look">A tip for a cleaner look</h3>
@@ -420,6 +423,8 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 <p>After you sign in you see <strong>Your Workspaces</strong>, one tile per workspace you belong to, with your role on each. Tap a tile to open it. Inside a workspace, <strong>Switch Workspace</strong> in the colored bar (on a computer) or the back button at its left returns to this list.</p>
 <p><img loading="lazy" width="1068" height="419" alt="Your Workspaces: one colored tile per workspace" src="../images/workspaces.png" /></p>
 <h3 id="create-a-workspace">Create a workspace</h3>
+<p>The first time someone signs in with no workspaces, a short <strong>guided setup</strong> opens: name the workspace, pick a color and an emoji, choose some ready-made notes (a grocery list, emergency info and so on), then invite people. <strong>I have an invite code</strong> joins someone else's workspace instead, and <strong>Skip setup</strong> goes straight to the list. You can open it again later with <strong>Use guided setup</strong> on the workspace list.</p>
+<p>To create one yourself:</p>
 <ol>
 <li>Click <strong>+ New Workspace</strong>.</li>
 <li>Enter a name and pick a <strong>Theme Color</strong>.</li>
@@ -427,6 +432,10 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 </ol>
 <p>You become the workspace's <strong>Owner</strong>. If your administrator set up a starter kit, the new workspace already contains its folders and notes.</p>
 <p>The theme color appears throughout the workspace. Text on top of it automatically switches between light and dark so it stays readable, so any color works.</p>
+<h3 id="the-workspace-card">The workspace card</h3>
+<p>The top of each workspace shows its card: a logo (an emoji or a small picture), a short <strong>About</strong> line, up to six <strong>pinned notes</strong> that everyone needs (the Wi-Fi password, the emergency numbers) and the members. Owners and Organizers change it with <strong>🪪 Workspace Card</strong> in the <strong>•••</strong> menu.</p>
+<h3 id="search-and-upcoming">Search and Upcoming</h3>
+<p><strong>🔍 Search</strong> in the colored bar finds notes in the workspace by their words, including list items, links and contacts. The <strong>📅</strong> button shows <strong>Upcoming</strong>: dates, reminders and due board cards from every note in the workspace.</p>
 <h3 id="edit-or-delete-a-workspace-owners">Edit or delete a workspace (Owners)</h3>
 <p>Owners open the <strong>•••</strong> menu at the right of the workspace's colored bar:</p>
 <ul>
@@ -476,6 +485,20 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 <td style="text-align: center;">—</td>
 </tr>
 <tr>
+<td>Add photos and files</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr>
+<td>Comment and @mention</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
 <td>Invite members, change roles, remove members</td>
 <td style="text-align: center;">✅</td>
 <td style="text-align: center;">✅</td>
@@ -505,6 +528,8 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 <li><strong>They don't have an account:</strong> they get an email with a <strong>Create Account &amp; Join</strong> button. The link remembers which workspace they were invited to for one hour. Once they register and sign in, they're added as a <strong>Viewer</strong>. This requires visitor registration or a social-login plugin (see <a href="#requirements">Requirements</a>).</li>
 </ul>
 <p>Ask new people to sign in for the first time from the same browser they opened the invitation link in, and within an hour. Otherwise just invite them again after they've created their account.</p>
+<h3 id="invite-with-a-link-or-qr-code">Invite with a link or QR code</h3>
+<p>In <strong>Manage Access</strong>, the <strong>Invite link</strong> section has a link to copy or <strong>Share</strong>, a <strong>QR Code</strong> to scan with a phone camera, and a short code. Anyone with the link or code who signs in joins the workspace, as a Viewer unless you pick another role next to <strong>People who join become</strong>. <strong>Reset link</strong> makes the old link and code stop working. Someone who already has the code can also use <strong>Have a code? Join a workspace</strong> on their workspace list, or <strong>I have an invite code</strong> in the guided setup.</p>
 <h3 id="change-a-role-or-remove-someone">Change a role or remove someone</h3>
 <p>In <strong>Manage Access → Current Members</strong>, Owners and Organizers can pick a new role from the drop-down next to each person, or click <strong>Remove</strong>. The Owner can't be removed from the list. To hand a workspace over, first make the other person an Owner.</p>
 <hr />
@@ -556,7 +581,7 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 <h3 id="edit-layout-mode">Edit Layout mode</h3>
 <p>Click <strong>✏️ Edit Layout</strong> to change the structure of the note:</p>
 <ul>
-<li><strong>Add Block:</strong> click <strong>Text</strong>, <strong>Checklist</strong>, <strong>Chore Chart</strong> or <strong>Recipe</strong> at the bottom of the page.</li>
+<li><strong>Add Block:</strong> click <strong>+ Add Block</strong> at the bottom of the page and pick a block from <strong>Write</strong>, <strong>Lists</strong>, <strong>Organize</strong> or <strong>Photos and Files</strong>, or add a whole page from a template. (Your administrator can turn some block types off.)</li>
 <li><strong>Reorder or remove blocks:</strong> use <strong>Move Up</strong>, <strong>Move Down</strong> and <strong>Delete Block</strong> on each block.</li>
 <li>Add items and categories, and change the note's title. (Text blocks can be typed into any time, Edit Layout or not.)</li>
 </ul>
@@ -716,6 +741,29 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 </ol>
 <p>Every unticked ingredient, at the current serving size, is added to the first checklist in that note (one is created if the note has none). Each item is labeled with the recipe's name, for example <em>2 cups flour [Pancakes]</em>, and keeps its category so it lands in the right aisle.</p>
 <p><img loading="lazy" src="../images/recipe-send.png" width="700" height="646" alt="Sending ingredients to the Weekly Groceries list"></p>
+<h3 id="table">Table</h3>
+<p>Rows and columns, like a small spreadsheet. Each column has a kind: text, number, checkbox, date, or a choice from a list. Click a column heading to sort, use the filter box to find rows (it appears once a table has more than five rows), and number columns show a <strong>Σ</strong> total. Edit cells right in the table.</p>
+<h3 id="board">Board</h3>
+<p>Cards in columns, such as <strong>To do</strong>, <strong>Doing</strong> and <strong>Done</strong>. Each card can have a note, a person and a due date. <strong>Next →</strong> moves a card to the next column, and its menu moves it anywhere. Cards with a due date that aren't in the last column show in <strong>Upcoming</strong>, and their reminders can be emailed.</p>
+<h3 id="meal-plan">Meal Plan</h3>
+<p>A week of meals, one row per day, starting on the day your site's week starts. In Edit Layout, choose which meals to plan (breakfast, lunch, dinner, snack). Tap <strong>+ Plan</strong> to add a meal: type it, or pick a recipe note and its name is filled in. <strong>📖 Recipe</strong> opens the linked note. <strong>🛒 Add ingredients to a list</strong> collects the ingredients still unticked in the linked recipes and adds them to the first checklist of the note you pick, such as your grocery list. <strong>Clear week</strong> starts over.</p>
+<h3 id="links">Links</h3>
+<p>Websites your family uses: the school portal, bill accounts, the vet. Each link has a title, an optional note and a category. Use <strong>📌 Pin to Top</strong>, <strong>📋 Copy Link</strong>, <strong>Edit</strong> and <strong>Delete</strong> from its menu. The built-in <strong>Bookmarks</strong> template starts a page of them.</p>
+<p><strong>⤓ Import Bookmarks</strong> brings in links you already have:</p>
+<ul>
+<li><strong>From your browser:</strong> in Chrome, Edge, Firefox or Safari, export your bookmarks to an HTML file (look for <em>Export bookmarks</em> in the bookmarks manager), then choose that file. Untick folders you don't want; folder names become categories unless you untick that option.</li>
+<li><strong>By pasting:</strong> paste web addresses, one per line, with an optional title before or after each one.</li>
+</ul>
+<p>The file is read on your device and only the links you import are saved. Links already in the block are skipped.</p>
+<h3 id="contacts">Contacts</h3>
+<p>People and places with a phone number, email and address: the doctor, the sitter, the neighbours. Tap to <strong>call</strong>, <strong>email</strong> or open the address on a <strong>📍 Map</strong> (this opens Google Maps in your browser).</p>
+<h3 id="dates">Dates</h3>
+<p>Birthdays, appointments, bills and other dates, each with an optional time, a yearly, monthly or weekly repeat and a reminder a few days before. Dates show in <strong>Upcoming</strong> and can be emailed as reminders.</p>
+<h3 id="photos">Photos</h3>
+<p>Add photos from your phone or computer. They are made smaller on your device before upload, to save space and data. Tap a photo to see it full size and use the arrows to go through them. Add a caption, or a link to a shared album kept elsewhere (Google Photos, iCloud and so on).</p>
+<h3 id="files">Files</h3>
+<p>Attach documents such as a PDF of the school calendar or the insurance card. Pictures and PDFs open in the browser; other files download. <strong>Manage Access</strong> shows how much of the workspace's storage is used.</p>
+<p>Photos and files are private to the workspace: only signed-in members can open them, and they never appear in your site's Media Library.</p>
 <hr />
       </section>
       <section id="extras" class="fn-part" aria-label="Templates and more">
@@ -724,7 +772,9 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 <h3 id="save-a-note-as-a-template">Save a note as a template</h3>
 <p>Open the note, click <strong>Edit Layout</strong>, then <strong>💾 Save to Library</strong> and give the template a name. Ticked checklist items and chore boxes are cleared in the saved template, so it always starts fresh. Templates you save are available to everyone in the same workspace.</p>
 <h3 id="start-a-note-from-a-template">Start a note from a template</h3>
-<p>When creating a note (from Quick Add or <strong>Create a New Note</strong>), pick a template under <strong>Start From Template</strong>.</p>
+<p>When creating a note (from Quick Add or <strong>Create a New Note</strong>), choose <strong>Browse templates</strong> to open the template gallery. It has built-in household packs (school, home, health, travel and more), your workspace's own templates and global ones. Search or filter by category, look at a preview, then <strong>Use This Template</strong>. <strong>+ Add Block → Page from template</strong> adds a single page from a template to the note you're in.</p>
+<h3 id="text-templates">Text templates</h3>
+<p>In a text block, the <strong>Insert</strong> menu adds dividers, callouts (note, tip, warning), a collapsible section, code, a link to another note and today's date. Under <strong>Text templates</strong> you can insert saved pieces of text, or save the selected text as a new one. A text template can contain fill-ins that are replaced when you insert it: <code>{{date}}</code>, <code>{{time}}</code>, <code>{{me}}</code> (your name), <code>{{note}}</code> (the note's title) and <code>{{workspace}}</code>.</p>
 <h3 id="share-a-whole-folder">Share a whole folder</h3>
 <ul>
 <li><strong>↓ Export Template</strong> downloads the selected folder and all its notes as a <code>.json</code> file.</li>
@@ -745,6 +795,10 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 <li><strong>Cancel (Keep Editing)</strong> to go back and adjust before saving.</li>
 </ul>
 <p>Sending recipe ingredients to a list is merge-safe too. If the list changes at the same moment, the app re-reads it and tries again.</p>
+<h3 id="comments-and-mentions">Comments and @mentions</h3>
+<p>Every note has <strong>💬 Comments</strong> at the bottom. Everyone in the workspace can read and add them, Viewers included. Type <strong>@</strong> to mention someone; they're notified. You can edit or delete your own comments, and Owners and Organizers can delete any. Comments need a connection.</p>
+<h3 id="email-alerts">Email alerts</h3>
+<p>If your administrator turned them on, <strong>✉️ Email Alerts</strong> in the workspace <strong>•••</strong> menu chooses which emails you get: when someone mentions you, new comments on notes you take part in, date and due-card reminders, and a weekly digest of what changed. Reminders are sent once a day in the morning.</p>
 <h3 id="using-the-app-offline">Using the app offline</h3>
 <p>If your administrator allows it, you can keep Family Notebook on your phone or computer so it still works in the back of the grocery store or anywhere the signal drops.</p>
 <ol>
