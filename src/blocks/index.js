@@ -54,7 +54,15 @@ export const BLOCK_GROUPS = [
     { id: 'media', label: __('Photos and Files', 'family-notebook') },
 ];
 
-export const blocksInGroup = (group) => BLOCKS.filter(b => b.group === group).map(b => byType[b.type]);
+/** Block types the site admin turned off (Settings, Blocks). Text is always on. */
+export const isBlockEnabled = (type) => {
+    if (type === 'rich-text') return true;
+    const off = (window.famnbAppConfig || {}).disabledBlocks;
+    return !(Array.isArray(off) && off.includes(type));
+};
+
+/** The block types people can add in one section of the Add Block sheet. */
+export const blocksInGroup = (group) => BLOCKS.filter(b => b.group === group && isBlockEnabled(b.type)).map(b => byType[b.type]);
 
 /** A new, empty block of a registered type. */
 export const createBlock = (type) => {

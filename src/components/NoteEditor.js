@@ -631,7 +631,7 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
 
             {isAddingBlock && (
                 <Sheet title={__('Add Block', 'family-notebook')} onClose={() => setIsAddingBlock(false)} wide>
-                    {BLOCK_GROUPS.map(group => (
+                    {BLOCK_GROUPS.filter(group => blocksInGroup(group.id).length > 0).map(group => (
                         <div key={group.id} className="fn-add-group">
                             <h4>{group.label}</h4>
                             <div className="fn-add-grid">
