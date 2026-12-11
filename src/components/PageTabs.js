@@ -71,7 +71,7 @@ const Tab = ({ tab, active, canEdit, onSelect, onActions }) => {
     );
 };
 
-const PageTabs = ({ tabs, activeTabId, onSelect, canEdit, onRename, onMove, onDuplicate, onDelete, onAdd }) => {
+const PageTabs = ({ tabs, activeTabId, onSelect, canEdit, onRename, onMove, onDuplicate, onDelete, onAdd, onAddFromTemplate, onSaveAsTemplate }) => {
     const isMobile = useIsMobile();
     const [actionsFor, setActionsFor] = useState(null); // tab id
     const [renaming, setRenaming] = useState(null); // { id, value }
@@ -140,6 +140,16 @@ const PageTabs = ({ tabs, activeTabId, onSelect, canEdit, onRename, onMove, onDu
                         <button type="button" role="menuitem" className="fn-action-row" onClick={doAndClose(() => onDuplicate(actionTab.id))}>
                             <span className="fn-menu-icon" aria-hidden="true">⎘</span>{__('Duplicate Page', 'family-notebook')}
                         </button>
+                        {onSaveAsTemplate && (
+                            <button type="button" role="menuitem" className="fn-action-row" onClick={doAndClose(() => onSaveAsTemplate(actionTab.id))}>
+                                <span className="fn-menu-icon" aria-hidden="true">💾</span>{__('Save Page as Template', 'family-notebook')}
+                            </button>
+                        )}
+                        {onAddFromTemplate && (
+                            <button type="button" role="menuitem" className="fn-action-row" onClick={doAndClose(onAddFromTemplate)}>
+                                <span className="fn-menu-icon" aria-hidden="true">📄</span>{__('Add Page from Template', 'family-notebook')}
+                            </button>
+                        )}
                         {tabs.length > 1 && (
                             <button type="button" role="menuitem" className="fn-action-row is-danger" onClick={doAndClose(() => onDelete(actionTab.id))}>
                                 <span className="fn-menu-icon" aria-hidden="true">🗑️</span>{__('Delete Page', 'family-notebook')}
@@ -197,6 +207,11 @@ const PageTabs = ({ tabs, activeTabId, onSelect, canEdit, onRename, onMove, onDu
                             {!reorder && (
                                 <button type="button" className="fn-btn" onClick={() => { onAdd(); setShowAll(false); }}>
                                     {Icon.plus(18)} {__('Add Page', 'family-notebook')}
+                                </button>
+                            )}
+                            {!reorder && onAddFromTemplate && (
+                                <button type="button" className="fn-btn" onClick={() => { onAddFromTemplate(); setShowAll(false); }}>
+                                    📄 {__('From Template', 'family-notebook')}
                                 </button>
                             )}
                         </div>
