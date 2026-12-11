@@ -230,21 +230,8 @@ function famnb_forbidden( $message = '' ) {
     return new WP_Error( 'forbidden', $message ?: __( 'Unauthorized', 'family-notebook' ), [ 'status' => 403 ] );
 }
 
-/**
- * Clean the HTML fields inside note content (rich text and recipe instructions) so a
- * member can't store script that runs for other members. Everything else is kept as-is.
- */
-function famnb_sanitize_note_content( $content, $depth = 0 ) {
-    if ( ! is_array( $content ) || $depth > 10 ) return $content;
-    foreach ( $content as $key => $value ) {
-        if ( is_array( $value ) ) {
-            $content[ $key ] = famnb_sanitize_note_content( $value, $depth + 1 );
-        } elseif ( is_string( $value ) && in_array( $key, [ 'content', 'instructions' ], true ) ) {
-            $content[ $key ] = wp_kses_post( $value );
-        }
-    }
-    return $content;
-}
+// Note content cleaning, search and built-in templates.
+require_once FAMNB_PLUGIN_DIR . 'includes/blocks.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -292,6 +279,7 @@ function famnb_enqueue_react_app() {
                 'pluginUrl' => FAMNB_PLUGIN_URL,
                 'appName'   => famnb_app_name(),
                 'appIcon'   => famnb_app_icon_id() ? famnb_app_icon( 192 )[0] : '',
+                'currentUser' => [ 'id' => get_current_user_id() ],
                 'offline'   => [
                     'enabled' => famnb_offline_enabled(),
                     'notice'  => famnb_offline_notice(),
@@ -319,6 +307,7 @@ function famnb_register_api_endpoints() {
     register_rest_route( 'family-notebook/v1', '/export/(?P<id>\d+)', ['methods' => 'GET', 'callback' => 'famnb_api_export_template', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/import', ['methods' => 'POST', 'callback' => 'famnb_api_import_template', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/templates', [['methods' => 'GET', 'callback' => 'famnb_api_get_templates', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'famnb_api_save_template', 'permission_callback' => 'is_user_logged_in']]);
+    register_rest_route( 'family-notebook/v1', '/search', ['methods' => 'GET', 'callback' => 'famnb_api_search', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/templates/(?P<id>\d+)', ['methods' => 'DELETE', 'callback' => 'famnb_api_delete_template', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/workspaces/(?P<id>\d+)/users', [['methods' => 'GET', 'callback' => 'famnb_api_get_workspace_users', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'famnb_api_add_workspace_user', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'family-notebook/v1', '/workspaces/(?P<id>\d+)/users/(?P<user_id>\d+)', [
@@ -461,7 +450,10 @@ function famnb_api_create_note($request) {
     $parent_id = intval($params['parent_id'] ?? 0);
     if ( ! famnb_is_valid_parent( $parent_id, $ws ) ) return new WP_Error( 'invalid_parent', __('Invalid folder.', 'family-notebook'), ['status' => 400] );
     $content = [];
-    if (!empty($params['template_id'])) {
+    $builtin = famnb_builtin_template_content( $params['template_id'] ?? '' );
+    if ( null !== $builtin ) {
+        $content = $builtin;
+    } elseif (!empty($params['template_id'])) {
         $tpl = get_post(intval($params['template_id']));
         // Only templates that are global or belong to this workspace.
         if ($tpl && 'famnb_template' === $tpl->post_type && in_array(intval(get_post_meta($tpl->ID, '_famnb_workspace_id', true)), [0, $ws], true)) {
@@ -624,7 +616,11 @@ function famnb_api_get_templates($request) {
     }
 
     $posts = get_posts($args);
-    return rest_ensure_response(array_map(fn($p) => ['id' => $p->ID, 'title' => $p->post_title, 'content' => json_decode($p->post_content, true)], $posts));
+    $list  = array_map(fn($p) => ['id' => $p->ID, 'title' => $p->post_title, 'content' => json_decode($p->post_content, true)], $posts);
+    foreach ( famnb_builtin_templates() as $slug => $tpl ) {
+        $list[] = [ 'id' => 'builtin-' . $slug, 'title' => $tpl['title'], 'builtin' => true, 'content' => $tpl['content'] ];
+    }
+    return rest_ensure_response($list);
 }
 
 function famnb_api_save_template( $request ) {
@@ -637,7 +633,7 @@ function famnb_api_save_template( $request ) {
 
     $clean_blocks = function(&$blocks) {
         foreach ($blocks as &$block) {
-            if (isset($block['items'])) {
+            if (isset($block['items']) && is_array($block['items']) && 'checklist' === ($block['type'] ?? '')) {
                 foreach ($block['items'] as &$item) $item['completed'] = false;
             }
             if (isset($block['rows'])) {
