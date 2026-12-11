@@ -60,9 +60,17 @@ foreach ( array( 'famnb_workspaces', 'famnb_workspace_members', 'fn_workspaces',
 /**
  * 3. DELETE PLUGIN OPTIONS
  */
-foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id' ) as $famnb_option ) {
+foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'email_alerts' ) as $famnb_option ) {
 	delete_option( 'famnb_' . $famnb_option );
 	delete_option( 'fn_' . $famnb_option );
 }
 delete_option( 'famnb_data_version' );
 delete_option( 'famnb_migration_lock' );
+
+/**
+ * 4. EMAIL ALERT SETTINGS AND THE DAILY EMAIL JOB
+ */
+foreach ( array( 'famnb_email_prefs', 'famnb_reminders_sent', 'famnb_digest_sent' ) as $famnb_meta_key ) {
+	delete_metadata( 'user', 0, $famnb_meta_key, '', true );
+}
+wp_clear_scheduled_hook( 'famnb_daily_emails' );
