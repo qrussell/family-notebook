@@ -103,15 +103,16 @@ const onTop = (page, sel) => page.evaluate((s) => {
     return ctx;
   };
   const watch = (page, label, errors) => {
-    // Errors while signing in come from WordPress's login page (its password script can throw
-    // as the page unloads), not from the app or the theme: not counted.
+    // Errors while signing in come from WordPress's own pages (the password script on the
+    // login and profile pages can throw as the page unloads), not from the app or the theme.
     page.on('pageerror', (e) => page.fnSigningIn || errors.push(`${label}: ${e.message} @ ${(e.stack || '').split('\n')[1] || ''}`.trim()));
     page.on('console', (m) => { if (!page.fnSigningIn && m.type() === 'error' && !/Failed to load resource|Permissions policy violation/.test(m.text())) errors.push(`${label}: console: ${m.text()}`); });
     page.on('response', (r) => { if (r.url().startsWith(base) && r.status() >= 400 && !/favicon/.test(r.url())) errors.push(`${label}: HTTP ${r.status()} ${r.url()}`); });
   };
   const login = async (page, user) => {
     page.fnSigningIn = true;
-    await page.goto(base + '/wp-login.php');
+    // Straight to the home page, not wp-admin/profile.php, where WordPress sends subscribers.
+    await page.goto(base + '/wp-login.php?redirect_to=' + encodeURIComponent(base + '/'));
     await page.fill('#user_login', user); await page.fill('#user_pass', user + '-pass-123');
     await page.click('#wp-submit'); await page.waitForLoadState('networkidle');
     page.fnSigningIn = false;
