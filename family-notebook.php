@@ -233,6 +233,7 @@ function famnb_forbidden( $message = '' ) {
 // Note content cleaning, search and built-in templates.
 require_once FAMNB_PLUGIN_DIR . 'includes/blocks.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/template-packs.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/dates.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -307,6 +308,7 @@ function famnb_register_api_endpoints() {
     ]);
     register_rest_route( 'family-notebook/v1', '/export/(?P<id>\d+)', ['methods' => 'GET', 'callback' => 'famnb_api_export_template', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/import', ['methods' => 'POST', 'callback' => 'famnb_api_import_template', 'permission_callback' => 'is_user_logged_in']);
+    register_rest_route( 'family-notebook/v1', '/upcoming', ['methods' => 'GET', 'callback' => 'famnb_api_upcoming', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/templates', [['methods' => 'GET', 'callback' => 'famnb_api_get_templates', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'famnb_api_save_template', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'family-notebook/v1', '/search', ['methods' => 'GET', 'callback' => 'famnb_api_search', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/templates/(?P<id>\d+)', ['methods' => 'DELETE', 'callback' => 'famnb_api_delete_template', 'permission_callback' => 'is_user_logged_in']);

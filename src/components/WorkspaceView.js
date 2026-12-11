@@ -4,6 +4,7 @@ import apiFetch from '@wordpress/api-fetch';
 import NoteEditor from './NoteEditor';
 import { useNav, navigate, goBack, getDirection, level as navLevel, setPendingPage } from '../nav';
 import SearchSheet, { SearchButton } from './SearchSheet';
+import UpcomingSheet, { UpcomingButton, useSoonCount } from './UpcomingSheet';
 import { Sheet, ActionMenu, Icon, useIsMobile } from './ui';
 import { TemplateGallery, TemplateField } from './TemplateGallery';
 
@@ -83,6 +84,9 @@ const WorkspaceView = ({ workspace, onBack }) => {
     const folders = items.filter(item => item.parent_id === 0);
     const selectedFolder = nav.folder ? (folders.find(f => Number(f.id) === nav.folder) || null) : null;
     const activeNoteId = selectedFolder && nav.note ? nav.note : null;
+    // Upcoming dates; the badge counts dates inside their reminder window and refreshes on navigation.
+    const [isUpcomingOpen, setIsUpcomingOpen] = useState(false);
+    const soonCount = useSoonCount(workspace.id, `${activeNoteId}-${isUpcomingOpen}`);
     const activeNotes = selectedFolder ? items.filter(item => item.parent_id === selectedFolder.id) : [];
     const wsId = String(workspace.id);
     const openFolder = (folder, opts) => navigate({ ws: wsId, folder: Number(folder.id) }, opts);
@@ -618,6 +622,15 @@ const WorkspaceView = ({ workspace, onBack }) => {
                 .fn-ws .fn-main .fn-print-zone h2 { letter-spacing: -.01em; }
             `}</style>
 
+            {isUpcomingOpen && (
+                <UpcomingSheet workspaceId={workspace.id} folders={folders} onClose={() => setIsUpcomingOpen(false)}
+                    onOpen={(d) => {
+                        setIsUpcomingOpen(false);
+                        setPendingPage(d.note_id, Number(d.note_id) === activeNoteId ? null : d.page_id);
+                        openNote(d.note_id, d.parent_id);
+                    }} />
+            )}
+
             {isSearching && (
                 <SearchSheet workspaceId={workspace.id} folders={folders} onClose={() => setIsSearching(false)}
                     onOpen={(hit) => {
@@ -649,6 +662,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                     )}
                 </div>
                 <div className="fn-appbar-actions">
+                    <UpcomingButton isMobile={isMobile} count={soonCount} onClick={() => setIsUpcomingOpen(true)} />
                     <SearchButton isMobile={isMobile} onClick={() => setIsSearching(true)} />
                     {!isMobile && canManageUsers && (
                         <button type="button" className="fn-appbar-btn" onClick={() => setIsManagingUsers(true)}>{Icon.users(18)} {__('Manage Access', 'family-notebook')}</button>
