@@ -4,7 +4,7 @@ Tags: family, notes, checklist, chores, recipes
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.7
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,8 +25,12 @@ Use it for grocery and packing lists, weekly chore charts, recipes, homework not
 * **Checklists** with categories that sort themselves, such as a grocery list grouped by aisle.
 * **Chore charts** with a Monday-to-Sunday grid for each chore.
 * **Recipes** with servings scaling, an "Add to List" button that sends ingredients to a shopping list, and an importer that fills a recipe in from a recipe web page.
+* **Organize** with Links (with bookmark import), Contacts, Dates with reminders, Tables, Boards and a weekly Meal plan, plus search across a workspace.
+* **Photos and files**, kept private to the workspace, with a storage limit you set.
+* **Comments, @mentions and email alerts**, including date reminders and an optional weekly digest.
+* **Invite link and QR code**, a workspace card with a logo and pinned notes, and a first-run guide.
 * **Working together:** open notes refresh every 15 seconds and changes from several people are merged automatically.
-* **Templates and a starter kit** so new notes and workspaces start with the layout you want.
+* **Template gallery**, household template packs, text templates and a starter kit, so new notes and workspaces start with the layout you want. Administrators choose which block types are offered.
 * **Installable app:** add it to a phone's home screen for a full-screen app without your theme's header and footer.
 * **Offline use (optional):** when the administrator allows it, each person can keep their notebooks on their own device and keep working without a signal.
 * **Invitations by email**, and **backups** you can export and import from the admin screen.
@@ -43,6 +47,10 @@ The full [User Guide](https://family-notebook.cielocloud.org/guide/) covers memb
 
 Family Notebook stores workspaces, notes and members in your WordPress database. It does not track visitors, show ads or send your data to the plugin author. Every request requires a signed-in user, and a workspace's data is only returned to its members. On the notebook page, the WordPress toolbar is hidden for Subscribers and for people with other non-editing roles, so the notebook feels like an app. For Administrators, Editors, Authors and Contributors you choose Show, Show on desktop only (the default) or Hide in the settings. The rest of your site is unchanged.
 
+Photos and files that members add are stored in a private folder in your uploads directory (`uploads/family-notebook/`), not in the Media Library, under random file names. They are only sent to signed-in members of their workspace. Photos are resized on the member's device before upload. Files no note uses any more are deleted after 30 days.
+
+Email alerts (mentions, comments, date reminders and an optional weekly digest) are sent by your own site with WordPress's mail function, to members' account email addresses. Each member chooses which alerts they get, and the administrator can turn them all off. Comments and @mentions are stored with the note in your database.
+
 == External services ==
 
 Family Notebook connects to an outside website only when a workspace member uses **Import from URL** in a Recipe block.
@@ -51,6 +59,8 @@ Family Notebook connects to an outside website only when a workspace member uses
 * **What is sent:** an ordinary web request for that address, from your server to the website the member chose. No information about your site's users or notes is sent.
 * **When:** only when a member clicks **Import**. Nothing is fetched otherwise.
 * **Terms and privacy:** the request goes to whichever recipe website the member chose, so that website's own terms of use and privacy policy apply.
+
+Two buttons open another website in the member's own browser, only when tapped: **Map** on a Contacts block address opens a Google Maps search for that address (Google Terms of Service: https://policies.google.com/terms, Privacy Policy: https://policies.google.com/privacy), and links in a Links block open the site they point to. Your server sends nothing for these.
 
 The plugin makes no other outside requests. (Copies installed from the GitHub release zip, rather than from WordPress.org, also check https://github.com/qrussell/family-notebook for new versions and load this readme, its screenshots, banner and icon from raw.githubusercontent.com when an administrator opens View details. GitHub Terms of Service: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. GitHub Privacy Statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement.)
 
@@ -93,7 +103,7 @@ Yes. Put the shortcode in the page's own content (a Shortcode block, or a Code o
 
 = What happens when I delete the plugin? =
 
-Deactivating keeps your data. Deleting the plugin from the Plugins screen permanently removes all workspaces, notes, templates and settings, so export a backup first if you might want it back.
+Deactivating keeps your data. Deleting the plugin from the Plugins screen permanently removes all workspaces, notes, templates, photos and files, and settings, so export a backup first if you might want it back.
 
 == Screenshots ==
 
@@ -108,6 +118,16 @@ Deactivating keeps your data. Deleting the plugin from the Plugins screen perman
 9. The settings page in the WordPress admin.
 
 == Changelog ==
+
+= 1.3.0 =
+* Feature: Links (with bookmark import), Contacts, Dates with reminders and Upcoming, Table, Board and Meal plan blocks.
+* Feature: Private Photos and Files blocks, with a storage limit per workspace and cleanup of unused files.
+* Feature: Search across a workspace.
+* Feature: Text insert menu (dividers, callouts, collapsible sections, code, note links, date chips) and text templates.
+* Feature: Template gallery with household packs and page templates.
+* Feature: Comments, @mentions and email alerts, including date reminders and a weekly digest.
+* Feature: Invite link, QR code and join with a code; workspace card with logo and pinned notes; first-run guide.
+* Feature: Blocks setting to choose which block types people can add.
 
 = 1.2.7 =
 * Fix: Deleting the plugin now also removes the App Name and App Icon settings. The icon image stays in the Media Library.
