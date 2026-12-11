@@ -75,8 +75,12 @@ const App = () => {
         if (!loading && nav.ws && !activeWorkspace) navigate({}, { replace: true });
     }, [loading, nav.ws, activeWorkspace]);
 
-    // Keep the sticky app bar below the WordPress admin bar / installed-app header.
+    // Keep the sticky app bar below the WordPress admin bar / installed-app header, and below a
+    // theme header that stays at the top of the screen (Divi's fixed header, which also
+    // shrinks as you scroll, so this runs on scroll too).
     useEffect(() => {
+        const themeHeaders = '#top-header, #main-header, .et-l--header, #masthead, .site-header, body > header, header.wp-block-template-part';
+        let last = null;
         const update = () => {
             let top = 0;
             const bar = document.getElementById('wpadminbar');
@@ -88,14 +92,29 @@ const App = () => {
             }
             const el = containerRef.current;
             if (!el) return;
-            el.style.setProperty('--fn-sticky-top', top + 'px');
+            document.querySelectorAll(themeHeaders).forEach((h) => {
+                if (el.contains(h) || h.contains(el)) return;
+                const cs = window.getComputedStyle(h);
+                if (cs.position !== 'fixed' && cs.position !== 'sticky') return;
+                const r = h.getBoundingClientRect();
+                // Only a header pinned at the top of the screen right now.
+                if (r.height > 0 && r.height < window.innerHeight / 2 && r.top <= top + 1 && r.bottom > top) top = Math.round(r.bottom);
+            });
+            if (top !== last) { el.style.setProperty('--fn-sticky-top', top + 'px'); last = top; }
             // Square the app bar's corners when the app runs edge to edge (phones, installed app).
             const r = el.getBoundingClientRect();
             el.classList.toggle('fn-edge', r.left < 2 && r.right > window.innerWidth - 2);
         };
+        let frame = 0; let settle = 0;
+        const onScroll = () => {
+            if (!frame) frame = window.requestAnimationFrame(() => { frame = 0; update(); });
+            // Divi animates its header to the smaller size after scrolling: measure again once it's done.
+            window.clearTimeout(settle); settle = window.setTimeout(update, 600);
+        };
         update();
         window.addEventListener('resize', update);
-        return () => window.removeEventListener('resize', update);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => { window.removeEventListener('resize', update); window.removeEventListener('scroll', onScroll); window.clearTimeout(settle); if (frame) window.cancelAnimationFrame(frame); };
     }, []);
 
     const handleCreateWorkspace = (name, color) => {

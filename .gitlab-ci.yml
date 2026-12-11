@@ -1,10 +1,12 @@
-# Builds the plugin on every push to main and on merge requests.
+# Builds the plugin on every push to main and on merge requests, and runs the theme
+# compatibility checks (default theme, Divi 4, Divi 5; see tests/site/README.md).
 # On a version tag (v1.1.5) it also uploads the zip to the project's package
 # registry and creates the GitLab release. GitHub builds its own release from
 # the mirrored tag (see .github/workflows/release.yml).
 
 stages:
   - build
+  - test
   - release
 
 variables:
@@ -53,6 +55,41 @@ site-version:
   allow_failure: true
   script:
     - bin/check-site-version.sh
+
+# Theme compatibility: the app, its settings page and the Divi Builder on a throwaway
+# WordPress (SQLite), once on the default theme and once each on Divi 4 and Divi 5
+# (tests/site/theme-matrix.sh). Divi is a paid theme, so it lives in the private project
+# lab/wp-test-fixtures (themes/divi4/Divi.zip, themes/divi5/Divi.zip), which this project's
+# job token may clone (it is on that project's CI/CD job token allowlist). No token is
+# stored here, and the GitHub mirror never gets Divi. Without a zip, that Divi run is skipped.
+theme-compat:
+  stage: test
+  image: node:22-bookworm
+  needs: []
+  rules:
+    - if: $CI_PROJECT_PATH != "lab/family-notebook"
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables:
+    PLAYWRIGHT_VERSION: "1.63.0"
+    REPORTS: "$CI_PROJECT_DIR/theme-reports"
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq php-cli php-sqlite3 php-gd php-zip php-xml php-mbstring php-curl php-intl unzip zip git curl > /dev/null
+    - npm install --prefix /opt/pw --no-save --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}" > /dev/null
+    - /opt/pw/node_modules/.bin/playwright install --with-deps chromium > /dev/null
+    - export NODE_PATH=/opt/pw/node_modules
+  script:
+    - php -v | head -n1
+    - |
+      git clone --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/lab/wp-test-fixtures.git" /tmp/fixtures \
+        || echo "Can't read lab/wp-test-fixtures (is this project on its job token allowlist?), so the Divi runs are skipped."
+    - FIXTURES=/tmp/fixtures tests/site/theme-matrix.sh
+  artifacts:
+    when: always
+    paths:
+      - theme-reports/
+    expire_in: 14 days
 
 release:
   stage: release
