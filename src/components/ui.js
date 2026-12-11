@@ -215,6 +215,7 @@ td.is-number .fn-cell-input { text-align: right; min-width: 70px; }
 .fn-table tfoot td { border-bottom: 0; color: #334155; padding-top: 8px; }
 .fn-org-add-row { display: flex; gap: 8px; }
 .fn-org-add-row .fn-org-add { flex: 1; }
+.fn-bm-folders { max-height: 220px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 8px; margin-bottom: 8px; }
 .fn-org-add:disabled { opacity: .6; cursor: progress; }
 .fn-upload-progress { margin: 8px 0 0; font-size: 13px; color: #475569; }
 .fn-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 6px; }
