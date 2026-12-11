@@ -4,7 +4,7 @@ Tags: family, notes, checklist, chores, recipes
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.6
+Stable tag: 1.2.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,6 +108,9 @@ Deactivating keeps your data. Deleting the plugin from the Plugins screen perman
 9. The settings page in the WordPress admin.
 
 == Changelog ==
+
+= 1.2.7 =
+* Fix: Deleting the plugin now also removes the App Name and App Icon settings. The icon image stays in the Media Library.
 
 = 1.2.6 =
 * Feature: App Name and App Icon settings (icon from the Media Library) change the name and icon in the notebook, the browser tab and the installed app.
