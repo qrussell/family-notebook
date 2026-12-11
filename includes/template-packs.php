@@ -81,6 +81,16 @@ function famnb_pack_chores( $id, $rows ) {
 	);
 }
 
+/** Empty Dates block with a title. */
+function famnb_pack_dates( $id, $title ) {
+	return array(
+		'id'    => 'blk_' . $id,
+		'type'  => 'dates',
+		'title' => $title,
+		'items' => array(),
+	);
+}
+
 /** One page (tab). */
 function famnb_pack_page( $id, $title, $blocks ) {
 	return array(
@@ -220,6 +230,18 @@ function famnb_template_packs() {
 						),
 					),
 				),
+				'family-dates'     => array(
+					'kind'        => 'note',
+					'title'       => __( 'Family dates', 'family-notebook' ),
+					'icon'        => '🎂',
+					'description' => __( 'Birthdays, anniversaries and renewals, shown in Upcoming before they come round.', 'family-notebook' ),
+					'content'     => array(
+						'tabs' => array(
+							famnb_pack_page( 'birthdays', __( 'Birthdays', 'family-notebook' ), array( famnb_pack_dates( 'birthdays_dates', __( 'Birthdays and anniversaries', 'family-notebook' ) ) ) ),
+							famnb_pack_page( 'renewals', __( 'Renewals', 'family-notebook' ), array( famnb_pack_dates( 'renewal_dates', __( 'Renewals and bills', 'family-notebook' ) ) ) ),
+						),
+					),
+				),
 				'chores'           => array(
 					'kind'        => 'note',
 					'title'       => __( 'Weekly chores', 'family-notebook' ),
@@ -260,7 +282,7 @@ function famnb_template_packs() {
 					'content'     => array(
 						'tabs' => array(
 							famnb_pack_page( 'contacts', __( 'Contacts', 'family-notebook' ), array( famnb_pack_contacts( 'class_people', __( 'Teachers and school office', 'family-notebook' ) ) ) ),
-							famnb_pack_page( 'schedule', __( 'Schedule', 'family-notebook' ), array( famnb_pack_text( 'schedule_days', famnb_pack_fields( array( __( 'Monday:', 'family-notebook' ), __( 'Tuesday:', 'family-notebook' ), __( 'Wednesday:', 'family-notebook' ), __( 'Thursday:', 'family-notebook' ), __( 'Friday:', 'family-notebook' ) ) ) . famnb_pack_callout( 'info', __( 'Pick-up time:', 'family-notebook' ) ) ) ) ),
+							famnb_pack_page( 'schedule', __( 'Schedule', 'family-notebook' ), array( famnb_pack_dates( 'school_dates', __( 'School dates', 'family-notebook' ) ), famnb_pack_text( 'schedule_days', famnb_pack_fields( array( __( 'Monday:', 'family-notebook' ), __( 'Tuesday:', 'family-notebook' ), __( 'Wednesday:', 'family-notebook' ), __( 'Thursday:', 'family-notebook' ), __( 'Friday:', 'family-notebook' ) ) ) . famnb_pack_callout( 'info', __( 'Pick-up time:', 'family-notebook' ) ) ) ) ),
 							famnb_pack_page( 'links', __( 'Links', 'family-notebook' ), array( famnb_pack_links( 'school_portals', array( __( 'Portals', 'family-notebook' ), __( 'Homework', 'family-notebook' ), __( 'Activities', 'family-notebook' ) ) ) ) ),
 							famnb_pack_page(
 								'supplies',

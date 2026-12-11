@@ -87,6 +87,20 @@ function famnb_block_schemas() {
 				),
 			),
 		),
+		'dates'       => array(
+			'title' => 'text',
+			'items' => array(
+				'list',
+				array(
+					'title'      => 'text',
+					'date'       => 'day',
+					'time'       => 'time',
+					'repeat'     => array( 'choice', array( 'none', 'weekly', 'monthly', 'yearly' ) ),
+					'remindDays' => 'int',
+					'note'       => 'text',
+				),
+			),
+		),
 		'contacts'    => array(
 			'title' => 'text',
 			'items' => array(
@@ -143,6 +157,9 @@ function famnb_clean_id( $value ) {
 
 /** Clean one value by its rule. Returns null to drop the field. */
 function famnb_clean_field( $value, $rule ) {
+	if ( is_array( $rule ) && 'choice' === $rule[0] ) {
+		return in_array( $value, $rule[1], true ) ? $value : $rule[1][0];
+	}
 	if ( is_array( $rule ) ) {
 		if ( 'list' !== $rule[0] || ! is_array( $value ) ) {
 			return array();
@@ -173,6 +190,10 @@ function famnb_clean_field( $value, $rule ) {
 			return absint( $value );
 		case 'date':
 			return ( is_string( $value ) && preg_match( '/^\d{4}-\d{2}-\d{2}(T[0-9:.]+(Z|[+-]\d{2}:?\d{2})?)?$/', $value ) ) ? $value : '';
+		case 'day':
+			return ( is_string( $value ) && preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) ? $value : '';
+		case 'time':
+			return ( is_string( $value ) && preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $value ) ) ? $value : '';
 		case 'texts':
 			return is_array( $value ) ? array_values( array_filter( array_map( 'famnb_clean_text', array_slice( array_values( $value ), 0, 50 ) ), 'strlen' ) ) : array();
 		case 'text':
@@ -303,7 +324,7 @@ function famnb_sanitize_note_content( $content ) {
 function famnb_block_search_text( $block ) {
 	$parts = array();
 	$walk  = function ( $value, $key ) use ( &$walk, &$parts ) {
-		if ( in_array( $key, array( 'id', 'type', 'addedAt', 'addedBy', 'completed', 'pinned', 'days' ), true ) ) {
+		if ( in_array( $key, array( 'id', 'type', 'addedAt', 'addedBy', 'completed', 'pinned', 'days', 'time', 'repeat', 'remindDays' ), true ) ) {
 			return;
 		}
 		if ( is_array( $value ) ) {
