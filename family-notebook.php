@@ -289,6 +289,7 @@ function famnb_enqueue_react_app() {
                 'currentUser' => [ 'id' => get_current_user_id(), 'name' => wp_get_current_user()->display_name ],
                 'emailAlerts' => famnb_email_alerts_enabled(),
                 'mediaUrl'  => home_url( '/' ),
+                'startOfWeek' => (int) get_option( 'start_of_week', 0 ),
                 'offline'   => [
                     'enabled' => famnb_offline_enabled(),
                     'notice'  => famnb_offline_notice(),

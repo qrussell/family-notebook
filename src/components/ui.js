@@ -162,6 +162,21 @@ a.fn-org-name:hover { text-decoration: underline; }
 .fn-org-meta { font-size: 13px; color: #64748b; overflow-wrap: anywhere; }
 .fn-org-add { margin-top: 10px; width: 100%; background: transparent; border: 1px dashed #cbd5e1; color: #64748b; padding: 9px 10px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 14px; }
 .fn-org-add:hover { background: #f8fafc; }
+.fn-meal-toggles { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 8px; }
+.fn-meal-week { display: flex; flex-direction: column; gap: 4px; }
+.fn-meal-day { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: start; padding: 6px 4px; border-bottom: 1px solid #f1f5f9; }
+.fn-meal-day.is-today { background: #f0f9ff; border-radius: 8px; }
+.fn-meal-dayname { font-weight: 700; font-size: 14px; color: #334155; padding-top: 6px; display: flex; flex-direction: column; }
+.fn-meal-today { font-size: 11px; font-weight: 700; color: var(--fn-accent, #0284c7); text-transform: uppercase; letter-spacing: .04em; }
+.fn-meal-slots { display: flex; flex-wrap: wrap; gap: 6px; }
+.fn-meal-slot { flex: 1 1 140px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; min-height: 38px; font-size: 14px; text-align: left; }
+.fn-meal-slot.is-empty { border-style: dashed; color: #94a3b8; background: transparent; cursor: pointer; }
+div.fn-meal-slot.is-empty { cursor: default; }
+.fn-meal-kind { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #64748b; font-weight: 700; }
+.fn-meal-text { background: none; border: 0; padding: 0; font: inherit; color: var(--fn-ink, #0f172a); font-weight: 600; text-align: left; cursor: pointer; }
+span.fn-meal-text { cursor: default; }
+.fn-meal-recipe { background: none; border: 0; padding: 0; font-size: 12px; font-weight: 700; color: var(--fn-accent, #0284c7); cursor: pointer; }
+@media (max-width: 600px) { .fn-meal-day { grid-template-columns: 1fr; gap: 4px; } .fn-meal-dayname { padding-top: 0; flex-direction: row; gap: 8px; align-items: baseline; } }
 .fn-board { display: flex; gap: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scroll-snap-type: x proximity; }
 .fn-board-col { flex: 1 0 180px; max-width: 320px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; scroll-snap-align: start; }
 .fn-board-col.is-last { background: #f0fdf4; }
