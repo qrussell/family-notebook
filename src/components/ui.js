@@ -247,6 +247,10 @@ a.fn-org-name:hover { text-decoration: underline; }
 .fn-comment-edit { margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
 .fn-row-comments { flex-shrink: 0; color: #64748b; font-size: 13px; font-weight: 600; margin-right: 4px; }
 .fn-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(1px,1px,1px,1px); white-space: nowrap; }
+.fn-pref-list { list-style: none; margin: 0 0 8px !important; padding: 0 !important; }
+.fn-pref { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+.fn-pref input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--fn-accent, #0284c7); }
+.fn-pref-help { display: block; color: #64748b; font-size: 14px; margin-top: 2px; }
 .fn-add-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
 .fn-add-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #0f172a; font-size: 14px; font-weight: 600; cursor: pointer; }
 .fn-add-tile:hover { border-color: var(--fn-accent, #0284c7); background: #f8fafc; }

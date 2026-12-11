@@ -7,6 +7,7 @@ import SearchSheet, { SearchButton } from './SearchSheet';
 import UpcomingSheet, { UpcomingButton, useSoonCount } from './UpcomingSheet';
 import { Sheet, ActionMenu, Icon, useIsMobile } from './ui';
 import { TemplateGallery, TemplateField } from './TemplateGallery';
+import EmailPrefs from './EmailPrefs';
 
 // Helper function to safely format ANY database color string into a valid HTML5 picker color
 const formatColorForPicker = (hexColor) => {
@@ -86,6 +87,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
     const activeNoteId = selectedFolder && nav.note ? nav.note : null;
     // Upcoming dates; the badge counts dates inside their reminder window and refreshes on navigation.
     const [isUpcomingOpen, setIsUpcomingOpen] = useState(false);
+    const [isEmailPrefsOpen, setIsEmailPrefsOpen] = useState(false);
     const soonCount = useSoonCount(workspace.id, `${activeNoteId}-${isUpcomingOpen}`);
     const activeNotes = selectedFolder ? items.filter(item => item.parent_id === selectedFolder.id) : [];
     const wsId = String(workspace.id);
@@ -438,6 +440,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
         { label: __('Manage Access', 'family-notebook'), icon: '👥', onClick: () => setIsManagingUsers(true), hidden: !canManageUsers || !isMobile },
         { label: __('New Folder', 'family-notebook'), icon: '📁', onClick: () => { setQuickAddType('folder'); setIsQuickAddOpen(true); }, hidden: !canEdit || !isMobile },
         { label: isImporting ? __('Importing...', 'family-notebook') : __('Upload Template', 'family-notebook'), icon: '⬆️', onClick: () => fileInputRef.current && fileInputRef.current.click(), hidden: !canEdit },
+        { label: __('Email Alerts', 'family-notebook'), icon: '✉️', onClick: () => setIsEmailPrefsOpen(true), hidden: !(window.famnbAppConfig && window.famnbAppConfig.emailAlerts) },
         { label: __('Edit Workspace', 'family-notebook'), icon: '✏️', onClick: () => setIsEditingWorkspace(true), hidden: !isOwner },
         { label: __('Delete Workspace', 'family-notebook'), icon: '🗑️', onClick: deleteWorkspace, danger: true, hidden: !isOwner },
     ];
@@ -623,6 +626,8 @@ const WorkspaceView = ({ workspace, onBack }) => {
                 .fn-inline-form { background: var(--fn-soft); border: 1px solid var(--fn-line); border-radius: var(--fn-radius); padding: 18px; margin-bottom: 18px; }
                 .fn-ws .fn-main .fn-print-zone h2 { letter-spacing: -.01em; }
             `}</style>
+
+            {isEmailPrefsOpen && <EmailPrefs onClose={() => setIsEmailPrefsOpen(false)} />}
 
             {isUpcomingOpen && (
                 <UpcomingSheet workspaceId={workspace.id} folders={folders} onClose={() => setIsUpcomingOpen(false)}

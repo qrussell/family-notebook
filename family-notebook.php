@@ -235,6 +235,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/blocks.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/template-packs.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/dates.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/comments.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/email-alerts.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -283,6 +284,7 @@ function famnb_enqueue_react_app() {
                 'appName'   => famnb_app_name(),
                 'appIcon'   => famnb_app_icon_id() ? famnb_app_icon( 192 )[0] : '',
                 'currentUser' => [ 'id' => get_current_user_id(), 'name' => wp_get_current_user()->display_name ],
+                'emailAlerts' => famnb_email_alerts_enabled(),
                 'offline'   => [
                     'enabled' => famnb_offline_enabled(),
                     'notice'  => famnb_offline_notice(),
@@ -311,6 +313,7 @@ function famnb_register_api_endpoints() {
     register_rest_route( 'family-notebook/v1', '/import', ['methods' => 'POST', 'callback' => 'famnb_api_import_template', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/notes/(?P<id>\d+)/comments', [['methods' => 'GET', 'callback' => 'famnb_api_get_comments', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'famnb_api_add_comment', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'family-notebook/v1', '/comments/(?P<id>\d+)', [['methods' => 'PUT', 'callback' => 'famnb_api_edit_comment', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'DELETE', 'callback' => 'famnb_api_delete_comment', 'permission_callback' => 'is_user_logged_in']]);
+    register_rest_route( 'family-notebook/v1', '/me/email-prefs', [['methods' => 'GET', 'callback' => 'famnb_api_get_email_prefs', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'PUT', 'callback' => 'famnb_api_save_email_prefs', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'family-notebook/v1', '/upcoming', ['methods' => 'GET', 'callback' => 'famnb_api_upcoming', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/templates', [['methods' => 'GET', 'callback' => 'famnb_api_get_templates', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'famnb_api_save_template', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'family-notebook/v1', '/search', ['methods' => 'GET', 'callback' => 'famnb_api_search', 'permission_callback' => 'is_user_logged_in']);
@@ -949,6 +952,7 @@ function famnb_register_plugin_settings() {
     register_setting( 'famnb_settings_group', 'famnb_app_login_url', [ 'type' => 'string', 'sanitize_callback' => 'esc_url_raw' ] );
     register_setting( 'famnb_settings_group', 'famnb_starter_workspace_id', [ 'type' => 'integer', 'sanitize_callback' => 'absint' ] );
     register_setting( 'famnb_settings_group', 'famnb_offline_mode', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '0' ] );
+    register_setting( 'famnb_settings_group', 'famnb_email_alerts', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '1' ] );
     register_setting( 'famnb_settings_group', 'famnb_offline_notice', [ 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ] );
     register_setting( 'famnb_settings_group', 'famnb_app_name', [ 'type' => 'string', 'sanitize_callback' => 'famnb_sanitize_app_name', 'default' => '' ] );
     register_setting( 'famnb_settings_group', 'famnb_app_icon_id', [ 'type' => 'integer', 'sanitize_callback' => 'famnb_sanitize_app_icon', 'default' => 0 ] );
@@ -1023,6 +1027,17 @@ function famnb_render_admin_settings() {
                             <?php esc_html_e('Let people use the app without a connection', 'family-notebook'); ?>
                         </label>
                         <p class="description"><?php esc_html_e('Each person can then turn on offline use per device. The app and their notebooks are stored on that device, so it opens quickly on a weak signal and keeps working with none. Edits made offline sync when the connection returns, combined with any changes made meanwhile. The local copy is deleted when they log out or turn it off. Turning this setting off removes the local copy from each device the next time the app opens.', 'family-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('Email Alerts', 'family-notebook'); ?></th>
+                    <td>
+                        <input type="hidden" name="famnb_email_alerts" value="0" />
+                        <label>
+                            <input type="checkbox" name="famnb_email_alerts" value="1" <?php checked( famnb_email_alerts_enabled() ); ?> />
+                            <?php esc_html_e('Send email alerts to members', 'family-notebook'); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e('Mentions, comments on notes they take part in, date reminders and an optional weekly digest. Each person chooses which ones they get in the app (workspace menu, Email Alerts). Emails are sent by this site with wp_mail(); if your site cannot send email, install an SMTP plugin.', 'family-notebook'); ?></p>
                     </td>
                 </tr>
                 <tr valign="top">
@@ -1500,6 +1515,11 @@ function famnb_render_app_shortcode() {
 }
 
 register_activation_hook( __FILE__, 'famnb_plugin_activation' );
+register_deactivation_hook( __FILE__, 'famnb_plugin_deactivation' );
+/** Stop the daily email job; it is scheduled again on the next page load after reactivation. */
+function famnb_plugin_deactivation() {
+    wp_clear_scheduled_hook( 'famnb_daily_emails' );
+}
 function famnb_plugin_activation() {
     $moved = famnb_migrate_legacy_data();
     famnb_create_custom_tables();

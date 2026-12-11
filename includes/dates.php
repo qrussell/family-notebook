@@ -155,6 +155,15 @@ function famnb_api_upcoming( $request ) {
 		$today = current_time( 'Y-m-d' );
 	}
 
+	return rest_ensure_response( array_slice( famnb_workspace_upcoming( $ws_id, $today, $days ), 0, 500 ) );
+}
+
+/**
+ * Dates in a workspace's notes from $today until $days ahead, soonest first.
+ *
+ * @return array[]
+ */
+function famnb_workspace_upcoming( $ws_id, $today, $days ) {
 	$notes = get_posts(
 		array(
 			'post_type'      => 'famnb_note_page',
@@ -207,5 +216,6 @@ function famnb_api_upcoming( $request ) {
 			return array( $a['date'], $a['time'] ? $a['time'] : '99', $a['title'] ) <=> array( $b['date'], $b['time'] ? $b['time'] : '99', $b['title'] );
 		}
 	);
-	return rest_ensure_response( array_slice( $out, 0, 500 ) );
+	return $out;
 }
+
