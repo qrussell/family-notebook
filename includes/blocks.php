@@ -806,3 +806,85 @@ function famnb_import_template( $t, $ws_id ) {
 	}
 	return $id;
 }
+
+/* -------------------------------------------------------------------------
+ * Which block types people can add (Settings, Blocks)
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Block types a site admin can turn off, in the order of the Add Block sheet.
+ * Keep in step with the registry in src/blocks/index.js. Text is always on.
+ *
+ * @return array type => [ label, group ].
+ */
+function famnb_block_types() {
+	$types = array(
+		'checklist'   => array( __( 'Checklist', 'family-notebook' ), __( 'Lists', 'family-notebook' ) ),
+		'chore-chart' => array( __( 'Chore Chart', 'family-notebook' ), __( 'Lists', 'family-notebook' ) ),
+		'recipe-prep' => array( __( 'Recipe', 'family-notebook' ), __( 'Lists', 'family-notebook' ) ),
+		'table'       => array( __( 'Table', 'family-notebook' ), __( 'Lists', 'family-notebook' ) ),
+		'board'       => array( __( 'Board', 'family-notebook' ), __( 'Lists', 'family-notebook' ) ),
+		'meal-plan'   => array( __( 'Meal Plan', 'family-notebook' ), __( 'Lists', 'family-notebook' ) ),
+		'links'       => array( __( 'Links', 'family-notebook' ), __( 'Organize', 'family-notebook' ) ),
+		'contacts'    => array( __( 'Contacts', 'family-notebook' ), __( 'Organize', 'family-notebook' ) ),
+		'dates'       => array( __( 'Dates', 'family-notebook' ), __( 'Organize', 'family-notebook' ) ),
+		'photos'      => array( __( 'Photos', 'family-notebook' ), __( 'Photos and Files', 'family-notebook' ) ),
+		'files'       => array( __( 'Files', 'family-notebook' ), __( 'Photos and Files', 'family-notebook' ) ),
+	);
+	$out = array();
+	foreach ( $types as $type => $info ) {
+		$out[ $type ] = array(
+			'label' => $info[0],
+			'group' => $info[1],
+		);
+	}
+	return $out;
+}
+
+/**
+ * Settings value: the list of turned-off block types, known types only. The
+ * settings form sends the ticked (on) types instead, with a "form" marker.
+ */
+function famnb_sanitize_disabled_blocks( $value ) {
+	$value = is_array( $value ) ? $value : array();
+	if ( isset( $value['form'] ) ) {
+		$on = isset( $value['on'] ) && is_array( $value['on'] ) ? array_map( 'strval', $value['on'] ) : array();
+		return array_values( array_diff( array_keys( famnb_block_types() ), $on ) );
+	}
+	$value = array_map( 'strval', array_filter( $value, 'is_scalar' ) );
+	return array_values( array_intersect( array_keys( famnb_block_types() ), $value ) );
+}
+
+/**
+ * Block types people cannot add. Blocks of these types already in notes stay
+ * as they are and can still be used; they are only left out of the Add Block
+ * sheet and of template galleries.
+ *
+ * @return string[]
+ */
+function famnb_disabled_blocks() {
+	$off = famnb_sanitize_disabled_blocks( get_option( 'famnb_disabled_blocks', array() ) );
+	/**
+	 * Filters the block types people cannot add.
+	 *
+	 * @param string[] $off Block types, e.g. array( 'meal-plan', 'board' ).
+	 */
+	return array_values( array_filter( array_map( 'strval', (array) apply_filters( 'famnb_disabled_blocks', $off ) ) ) );
+}
+
+/** Whether note or page template content uses a block type that is turned off. */
+function famnb_template_uses_disabled_block( $content, $off = null ) {
+	$off = null === $off ? famnb_disabled_blocks() : $off;
+	if ( empty( $off ) || ! is_array( $content ) ) {
+		return false;
+	}
+	$tabs = isset( $content['tabs'] ) && is_array( $content['tabs'] ) ? $content['tabs'] : array( array( 'blocks' => $content ) );
+	foreach ( $tabs as $tab ) {
+		foreach ( (array) ( $tab['blocks'] ?? array() ) as $block ) {
+			if ( is_array( $block ) && in_array( (string) ( $block['type'] ?? '' ), $off, true ) ) {
+				return true;
+			}
+		}
+	}
+	return false;
+}

@@ -290,6 +290,7 @@ function famnb_enqueue_react_app() {
                 'emailAlerts' => famnb_email_alerts_enabled(),
                 'mediaUrl'  => home_url( '/' ),
                 'startOfWeek' => (int) get_option( 'start_of_week', 0 ),
+                'disabledBlocks' => famnb_disabled_blocks(),
                 'offline'   => [
                     'enabled' => famnb_offline_enabled(),
                     'notice'  => famnb_offline_notice(),
@@ -644,6 +645,11 @@ function famnb_api_get_templates($request) {
     foreach ( $builtins as $slug => $tpl ) {
         $list[] = [ 'id' => 'builtin-' . $slug, 'title' => $tpl['title'], 'kind' => $kind, 'builtin' => true, 'category' => $tpl['category'] ?? '', 'description' => $tpl['description'] ?? '', 'icon' => $tpl['icon'] ?? '', 'pack' => $tpl['pack'] ?? '', 'content' => $tpl['content'] ];
     }
+    // Templates that would add a block type the site admin turned off are left out.
+    if ( 'snippet' !== $kind ) {
+        $off  = famnb_disabled_blocks();
+        $list = array_values( array_filter( $list, fn( $t ) => ! famnb_template_uses_disabled_block( $t['content'], $off ) ) );
+    }
     return rest_ensure_response($list);
 }
 
@@ -972,6 +978,7 @@ function famnb_register_plugin_settings() {
     register_setting( 'famnb_settings_group', 'famnb_offline_notice', [ 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ] );
     register_setting( 'famnb_settings_group', 'famnb_app_name', [ 'type' => 'string', 'sanitize_callback' => 'famnb_sanitize_app_name', 'default' => '' ] );
     register_setting( 'famnb_settings_group', 'famnb_app_icon_id', [ 'type' => 'integer', 'sanitize_callback' => 'famnb_sanitize_app_icon', 'default' => 0 ] );
+    register_setting( 'famnb_settings_group', 'famnb_disabled_blocks', [ 'type' => 'array', 'sanitize_callback' => 'famnb_sanitize_disabled_blocks', 'default' => [] ] );
     register_setting( 'famnb_settings_group', 'famnb_toolbar_roles', [ 'type' => 'array', 'sanitize_callback' => 'famnb_sanitize_toolbar_roles', 'default' => [] ] );
 }
 
@@ -1054,6 +1061,30 @@ function famnb_render_admin_settings() {
                             <?php esc_html_e('Send email alerts to members', 'family-notebook'); ?>
                         </label>
                         <p class="description"><?php esc_html_e('Mentions, comments on notes they take part in, date reminders and an optional weekly digest. Each person chooses which ones they get in the app (workspace menu, Email Alerts). Emails are sent by this site with wp_mail(); if your site cannot send email, install an SMTP plugin.', 'family-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('Blocks', 'family-notebook'); ?></th>
+                    <td>
+                        <fieldset>
+                            <legend class="screen-reader-text"><?php esc_html_e('Blocks people can add to notes', 'family-notebook'); ?></legend>
+                            <input type="hidden" name="famnb_disabled_blocks[form]" value="1" />
+                            <p style="margin-top:0"><label><input type="checkbox" checked disabled /> <?php esc_html_e('Text', 'family-notebook'); ?></label> <span class="description"><?php esc_html_e('(always on)', 'family-notebook'); ?></span></p>
+                            <?php
+                            $famnb_off   = famnb_disabled_blocks();
+                            $famnb_group = '';
+                            foreach ( famnb_block_types() as $famnb_type => $famnb_info ) :
+                                if ( $famnb_info['group'] !== $famnb_group ) :
+                                    if ( '' !== $famnb_group ) echo '</p>';
+                                    $famnb_group = $famnb_info['group'];
+                                    echo '<p><strong>' . esc_html( $famnb_group ) . ':</strong> ';
+                                endif;
+                                ?>
+                                <label style="display:inline-block;margin:0 22px 4px 0;white-space:nowrap"><input type="checkbox" name="famnb_disabled_blocks[on][]" value="<?php echo esc_attr( $famnb_type ); ?>" <?php checked( ! in_array( $famnb_type, $famnb_off, true ) ); ?> /> <?php echo esc_html( $famnb_info['label'] ); ?></label>
+                            <?php endforeach; ?>
+                            </p>
+                        </fieldset>
+                        <p class="description"><?php esc_html_e('Untick a block to take it out of the Add Block menu and the template gallery. Blocks of that type already in notes are kept and still work.', 'family-notebook'); ?></p>
                     </td>
                 </tr>
                 <tr valign="top">
