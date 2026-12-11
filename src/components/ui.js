@@ -162,6 +162,24 @@ a.fn-org-name:hover { text-decoration: underline; }
 .fn-org-meta { font-size: 13px; color: #64748b; overflow-wrap: anywhere; }
 .fn-org-add { margin-top: 10px; width: 100%; background: transparent; border: 1px dashed #cbd5e1; color: #64748b; padding: 9px 10px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 14px; }
 .fn-org-add:hover { background: #f8fafc; }
+.fn-table-filter { margin: 0 0 8px; min-height: 36px !important; font-size: 14px !important; }
+.fn-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; }
+.fn-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.fn-table th, .fn-table td { border-bottom: 1px solid #e2e8f0; padding: 4px 6px; text-align: left; vertical-align: middle; }
+.fn-table th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #475569; white-space: nowrap; background: #f8fafc; }
+.fn-table td.is-number, .fn-table th.is-number { text-align: right; }
+.fn-table td.is-checkbox, .fn-table th.is-checkbox { text-align: center; width: 1%; }
+.fn-th { display: inline-flex; align-items: center; gap: 2px; }
+.fn-th-sort { background: none; border: 0; padding: 4px 2px; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; font-weight: 700; }
+.fn-th-menu { width: 26px !important; height: 26px !important; min-height: 0 !important; }
+.fn-th-add, .fn-td-del { width: 1%; text-align: center; }
+.fn-cell-input { width: 100%; min-width: 80px; border: 1px solid transparent; border-radius: 6px; padding: 6px; font: inherit; background: transparent; color: inherit; }
+.fn-cell-input:hover { border-color: #e2e8f0; }
+.fn-cell-input:focus { border-color: var(--fn-accent, #0284c7); outline: none; background: #fff; }
+td.is-number .fn-cell-input { text-align: right; min-width: 70px; }
+.fn-cell-check { width: 18px; height: 18px; }
+.fn-cell-text { display: block; padding: 6px 0; }
+.fn-table tfoot td { border-bottom: 0; color: #334155; padding-top: 8px; }
 .fn-org-add-row { display: flex; gap: 8px; }
 .fn-org-add-row .fn-org-add { flex: 1; }
 .fn-org-add:disabled { opacity: .6; cursor: progress; }
