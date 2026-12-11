@@ -65,6 +65,9 @@ foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offli
 	delete_option( 'fn_' . $famnb_option );
 }
 delete_option( 'famnb_data_version' );
+// Workspace cards: one option per workspace.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'famnb_ws_card_' ) . '%' ) );
 delete_option( 'famnb_migration_lock' );
 
 /**

@@ -237,6 +237,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/dates.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/comments.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/email-alerts.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/invites.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/workspace-card.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -317,6 +318,7 @@ function famnb_register_api_endpoints() {
     register_rest_route( 'family-notebook/v1', '/me/email-prefs', [['methods' => 'GET', 'callback' => 'famnb_api_get_email_prefs', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'PUT', 'callback' => 'famnb_api_save_email_prefs', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'family-notebook/v1', '/workspaces/(?P<id>\d+)/invite', [['methods' => 'GET', 'callback' => 'famnb_api_get_invite', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'PUT', 'callback' => 'famnb_api_save_invite', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'family-notebook/v1', '/workspaces/(?P<id>\d+)/invite/reset', ['methods' => 'POST', 'callback' => 'famnb_api_reset_invite', 'permission_callback' => 'is_user_logged_in']);
+    register_rest_route( 'family-notebook/v1', '/workspaces/(?P<id>\d+)/card', [['methods' => 'GET', 'callback' => 'famnb_api_get_card', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'PUT', 'callback' => 'famnb_api_save_card', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'family-notebook/v1', '/join', ['methods' => 'POST', 'callback' => 'famnb_api_join', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/upcoming', ['methods' => 'GET', 'callback' => 'famnb_api_upcoming', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/templates', [['methods' => 'GET', 'callback' => 'famnb_api_get_templates', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'famnb_api_save_template', 'permission_callback' => 'is_user_logged_in']]);
@@ -351,6 +353,7 @@ function famnb_api_get_workspaces() {
     // The join code grants access, so only owners and organizers get it.
     foreach ( $rows as &$row ) {
         if ( ! in_array( $row['role'], [ 'owner', 'organizer' ], true ) ) unset( $row['join_code'] );
+        $row['logo'] = famnb_workspace_card( $row['id'] )['logo'];
     }
     return rest_ensure_response( $rows );
 }
@@ -923,6 +926,7 @@ function famnb_api_delete_workspace($request) {
 
     $wpdb->delete($wpdb->prefix . 'famnb_workspaces', ['id' => $ws]);
     $wpdb->delete($wpdb->prefix . 'famnb_workspace_members', ['workspace_id' => $ws]);
+    famnb_delete_workspace_card($ws);
     
     $notes = get_posts(['post_type' => ['famnb_note_page', 'famnb_template'], 'post_status' => 'any', 'meta_key' => '_famnb_workspace_id', 'meta_value' => $ws, 'posts_per_page' => -1]);
     foreach($notes as $n) wp_delete_post($n->ID, true);
@@ -1709,6 +1713,7 @@ function famnb_export_app_data() {
         'workspaces' => $wpdb->get_results($wpdb->prepare("SELECT id, workspace_name, theme_color, join_code FROM {$wpdb->prefix}famnb_workspaces WHERE id IN ($ws_placeholders)", ...$selected_ws), ARRAY_A),
         'members' => $wpdb->get_results($wpdb->prepare("SELECT m.workspace_id, m.app_role, u.user_email FROM {$wpdb->prefix}famnb_workspace_members m INNER JOIN {$wpdb->users} u ON m.user_id = u.ID WHERE m.workspace_id IN ($ws_placeholders)", ...$selected_ws), ARRAY_A),
         // phpcs:enable
+        'cards' => [],
         'notes' => [],
         'templates' => []
     ];
@@ -1720,6 +1725,10 @@ function famnb_export_app_data() {
         'meta_query' => [['key' => '_famnb_workspace_id', 'value' => $selected_ws, 'compare' => 'IN']]
     ]);
     
+    foreach ($selected_ws as $sel_ws) {
+        $data['cards'][(string) $sel_ws] = famnb_workspace_card($sel_ws);
+    }
+
     foreach($notes as $n) {
         $data['notes'][] = ['old_id' => $n->ID, 'title' => $n->post_title, 'content' => $n->post_content, 'parent_id' => $n->post_parent, 'workspace_id' => get_post_meta($n->ID, '_famnb_workspace_id', true)];
     }
@@ -1815,6 +1824,18 @@ function famnb_import_app_data() {
     }
     foreach ($notes_to_relink as $new_child_id => $old_parent_id) {
         if (isset($note_map[$old_parent_id])) wp_update_post(['ID' => $new_child_id, 'post_parent' => $note_map[$old_parent_id]]);
+    }
+
+    // Workspace cards (1.3.0+ backups): pinned notes point at the new note ids.
+    if (!empty($data['cards']) && is_array($data['cards'])) {
+        foreach ($data['cards'] as $old_ws => $card) {
+            if (!isset($workspace_map[$old_ws]) || !is_array($card)) continue;
+            $pinned = [];
+            foreach ((array) ($card['pinned'] ?? []) as $old_note) {
+                if (isset($note_map[$old_note])) $pinned[] = $note_map[$old_note];
+            }
+            famnb_save_workspace_card($workspace_map[$old_ws], ['logo' => $card['logo'] ?? '', 'about' => $card['about'] ?? '', 'pinned' => $pinned]);
+        }
     }
 
     wp_safe_redirect(admin_url('admin.php?page=family-notebook&import=success')); exit;
