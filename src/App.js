@@ -2,6 +2,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import WorkspaceList from './components/WorkspaceList';
+import FirstRunWizard, { WIZARD_SKIP_KEY } from './components/FirstRunWizard';
 import WorkspaceView from './components/WorkspaceView';
 import { OfflineToggleButton, OfflinePrompt, OfflineDialog, OfflineStatusBar, offlineStyles } from './components/OfflineBar';
 import * as offline from './offline';
@@ -40,6 +41,8 @@ const App = () => {
     const [showInstallModal, setShowInstallModal] = useState(false);
     const [needsIosInstallPrompt, setNeedsIosInstallPrompt] = useState(false);
     const [showOfflineDialog, setShowOfflineDialog] = useState(false);
+    // First-run wizard: someone with no workspaces who has not skipped it.
+    const [showWizard, setShowWizard] = useState(false);
 
     // Fetch existing data on load
     useEffect(() => {
@@ -56,6 +59,9 @@ const App = () => {
         apiFetch({ path: '/family-notebook/v1/workspaces' })
             .then((data) => {
                 setWorkspaces(data);
+                let skipped = false;
+                try { skipped = window.localStorage.getItem(WIZARD_SKIP_KEY) === '1'; } catch (e) {}
+                if (Array.isArray(data) && data.length === 0 && !skipped) setShowWizard(true);
                 setLoading(false);
             })
             .catch((error) => {
@@ -193,6 +199,16 @@ const App = () => {
                 <div className="fn-app-list-padding" aria-label={__('Loading workspaces...', 'family-notebook')}>
                     <div className="fn-ws-grid">{[0, 1].map(i => <div key={i} className="fn-skeleton" style={{ height: '128px' }} />)}</div>
                 </div>
+            ) : showWizard && !activeWorkspace ? (
+                <div className="fn-app-list-padding">
+                    <FirstRunWizard
+                        appName={appConfig.appName || __('Family Notebook', 'family-notebook')}
+                        onCreated={(ws) => setWorkspaces(list => [...list, ws])}
+                        onFinish={(ws) => apiFetch({ path: '/family-notebook/v1/workspaces' }).catch(() => null).then((data) => { if (data) setWorkspaces(data); setShowWizard(false); navigate({ ws: String(ws.id) }); })}
+                        onSkip={() => { try { window.localStorage.setItem(WIZARD_SKIP_KEY, '1'); } catch (e) {} setShowWizard(false); }}
+                        onJoined={(r) => apiFetch({ path: '/family-notebook/v1/workspaces' }).then((data) => { setWorkspaces(data); setShowWizard(false); navigate({ ws: String(r.workspace_id) }); })}
+                    />
+                </div>
             ) : (
                 activeWorkspace ? (
                     <WorkspaceView 
@@ -208,6 +224,7 @@ const App = () => {
                             workspaces={workspaces} 
                             onSelect={(workspace) => navigate({ ws: String(workspace.id) })} 
                             onCreateWorkspace={handleCreateWorkspace}
+                            onStartWizard={() => setShowWizard(true)}
                             onJoined={(r) => apiFetch({ path: '/family-notebook/v1/workspaces' }).then((data) => { setWorkspaces(data); navigate({ ws: String(r.workspace_id) }); })}
                         />
                     </div>
