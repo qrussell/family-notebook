@@ -1,0 +1,62 @@
+# Test site and theme compatibility checks
+
+A throwaway WordPress (SQLite, served by `php -S` on port 8099) with Family Notebook from this
+working copy, and a browser check that runs the app on the active theme. It is how Family
+Notebook is tested with **Divi 4** and **Divi 5**: the GitLab job `theme-compat` runs it on
+every merge request and on `main`.
+
+| File | What it does |
+|---|---|
+| `setup-site.sh` | Builds the site in `/tmp/famnb-site`: WordPress from its GitHub mirror (`WP_TAG`, default 7.2), the SQLite plugin, the plugin zip (`bin/build-zip.sh --no-npm`, so `build/` must be current), test users with application passwords and the app pages. With `THEME_ZIP=/path/Theme.zip` it also installs and activates that theme. |
+| `theme_check.js` | Playwright check of the app on the active theme (below). Prints PASS/FAIL lines, writes screenshots and `styles.json` to `OUT`, exits 1 on a failure. |
+| `theme-matrix.sh` | Runs the check on the default theme, then on each theme zip (or Divi 4 and Divi 5 from a fixtures clone), comparing their styles with the default theme's. |
+| `install.php`, `setup.php`, `wp-config.php`, `router.php`, `mail-log.php` | Pieces of the site. `mail-log.php` writes emails to `wp-content/mail.log` instead of sending them. |
+
+## What the theme check looks at
+
+As a member, on a phone and a desktop screen, on the app page and (with Divi) on a page
+built with the Divi Builder that holds the shortcode in a Code module:
+
+- the app starts, its script and styles load once, a workspace and a note open, and ticking
+  a checklist item saves;
+- nothing from the theme covers the app: checkboxes, the sticky app bar after scrolling
+  (Divi's fixed header) and the quick add sheet;
+- no sideways scrolling on a phone, a usable width on a desktop;
+- the theme adds no bullets or numbers to the app's own lists;
+- no JavaScript errors and no failed requests.
+
+Also: the installed app hides the theme's header and footer; the plugin's settings page opens
+and saves with the theme active; Divi's Theme Options still open; the Divi Visual Builder opens
+on the app page without errors and shows a placeholder where the app goes; and no PHP
+notices come from Family Notebook. PHP notices and Theme Options errors from the theme
+itself are listed as `INFO`, not failed. Style differences from the default theme
+(`style-diff.txt`) are listed for review, not failed: the app inherits the theme's base font
+size, for example.
+
+## Divi
+
+Divi is a paid theme licensed to Quentin, so it is never committed here (this repository
+mirrors to public GitHub). It lives in the private GitLab project
+[lab/wp-test-fixtures](https://gitlab.cielocloud.dev/lab/wp-test-fixtures) as
+`themes/divi4/Divi.zip` and `themes/divi5/Divi.zip`; replace a zip there to test a newer
+Divi. The `theme-compat` job clones that project with its own job token (this project is
+on its CI/CD job token allowlist, so no token is stored). Without a zip, that Divi run is
+skipped.
+
+## Running it yourself
+
+Needs PHP 8.x (sqlite3, gd, zip, mbstring, xml), git, unzip, Node 22 and Playwright with
+Chromium.
+
+```sh
+git clone --depth 1 https://gitlab.cielocloud.dev/lab/wp-test-fixtures.git /tmp/fixtures
+FIXTURES=/tmp/fixtures tests/site/theme-matrix.sh      # default, Divi 4, Divi 5
+# or one theme:
+THEME_ZIP=/tmp/fixtures/themes/divi5/Divi.zip tests/site/setup-site.sh
+node tests/site/theme_check.js
+```
+
+Reports go to `/tmp/famnb-theme-reports/<theme>/` (screenshots, `styles.json`,
+`style-diff.txt`, `php-debug.log`). `CHROMIUM_PATH` points the check at a Chromium of your
+own instead of Playwright's download. The site stays up at http://localhost:8099
+(admin / admin-pass-123) after `setup-site.sh`.

@@ -1219,6 +1219,9 @@ export const rteStyles = `
 .fn-rte-content h3 { font-size: 1.15em; line-height: 1.35; margin: .6em 0 .3em; color: #0f172a; }
 .fn-rte-content blockquote { margin: .6em 0; padding: 2px 0 2px 14px; border-left: 3px solid color-mix(in srgb, var(--fn-accent, #0284c7) 55%, #cbd5e1); color: #475569; font-style: italic; }
 .fn-rte-content ul, .fn-rte-content ol { margin: 0 0 .6em; padding-left: 1.6em; }
+/* Beat theme list rules such as Divi's .entry-content ul { padding: 0 0 23px 1em }. */
+#family-notebook-root .fn-rte-content ul, #family-notebook-root .fn-rte-content ol { padding: 0 0 0 1.6em; }
+#family-notebook-root .fn-rte-content ul.fn-todo { padding-left: 1.9em; }
 .fn-rte-content li { margin: .15em 0; }
 .fn-rte-content li > ul, .fn-rte-content li > ol { margin: .15em 0; }
 .fn-rte-content a { color: var(--fn-accent, #0284c7); text-decoration: underline; text-underline-offset: 2px; }

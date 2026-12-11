@@ -465,6 +465,9 @@ td.is-number .fn-cell-input { text-align: right; min-width: 70px; }
 .fn-sidebar-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px 4px; }
 .fn-sidebar-head h3 { margin: 0 !important; font-size: 12px !important; letter-spacing: .08em; text-transform: uppercase; color: var(--fn-muted) !important; font-weight: 700 !important; }
 .fn-folder-nav { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+/* Themes style lists in the page content (Divi: bullets, numbers and an indent): the app's own lists have none. */
+#family-notebook-root ul[class*="fn-"], #family-notebook-root ol[class*="fn-"] { list-style: none; }
+#family-notebook-root .fn-folder-nav { padding: 0; margin: 0; }
 .fn-folder-link { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: none; background: transparent; color: #334155; font-size: 15px; text-align: left; cursor: pointer; transition: background .15s, color .15s; position: relative; }
 .fn-folder-link.is-active { background: #fff; color: var(--fn-ink); font-weight: 700; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
 .fn-folder-link.is-active::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 4px; border-radius: 4px; background: var(--fn-accent); }

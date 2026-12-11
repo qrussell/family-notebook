@@ -265,9 +265,26 @@ function famnb_set_html_mail_content_type() {
 /**
  * 4. Enqueue React App Scripts
  */
+/**
+ * Whether the page is being edited in a page builder's live editor (the Divi 4 and Divi 5
+ * Visual Builder load the page with ?et_fb=1). The app doesn't run there: the builder loads
+ * page scripts in its own way, which broke WordPress's api-fetch setup (a JavaScript error
+ * in the Divi 4 builder), and the editor only needs to see where the app goes.
+ */
+function famnb_in_page_builder() {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the builder's own flag.
+    if ( isset( $_GET['et_fb'] ) || isset( $_GET['et_pb_preview'] ) ) {
+        return true;
+    }
+    return function_exists( 'et_core_is_fb_enabled' ) && et_core_is_fb_enabled();
+}
+
 add_action( 'wp_enqueue_scripts', 'famnb_enqueue_react_app' );
 function famnb_enqueue_react_app() {
     global $post;
+    if ( famnb_in_page_builder() ) {
+        return;
+    }
     if ( is_a( $post, 'WP_Post' ) && has_shortcode( $post->post_content, 'family_notebook_app' ) ) {
         $version = get_file_data( FAMNB_PLUGIN_FILE, array( 'Version' => 'Version' ) )['Version'];
         wp_enqueue_style( 'famnb-app-shell', FAMNB_PLUGIN_URL . 'assets/css/app-shell.css', array(), $version );
@@ -1504,7 +1521,9 @@ if ( file_exists( FAMNB_PLUGIN_DIR . 'includes/github-updater.php' ) ) {
 
 add_shortcode( 'family_notebook_app', 'famnb_render_app_shortcode' );
 function famnb_render_app_shortcode() {
-    
+    if ( famnb_in_page_builder() ) {
+        return '<div class="famnb-builder-placeholder" style="padding: 32px 20px; border: 2px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; color: #475569; text-align: center; font-family: sans-serif;"><strong style="display: block; font-size: 18px; color: #1e293b; margin-bottom: 6px;">' . esc_html( famnb_app_name() ) . '</strong>' . esc_html__( 'The app shows here when you view the page.', 'family-notebook' ) . '</div>';
+    }
 
     if ( ! is_user_logged_in() ) {
         ob_start();
