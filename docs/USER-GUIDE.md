@@ -29,7 +29,7 @@ This guide covers everything in Family Notebook, for the people who use it every
 | **Folder** | A container for notes inside a workspace. | *Groceries*, *Chores*, *Recipes*, *Trip to Maine* |
 | **Note** | A single document inside a folder. | *Costco Run*, *Weekly Chores*, *Grandma's Lasagna* |
 | **Page** | A tab inside a note. A note always has at least one page. | *Week 1 / Week 2*, *Monday / Tuesday* |
-| **Block** | A piece of content on a page: Text, Checklist, Chore Chart or Recipe. | A grocery checklist, a chore grid |
+| **Block** | A piece of content on a page: Text, Checklist, Chore Chart, Recipe, Table, Board, Meal Plan, Links, Contacts, Dates, Photos or Files. | A grocery checklist, a chore grid, the school's phone numbers |
 
 One person can belong to many workspaces and switch between them. What you can do in each one depends on your [role](#5-members-and-roles) there.
 
@@ -68,6 +68,9 @@ Open **Family Notebook** in the admin menu. (There's a screenshot of this screen
 * **App Login URL:** paste the URL of your app page and save. Invitation emails link here, and the installed phone app opens here. If you skip this, links point to your site's home page instead.
 * **Starter Kit Workspace:** choose a workspace whose folders and notes are copied into every **new** workspace. This is a handy way to give each family a ready-made grocery list, chore chart and so on. Choose *None (Start Empty)* to turn it off. Existing workspaces are not changed.
 * **Offline Use:** tick *Let people use the app without a connection* to let each person keep a copy on their device (see [Using the app offline](#using-the-app-offline)). It is off until you turn it on. Turning it off later removes the copy from each device the next time the app opens there.
+* **Email Alerts:** tick *Send email alerts to members* to let people get emails about mentions, comments, date reminders and an optional weekly digest. Each person chooses which ones they want in the app. Emails are sent by your site, so it must be able to send email.
+* **Blocks:** untick any block type your family doesn't need. It disappears from the **Add Block** menu, and templates that use it are hidden. Blocks of that type already in notes are kept and still work. Text is always on.
+* **Photos and Files:** the storage allowed per workspace (500 MB by default, 0 for no limit) and the largest single file (15 MB by default). Photos and files are kept in a private folder inside your uploads folder, never in the Media Library, and only members of the workspace can open them. Files that no note uses any more are deleted after 30 days. On an Nginx server, add the rule shown in **Tools → Site Health** so that folder can't be opened directly; Apache needs nothing.
 * **Offline Notice:** the message people see before they turn offline use on, telling them their data will be stored on the device. Leave it empty to use the built-in wording.
 
 ### A tip for a cleaner look
@@ -114,6 +117,10 @@ After you sign in you see **Your Workspaces**, one tile per workspace you belong
 
 ### Create a workspace
 
+The first time someone signs in with no workspaces, a short **guided setup** opens: name the workspace, pick a color and an emoji, choose some ready-made notes (a grocery list, emergency info and so on), then invite people. **I have an invite code** joins someone else's workspace instead, and **Skip setup** goes straight to the list. You can open it again later with **Use guided setup** on the workspace list.
+
+To create one yourself:
+
 1. Click **+ New Workspace**.
 2. Enter a name and pick a **Theme Color**.
 3. Click **Create Workspace**.
@@ -121,6 +128,14 @@ After you sign in you see **Your Workspaces**, one tile per workspace you belong
 You become the workspace's **Owner**. If your administrator set up a starter kit, the new workspace already contains its folders and notes.
 
 The theme color appears throughout the workspace. Text on top of it automatically switches between light and dark so it stays readable, so any color works.
+
+### The workspace card
+
+The top of each workspace shows its card: a logo (an emoji or a small picture), a short **About** line, up to six **pinned notes** that everyone needs (the Wi-Fi password, the emergency numbers) and the members. Owners and Organizers change it with **🪪 Workspace Card** in the **•••** menu.
+
+### Search and Upcoming
+
+**🔍 Search** in the colored bar finds notes in the workspace by their words, including list items, links and contacts. The **📅** button shows **Upcoming**: dates, reminders and due board cards from every note in the workspace.
 
 ### Edit or delete a workspace (Owners)
 
@@ -141,6 +156,8 @@ Owners open the **•••** menu at the right of the workspace's colored bar:
 | Tick checklist items and chores | ✅ | ✅ | ✅ | — |
 | Create, edit, copy, move and delete folders and notes | ✅ | ✅ | ✅ | — |
 | Use, save, export and upload templates | ✅ | ✅ | ✅ | — |
+| Add photos and files | ✅ | ✅ | ✅ | — |
+| Comment and @mention | ✅ | ✅ | ✅ | ✅ |
 | Invite members, change roles, remove members | ✅ | ✅ | — | — |
 | Rename, recolor or delete the workspace | ✅ | — | — | — |
 
@@ -161,6 +178,10 @@ What happens next depends on whether the email belongs to an account on your sit
 * **They don't have an account:** they get an email with a **Create Account & Join** button. The link remembers which workspace they were invited to for one hour. Once they register and sign in, they're added as a **Viewer**. This requires visitor registration or a social-login plugin (see [Requirements](#requirements)).
 
 Ask new people to sign in for the first time from the same browser they opened the invitation link in, and within an hour. Otherwise just invite them again after they've created their account.
+
+### Invite with a link or QR code
+
+In **Manage Access**, the **Invite link** section has a link to copy or **Share**, a **QR Code** to scan with a phone camera, and a short code. Anyone with the link or code who signs in joins the workspace, as a Viewer unless you pick another role next to **People who join become**. **Reset link** makes the old link and code stop working. Someone who already has the code can also use **Have a code? Join a workspace** on their workspace list, or **I have an invite code** in the guided setup.
 
 ### Change a role or remove someone
 
@@ -235,7 +256,7 @@ Use **🖨️ Print** to print the current page. To go back, use the labeled bac
 
 Click **✏️ Edit Layout** to change the structure of the note:
 
-* **Add Block:** click **Text**, **Checklist**, **Chore Chart** or **Recipe** at the bottom of the page.
+* **Add Block:** click **+ Add Block** at the bottom of the page and pick a block from **Write**, **Lists**, **Organize** or **Photos and Files**, or add a whole page from a template. (Your administrator can turn some block types off.)
 * **Reorder or remove blocks:** use **Move Up**, **Move Down** and **Delete Block** on each block.
 * Add items and categories, and change the note's title. (Text blocks can be typed into any time, Edit Layout or not.)
 
@@ -365,6 +386,47 @@ Every unticked ingredient, at the current serving size, is added to the first ch
 
 <img src="images/recipe-send.png" width="700" alt="Sending ingredients to the Weekly Groceries list">
 
+### Table
+
+Rows and columns, like a small spreadsheet. Each column has a kind: text, number, checkbox, date, or a choice from a list. Click a column heading to sort, use the filter box to find rows (it appears once a table has more than five rows), and number columns show a **Σ** total. Edit cells right in the table.
+
+### Board
+
+Cards in columns, such as **To do**, **Doing** and **Done**. Each card can have a note, a person and a due date. **Next →** moves a card to the next column, and its menu moves it anywhere. Cards with a due date that aren't in the last column show in **Upcoming**, and their reminders can be emailed.
+
+### Meal Plan
+
+A week of meals, one row per day, starting on the day your site's week starts. In Edit Layout, choose which meals to plan (breakfast, lunch, dinner, snack). Tap **+ Plan** to add a meal: type it, or pick a recipe note and its name is filled in. **📖 Recipe** opens the linked note. **🛒 Add ingredients to a list** collects the ingredients still unticked in the linked recipes and adds them to the first checklist of the note you pick, such as your grocery list. **Clear week** starts over.
+
+### Links
+
+Websites your family uses: the school portal, bill accounts, the vet. Each link has a title, an optional note and a category. Use **📌 Pin to Top**, **📋 Copy Link**, **Edit** and **Delete** from its menu. The built-in **Bookmarks** template starts a page of them.
+
+**⤓ Import Bookmarks** brings in links you already have:
+
+* **From your browser:** in Chrome, Edge, Firefox or Safari, export your bookmarks to an HTML file (look for *Export bookmarks* in the bookmarks manager), then choose that file. Untick folders you don't want; folder names become categories unless you untick that option.
+* **By pasting:** paste web addresses, one per line, with an optional title before or after each one.
+
+The file is read on your device and only the links you import are saved. Links already in the block are skipped.
+
+### Contacts
+
+People and places with a phone number, email and address: the doctor, the sitter, the neighbours. Tap to **call**, **email** or open the address on a **📍 Map** (this opens Google Maps in your browser).
+
+### Dates
+
+Birthdays, appointments, bills and other dates, each with an optional time, a yearly, monthly or weekly repeat and a reminder a few days before. Dates show in **Upcoming** and can be emailed as reminders.
+
+### Photos
+
+Add photos from your phone or computer. They are made smaller on your device before upload, to save space and data. Tap a photo to see it full size and use the arrows to go through them. Add a caption, or a link to a shared album kept elsewhere (Google Photos, iCloud and so on).
+
+### Files
+
+Attach documents such as a PDF of the school calendar or the insurance card. Pictures and PDFs open in the browser; other files download. **Manage Access** shows how much of the workspace's storage is used.
+
+Photos and files are private to the workspace: only signed-in members can open them, and they never appear in your site's Media Library.
+
 ---
 
 ## 9. Templates
@@ -377,7 +439,11 @@ Open the note, click **Edit Layout**, then **💾 Save to Library** and give the
 
 ### Start a note from a template
 
-When creating a note (from Quick Add or **Create a New Note**), pick a template under **Start From Template**.
+When creating a note (from Quick Add or **Create a New Note**), choose **Browse templates** to open the template gallery. It has built-in household packs (school, home, health, travel and more), your workspace's own templates and global ones. Search or filter by category, look at a preview, then **Use This Template**. **+ Add Block → Page from template** adds a single page from a template to the note you're in.
+
+### Text templates
+
+In a text block, the **Insert** menu adds dividers, callouts (note, tip, warning), a collapsible section, code, a link to another note and today's date. Under **Text templates** you can insert saved pieces of text, or save the selected text as a new one. A text template can contain fill-ins that are replaced when you insert it: `{{date}}`, `{{time}}`, `{{me}}` (your name), `{{note}}` (the note's title) and `{{workspace}}`.
 
 ### Share a whole folder
 
@@ -404,6 +470,14 @@ Family Notebook is built for several people using the same notes at once.
   * **Cancel (Keep Editing)** to go back and adjust before saving.
 
 Sending recipe ingredients to a list is merge-safe too. If the list changes at the same moment, the app re-reads it and tries again.
+
+### Comments and @mentions
+
+Every note has **💬 Comments** at the bottom. Everyone in the workspace can read and add them, Viewers included. Type **@** to mention someone; they're notified. You can edit or delete your own comments, and Owners and Organizers can delete any. Comments need a connection.
+
+### Email alerts
+
+If your administrator turned them on, **✉️ Email Alerts** in the workspace **•••** menu chooses which emails you get: when someone mentions you, new comments on notes you take part in, date and due-card reminders, and a weekly digest of what changed. Reminders are sent once a day in the morning.
 
 ### Using the app offline
 
