@@ -261,6 +261,34 @@ a.fn-org-name:hover { text-decoration: underline; }
 .fn-qr { border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
 .fn-link-btn { border: none; background: none; padding: 0; color: var(--fn-accent, #0284c7); font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: underline; }
 .fn-join-hint { margin: 14px 0 0; text-align: center; }
+.fn-logo { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 14px; overflow: hidden; line-height: 1; }
+.fn-logo-img { object-fit: cover; background: #fff; }
+.fn-logo-emoji { background: var(--fn-soft, #f8fafc); border: 1px solid var(--fn-line, #e2e8f0); }
+.fn-logo-letter { background: var(--fn-accent, #0284c7); color: var(--fn-accent-text, #fff); font-weight: 700; }
+.fn-ws-tile-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; position: relative; z-index: 1; }
+.fn-ws-tile-logo { box-shadow: 0 2px 6px rgba(15,23,42,.2); }
+.fn-ws-card { background: #fff; border: 1px solid var(--fn-line, #e2e8f0); border-radius: 16px; padding: 16px; margin-bottom: 18px; box-shadow: 0 4px 14px -10px rgba(15,23,42,.35); }
+.fn-ws-card-top { display: flex; gap: 14px; align-items: flex-start; }
+.fn-ws-card-text { flex: 1; min-width: 0; }
+.fn-ws-card-name { margin: 2px 0 2px; font-size: 19px; line-height: 1.25; color: var(--fn-ink, #0f172a); word-break: break-word; }
+.fn-ws-card-about { margin: 0 0 6px; color: #334155; font-size: 14px; white-space: pre-line; }
+.fn-ws-card-members { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.fn-member-chip { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--fn-soft, #f1f5f9); border: 1px solid var(--fn-line, #e2e8f0); color: #475569; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fn-member-more { font-style: italic; }
+.fn-ws-card-edit { flex: none; min-height: 34px !important; font-size: 13px !important; }
+.fn-ws-card-pins { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--fn-line, #e2e8f0); }
+.fn-pin { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--fn-line, #e2e8f0); background: var(--fn-soft, #f8fafc); color: var(--fn-ink, #0f172a); font-size: 14px; font-weight: 600; cursor: pointer; max-width: 100%; }
+.fn-pin:hover { border-color: #94a3b8; }
+.fn-logo-edit { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.fn-logo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.fn-emoji-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.fn-emoji-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--fn-line, #e2e8f0); background: #fff; font-size: 20px; cursor: pointer; }
+.fn-emoji-btn.is-on { border-color: var(--fn-accent, #0284c7); box-shadow: 0 0 0 2px var(--fn-accent, #0284c7); }
+.fn-pin-pick { max-height: 260px; overflow-y: auto; border: 1px solid var(--fn-line, #e2e8f0); border-radius: 10px; padding: 8px 10px; }
+.fn-pin-pick fieldset { border: 0; margin: 0 0 8px; padding: 0; }
+.fn-pin-pick legend { font-size: 13px; font-weight: 600; color: #475569; padding: 0; margin-bottom: 4px; }
+.fn-pin-opt { display: flex; gap: 8px; align-items: center; padding: 5px 2px; font-size: 14px; cursor: pointer; }
+@media (max-width: 600px) { .fn-ws-card { padding: 14px; } .fn-ws-card-name { font-size: 17px; } }
 .fn-add-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
 .fn-add-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #0f172a; font-size: 14px; font-weight: 600; cursor: pointer; }
 .fn-add-tile:hover { border-color: var(--fn-accent, #0284c7); background: #f8fafc; }
