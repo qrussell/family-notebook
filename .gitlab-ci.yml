@@ -81,7 +81,9 @@ theme-compat:
     - export NODE_PATH=/opt/pw/node_modules
   script:
     - php -v | head -n1
-    - git clone --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/lab/wp-test-fixtures.git" /tmp/fixtures || echo "Can't read lab/wp-test-fixtures: Divi runs skipped."
+    - |
+      git clone --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/lab/wp-test-fixtures.git" /tmp/fixtures \
+        || echo "Can't read lab/wp-test-fixtures (is this project on its job token allowlist?), so the Divi runs are skipped."
     - FIXTURES=/tmp/fixtures tests/site/theme-matrix.sh
   artifacts:
     when: always
