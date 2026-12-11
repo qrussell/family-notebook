@@ -8,6 +8,7 @@ import * as offline from '../offline';
 import { setLeaveGuard, takePendingPage } from '../nav';
 import { isTextEditing } from './RichTextEditor';
 import PageTabs, { pageTabStyles, pageChipStyles } from './PageTabs';
+import { TemplateGallery, SaveTemplateSheet, pageFromTemplate } from './TemplateGallery';
 
 // What the server stored after cleaning the HTML; the base for later merges.
 const storedTabs = (res, sent) => {
@@ -302,25 +303,22 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
         });
     };
     
-    const handleSaveToLibrary = () => {
-        const templateName = window.prompt(__('Name this template for the library:', 'family-notebook'), title);
-        if (!templateName) return;
-
-        apiFetch({
-            path: '/family-notebook/v1/templates',
-            method: 'POST',
-            data: { 
-                title: templateName, 
-                content: { tabs: tabs },
-                workspace_id: workspaceId
-            } 
-        }).then((response) => {
-            alert(__('Layout saved to your Template Library!', 'family-notebook'));
-            if (onTemplateSaved) onTemplateSaved({ id: response.id, title: templateName });
-        }).catch((err) => {
-            console.error(err);
-            alert(__('Failed to save template.', 'family-notebook'));
-        });
+    // Save the whole note, or one page, as a template (opens a sheet).
+    const [saveTemplate, setSaveTemplate] = useState(null); // { kind, title, content }
+    const [isPageGalleryOpen, setIsPageGalleryOpen] = useState(false);
+    const handleSaveToLibrary = () => setSaveTemplate({ kind: 'note', title, content: { tabs } });
+    const handleSavePageAsTemplate = (tabId) => {
+        const tab = tabs.find(t => t.id === tabId);
+        if (tab) setSaveTemplate({ kind: 'page', title: tab.title, content: { tabs: [tab] } });
+    };
+    const handleAddPageFromTemplate = (tpl) => {
+        setIsPageGalleryOpen(false);
+        if (!canEdit || !tpl) return;
+        const newTab = pageFromTemplate(tpl);
+        const updatedTabs = [...tabs, newTab];
+        setTabs(updatedTabs);
+        setActiveTabId(newTab.id);
+        if (!isEditMode) silentAutoSave(updatedTabs);
     };
 
     // --- TAB MANAGEMENT FUNCTIONS ---
@@ -534,7 +532,7 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                         <span className="fn-note-mode">✏️ {__('Editing layout', 'family-notebook')}</span>
                         <div className="fn-note-tools">
                             <button className="fn-btn" onClick={cancelLayoutEdit}>{__('Cancel', 'family-notebook')}</button>
-                            <button className="fn-btn" onClick={handleSaveToLibrary} title={__('Save to Library', 'family-notebook')} aria-label={__('Save to Library', 'family-notebook')}>💾 <span className="fn-hide-narrow">{__('Save to Library', 'family-notebook')}</span></button>
+                            <button className="fn-btn" onClick={handleSaveToLibrary} title={__('Save as Template', 'family-notebook')} aria-label={__('Save as Template', 'family-notebook')}>💾 <span className="fn-hide-narrow">{__('Save as Template', 'family-notebook')}</span></button>
                             <button className="fn-btn fn-btn-primary" onClick={() => handleSave(false)} disabled={isSaving}>{isSaving ? __('Saving...', 'family-notebook') : __('Save Changes', 'family-notebook')}</button>
                         </div>
                     </>
@@ -569,6 +567,8 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                     onDuplicate={(id) => handleDuplicateTab(id)}
                     onDelete={(id) => handleDeleteTab(id)}
                     onAdd={handleAddTab}
+                    onAddFromTemplate={() => setIsPageGalleryOpen(true)}
+                    onSaveAsTemplate={handleSavePageAsTemplate}
                 />
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '40px' }}>
@@ -613,6 +613,17 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                 </div>
             )}
 
+            {saveTemplate && (
+                <SaveTemplateSheet workspaceId={workspaceId} kind={saveTemplate.kind} defaultTitle={saveTemplate.title} content={saveTemplate.content}
+                    onSaved={(tpl) => { if (onTemplateSaved) onTemplateSaved(tpl); }}
+                    onClose={() => setSaveTemplate(null)} />
+            )}
+
+            {isPageGalleryOpen && (
+                <TemplateGallery workspaceId={workspaceId} kind="page" canEdit={canEdit}
+                    onPick={handleAddPageFromTemplate} onClose={() => setIsPageGalleryOpen(false)} />
+            )}
+
             {isAddingBlock && (
                 <Sheet title={__('Add Block', 'family-notebook')} onClose={() => setIsAddingBlock(false)} wide>
                     {BLOCK_GROUPS.map(group => (
@@ -627,6 +638,14 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                             </div>
                         </div>
                     ))}
+                    <div className="fn-add-group">
+                        <h4>{__('Templates', 'family-notebook')}</h4>
+                        <div className="fn-add-grid">
+                            <button type="button" className="fn-add-tile" onClick={() => { setIsAddingBlock(false); setIsPageGalleryOpen(true); }}>
+                                <span aria-hidden="true">📄</span><span>{__('Page from template', 'family-notebook')}</span>
+                            </button>
+                        </div>
+                    </div>
                 </Sheet>
             )}
         </div>

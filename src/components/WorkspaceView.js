@@ -5,6 +5,7 @@ import NoteEditor from './NoteEditor';
 import { useNav, navigate, goBack, getDirection, level as navLevel, setPendingPage } from '../nav';
 import SearchSheet, { SearchButton } from './SearchSheet';
 import { Sheet, ActionMenu, Icon, useIsMobile } from './ui';
+import { TemplateGallery, TemplateField } from './TemplateGallery';
 
 // Helper function to safely format ANY database color string into a valid HTML5 picker color
 const formatColorForPicker = (hexColor) => {
@@ -35,9 +36,11 @@ const WorkspaceView = ({ workspace, onBack }) => {
     const [isCreatingNote, setIsCreatingNote] = useState(false);
     const [newNoteTitle, setNewNoteTitle] = useState('');
     
-    // Template Library State
-    const [templates, setTemplates] = useState([]);
-    const [selectedTemplateId, setSelectedTemplateId] = useState('');
+    // Template chosen for the next new note (null = blank) and the gallery sheet.
+    const [selectedTemplate, setSelectedTemplate] = useState(null);
+    const [isTemplateGalleryOpen, setIsTemplateGalleryOpen] = useState(false);
+    const selectedTemplateId = selectedTemplate ? selectedTemplate.id : '';
+    const setSelectedTemplateId = () => setSelectedTemplate(null);
     
     // Editor State
     const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
@@ -118,12 +121,6 @@ const WorkspaceView = ({ workspace, onBack }) => {
         window.addEventListener('touchend', onEnd, { passive: true });
         return () => { window.removeEventListener('touchstart', onStart); window.removeEventListener('touchend', onEnd); };
     }, []);
-    
-    useEffect(() => {
-        apiFetch({ path: `/family-notebook/v1/templates?workspace_id=${workspace.id}` })
-            .then(data => setTemplates(data))
-            .catch(err => console.error("Failed to load templates", err));
-    }, [workspace.id]); 
     
     useEffect(() => {
         setIsLoading(true);
@@ -457,18 +454,9 @@ const WorkspaceView = ({ workspace, onBack }) => {
     const barTitle = activeNote ? activeNote.title : selectedFolder ? selectedFolder.title : workspace.name;
     const backLabel = activeNote && selectedFolder ? selectedFolder.title : selectedFolder ? workspace.name : __('Workspaces', 'family-notebook');
 
-    // Template choices: the workspace's own, then the ones that ship with the plugin.
-    const ownTemplates = templates.filter(t => !t.builtin);
-    const builtinTemplates = templates.filter(t => t.builtin);
-    const templateOptions = (
-        <>
-            {ownTemplates.map(tpl => <option key={tpl.id} value={tpl.id}>{tpl.title}</option>)}
-            {builtinTemplates.length > 0 && (
-                <optgroup label={__('Built-in', 'family-notebook')}>
-                    {builtinTemplates.map(tpl => <option key={tpl.id} value={tpl.id}>{tpl.title}</option>)}
-                </optgroup>
-            )}
-        </>
+    // New-note template: a field that opens the template gallery.
+    const templateField = (id) => (
+        <TemplateField id={id} value={selectedTemplate} onOpen={() => setIsTemplateGalleryOpen(true)} onClear={() => setSelectedTemplate(null)} />
     );
 
     // --- PIECES ---
@@ -559,10 +547,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                     </div>
                     <div className="fn-field">
                         <label className="fn-label" htmlFor="fn-new-note-tpl">{__('Start From Template', 'family-notebook')}</label>
-                        <select id="fn-new-note-tpl" className="fn-input" value={selectedTemplateId} onChange={(e) => setSelectedTemplateId(e.target.value)}>
-                            <option value="">{__('Blank Note', 'family-notebook')}</option>
-                            {templateOptions}
-                        </select>
+                        {templateField('fn-new-note-tpl')}
                     </div>
                     <div className="fn-form-actions">
                         <button type="button" className="fn-btn" onClick={() => setIsCreatingNote(false)}>{__('Cancel', 'family-notebook')}</button>
@@ -610,9 +595,6 @@ const WorkspaceView = ({ workspace, onBack }) => {
             }}
             onNoteUpdated={(id, newTitle) => {
                 setItems(items.map(item => item.id === id ? { ...item, title: newTitle } : item));
-            }}
-            onTemplateSaved={(newTemplate) => {
-                setTemplates([...templates, newTemplate]);
             }}
         />
     );
@@ -772,10 +754,7 @@ const WorkspaceView = ({ workspace, onBack }) => {
                                     <option value="" disabled>{__('-- Select Destination Folder --', 'family-notebook')}</option>
                                     {folders.map(f => <option key={f.id} value={f.id}>{f.title}</option>)}
                                 </select>
-                                <select className="fn-input" value={selectedTemplateId} onChange={(e) => setSelectedTemplateId(e.target.value)}>
-                                    <option value="">{__('(Optional) Start from Template', 'family-notebook')}</option>
-                                    {templateOptions}
-                                </select>
+                                {templateField('fn-quick-note-tpl')}
                             </>
                         )}
                         <button type="submit" className="fn-btn fn-btn-primary fn-btn-lg">
@@ -783,6 +762,16 @@ const WorkspaceView = ({ workspace, onBack }) => {
                         </button>
                     </form>
                 </Sheet>
+            )}
+
+            {isTemplateGalleryOpen && (
+                <TemplateGallery workspaceId={workspace.id} kind="note" canEdit={canEdit} allowBlank
+                    onClose={() => setIsTemplateGalleryOpen(false)}
+                    onPick={(tpl) => {
+                        setSelectedTemplate(tpl);
+                        if (tpl && !newNoteTitle.trim()) setNewNoteTitle(tpl.title);
+                        setIsTemplateGalleryOpen(false);
+                    }} />
             )}
 
             {renameFolderValue !== null && selectedFolder && (

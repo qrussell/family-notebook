@@ -502,67 +502,103 @@ function famnb_api_search( $request ) {
  * ---------------------------------------------------------------------- */
 
 /**
- * Note templates that ship with the plugin, offered to every workspace under
- * "Built-in". Using one copies it into the note, so it can be changed freely.
+ * Built-in note or page templates from the template packs (includes/template-packs.php).
  *
- * @return array slug => [ title, content ]
+ * @param string $kind note or page.
+ * @return array slug => [ title, content, kind, icon, description, category, pack ].
  */
-function famnb_builtin_templates() {
-	$links_page = function ( $id, $title, $hints ) {
-		return array(
-			'id'     => 'tab_' . $id,
-			'title'  => $title,
-			'blocks' => array(
-				array(
-					'id'            => 'blk_' . $id . '_links',
-					'type'          => 'links',
-					'title'         => '',
-					'categoryHints' => $hints,
-					'items'         => array(),
-				),
-			),
-		);
-	};
-	$templates = array(
-		'bookmarks' => array(
-			'title'   => __( 'Bookmarks', 'family-notebook' ),
-			'content' => array(
-				'tabs' => array(
-					$links_page( 'family', __( 'Family', 'family-notebook' ), array( __( 'Calendars', 'family-notebook' ), __( 'Photos', 'family-notebook' ), __( 'Health', 'family-notebook' ) ) ),
-					$links_page( 'school', __( 'School', 'family-notebook' ), array( __( 'Portals', 'family-notebook' ), __( 'Teachers', 'family-notebook' ), __( 'Activities', 'family-notebook' ) ) ),
-					$links_page( 'money', __( 'Money', 'family-notebook' ), array( __( 'Banking', 'family-notebook' ), __( 'Bills', 'family-notebook' ), __( 'Insurance', 'family-notebook' ) ) ),
-					$links_page( 'home', __( 'Home', 'family-notebook' ), array( __( 'Utilities', 'family-notebook' ), __( 'Repairs', 'family-notebook' ), __( 'Manuals', 'family-notebook' ) ) ),
-					$links_page( 'shopping', __( 'Shopping', 'family-notebook' ), array( __( 'Groceries', 'family-notebook' ), __( 'Wish lists', 'family-notebook' ), __( 'Gift ideas', 'family-notebook' ) ) ),
-				),
-			),
-		),
-	);
+function famnb_builtin_templates( $kind = 'note' ) {
+	$templates = array();
+	foreach ( famnb_template_packs() as $pack_slug => $pack ) {
+		foreach ( (array) ( $pack['templates'] ?? array() ) as $slug => $tpl ) {
+			if ( ( $tpl['kind'] ?? 'note' ) !== $kind ) {
+				continue;
+			}
+			$templates[ $slug ] = array(
+				'title'       => $tpl['title'],
+				'content'     => $tpl['content'],
+				'kind'        => $kind,
+				'icon'        => $tpl['icon'] ?? '',
+				'description' => $tpl['description'] ?? '',
+				'category'    => $pack['title'] ?? '',
+				'pack'        => $pack_slug,
+			);
+		}
+	}
 
 	/**
-	 * Filters the built-in note templates.
+	 * Filters the built-in templates of one kind.
 	 *
-	 * @param array $templates slug => [ title, content ].
+	 * @param array  $templates slug => [ title, content, kind, icon, description, category ].
+	 * @param string $kind      note or page.
 	 */
-	return apply_filters( 'famnb_builtin_templates', $templates );
+	return apply_filters( 'famnb_builtin_templates', $templates, $kind );
 }
 
 /** A built-in template's content by its id ("builtin-bookmarks"), or null. */
-function famnb_builtin_template_content( $template_id ) {
+function famnb_builtin_template_content( $template_id, $kind = 'note' ) {
 	if ( ! is_string( $template_id ) || 0 !== strpos( $template_id, 'builtin-' ) ) {
 		return null;
 	}
-	$all  = famnb_builtin_templates();
+	$all  = famnb_builtin_templates( $kind );
 	$slug = substr( $template_id, 8 );
 	return isset( $all[ $slug ]['content'] ) ? $all[ $slug ]['content'] : null;
+}
+
+/* -------------------------------------------------------------------------
+ * Template kinds and gallery details
+ * ---------------------------------------------------------------------- */
+
+/** Kinds of template: a whole note, one page (tab), or a piece of text. */
+function famnb_template_kinds() {
+	return array( 'note', 'page', 'snippet' );
+}
+
+/** The kind asked for in a request, note when missing or unknown. */
+function famnb_request_template_kind( $value ) {
+	return in_array( $value, famnb_template_kinds(), true ) ? $value : 'note';
+}
+
+/**
+ * Gallery details of a saved template: category, description, icon.
+ *
+ * @param int $template_id Template post id.
+ * @return array
+ */
+function famnb_template_info( $template_id ) {
+	$info = get_post_meta( $template_id, '_famnb_template_info', true );
+	$info = is_array( $info ) ? $info : array();
+	return array(
+		'category'    => (string) ( $info['category'] ?? '' ),
+		'description' => (string) ( $info['description'] ?? '' ),
+		'icon'        => (string) ( $info['icon'] ?? '' ),
+	);
+}
+
+/**
+ * Clean gallery details sent by the app.
+ *
+ * @param array $params Request params.
+ * @return array
+ */
+function famnb_clean_template_info( $params ) {
+	$icon = isset( $params['icon'] ) ? wp_strip_all_tags( (string) $params['icon'] ) : '';
+	$icon = preg_replace( '/[\x00-\x20<>"\'&]/', '', $icon );
+	return array(
+		'category'    => mb_substr( sanitize_text_field( $params['category'] ?? '' ), 0, 40 ),
+		'description' => mb_substr( sanitize_text_field( $params['description'] ?? '' ), 0, 200 ),
+		'icon'        => mb_substr( $icon, 0, 4 ),
+	);
 }
 
 /* -------------------------------------------------------------------------
  * Text templates (snippets)
  * ---------------------------------------------------------------------- */
 
-/** "note" or "snippet". Templates saved before snippets existed are note templates. */
+/** note, page or snippet. Templates saved before kinds existed are note templates. */
 function famnb_template_kind( $template_id ) {
-	return 'snippet' === get_post_meta( $template_id, '_famnb_template_kind', true ) ? 'snippet' : 'note';
+	$kind = get_post_meta( $template_id, '_famnb_template_kind', true );
+	return in_array( $kind, array( 'page', 'snippet' ), true ) ? $kind : 'note';
 }
 
 /** A text template as stored JSON (see famnb_encode_note_content for the flags). */
@@ -666,8 +702,12 @@ function famnb_import_template( $t, $ws_id ) {
 	);
 	if ( $id && ! is_wp_error( $id ) ) {
 		update_post_meta( $id, '_famnb_workspace_id', intval( $ws_id ) );
-		if ( $is_snippet ) {
-			update_post_meta( $id, '_famnb_template_kind', 'snippet' );
+		$kind = famnb_request_template_kind( $t['kind'] ?? '' );
+		if ( 'note' !== $kind ) {
+			update_post_meta( $id, '_famnb_template_kind', $kind );
+		}
+		if ( ! empty( $t['info'] ) && is_array( $t['info'] ) ) {
+			update_post_meta( $id, '_famnb_template_info', famnb_clean_template_info( $t['info'] ) );
 		}
 	}
 	return $id;

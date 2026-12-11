@@ -177,6 +177,35 @@ a.fn-org-name:hover { text-decoration: underline; }
 .fn-add-block-open:hover { background: #f1f5f9; }
 .fn-add-group + .fn-add-group { margin-top: 16px; }
 .fn-add-group h4 { margin: 0 0 8px !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: .05em; color: #64748b !important; }
+.fn-tpl-gallery { display: flex; flex-direction: column; gap: 12px; }
+.fn-tpl-filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.fn-tpl-filters .fn-chip-btn { flex-shrink: 0; cursor: pointer; }
+.fn-tpl-filters .fn-chip-btn.is-on { background: var(--fn-accent, #2563eb); border-color: var(--fn-accent, #2563eb); color: var(--fn-accent-text, #fff) !important; }
+.fn-tpl-head { margin: 6px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #64748b; }
+.fn-tpl-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.fn-tpl-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; height: 100%; padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; text-align: left; cursor: pointer; color: #0f172a; font-size: 15px; }
+.fn-tpl-card:hover, .fn-tpl-card:focus-visible { border-color: #94a3b8; box-shadow: 0 2px 8px rgba(15,23,42,.08); }
+.fn-tpl-card.is-blank { border-style: dashed; }
+.fn-tpl-icon { font-size: 26px; line-height: 1.2; }
+.fn-tpl-title { font-weight: 700; }
+.fn-tpl-desc { color: #475569; font-size: 14px; line-height: 1.4; margin: 0; }
+.fn-tpl-meta { color: #64748b; font-size: 13px; margin: 0; }
+.fn-tpl-note { color: #64748b; font-size: 13px; margin: 4px 0; }
+.fn-tpl-error { color: #b91c1c; font-size: 14px; margin: 4px 0; }
+.fn-tpl-preview { display: flex; flex-direction: column; gap: 12px; }
+.fn-tpl-back { align-self: flex-start; }
+.fn-tpl-preview-head { display: flex; gap: 14px; align-items: flex-start; }
+.fn-tpl-preview-head .fn-tpl-icon { font-size: 40px; }
+.fn-tpl-preview-head h4 { margin: 0 0 4px; font-size: 20px; }
+.fn-tpl-pages { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.fn-tpl-pages ul { list-style: none; margin: 4px 0 0; padding: 0; color: #475569; font-size: 14px; }
+.fn-tpl-icons { display: flex; flex-wrap: wrap; gap: 6px; }
+.fn-tpl-icons button { width: 40px; height: 40px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; font-size: 20px; cursor: pointer; }
+.fn-tpl-icons button.is-on { border-color: var(--fn-accent, #2563eb); box-shadow: 0 0 0 2px var(--fn-accent, #2563eb); }
+.fn-tpl-field { display: flex; gap: 6px; align-items: center; }
+.fn-tpl-field-btn { display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer; }
+.fn-tpl-field-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.fn-tpl-field-more { color: var(--fn-accent, #2563eb); font-size: 13px; font-weight: 600; flex-shrink: 0; }
 .fn-add-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
 .fn-add-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #0f172a; font-size: 14px; font-weight: 600; cursor: pointer; }
 .fn-add-tile:hover { border-color: var(--fn-accent, #0284c7); background: #f8fafc; }
