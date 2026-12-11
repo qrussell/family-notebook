@@ -251,6 +251,16 @@ a.fn-org-name:hover { text-decoration: underline; }
 .fn-pref { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
 .fn-pref input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--fn-accent, #0284c7); }
 .fn-pref-help { display: block; color: #64748b; font-size: 14px; margin-top: 2px; }
+.fn-invite { background: var(--fn-soft, #f8fafc); border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 22px; }
+.fn-invite-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.fn-invite-url { flex: 1 1 220px; min-width: 0; font-size: 14px; }
+.fn-invite-meta { justify-content: space-between; font-size: 14px; color: #334155; }
+.fn-invite-role { width: auto !important; min-height: 36px !important; padding: 4px 8px !important; font-size: 14px !important; display: inline-block; }
+.fn-invite-code { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; }
+.fn-invite-qr { display: flex; flex-direction: column; align-items: center; margin: 12px 0 4px; }
+.fn-qr { border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+.fn-link-btn { border: none; background: none; padding: 0; color: var(--fn-accent, #0284c7); font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: underline; }
+.fn-join-hint { margin: 14px 0 0; text-align: center; }
 .fn-add-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
 .fn-add-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #0f172a; font-size: 14px; font-weight: 600; cursor: pointer; }
 .fn-add-tile:hover { border-color: var(--fn-accent, #0284c7); background: #f8fafc; }

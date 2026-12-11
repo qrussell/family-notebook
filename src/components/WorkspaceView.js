@@ -8,6 +8,7 @@ import UpcomingSheet, { UpcomingButton, useSoonCount } from './UpcomingSheet';
 import { Sheet, ActionMenu, Icon, useIsMobile } from './ui';
 import { TemplateGallery, TemplateField } from './TemplateGallery';
 import EmailPrefs from './EmailPrefs';
+import { InviteLink } from './Invite';
 
 // Helper function to safely format ANY database color string into a valid HTML5 picker color
 const formatColorForPicker = (hexColor) => {
@@ -810,6 +811,8 @@ const WorkspaceView = ({ workspace, onBack }) => {
             {/* MANAGE ACCESS */}
             {isManagingUsers && (
                 <Sheet title={__('Workspace Access', 'family-notebook')} onClose={() => setIsManagingUsers(false)} wide>
+                    {canManageUsers && <InviteLink workspaceId={workspace.id} workspaceName={workspace.name} />}
+                    <div className="fn-label" style={{ marginBottom: '6px' }}>{__('Invite by email', 'family-notebook')}</div>
                     <form onSubmit={handleInviteUser} style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: '10px', marginBottom: '24px' }}>
                         <input className="fn-input" type="email" placeholder={__("Enter user's WordPress email...", 'family-notebook')} value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} required style={{ flex: 1 }} />
                         <button disabled={isInviting} className="fn-btn fn-btn-primary" style={{ minHeight: '44px' }}>
