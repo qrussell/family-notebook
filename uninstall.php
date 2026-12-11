@@ -42,6 +42,14 @@ foreach ( $famnb_post_types as $famnb_post_type ) {
 }
 
 /**
+ * 1b. NOTE COMMENTS (comment type famnb_comment, stored on the notes deleted above)
+ */
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
+$wpdb->query( $wpdb->prepare( "DELETE cm FROM {$wpdb->commentmeta} cm INNER JOIN {$wpdb->comments} c ON cm.comment_id = c.comment_ID WHERE c.comment_type = %s", 'famnb_comment' ) );
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->comments} WHERE comment_type = %s", 'famnb_comment' ) );
+
+/**
  * 2. DROP CUSTOM DATABASE TABLES (Workspaces and Roles)
  */
 foreach ( array( 'famnb_workspaces', 'famnb_workspace_members', 'fn_workspaces', 'fn_workspace_members' ) as $famnb_table ) {

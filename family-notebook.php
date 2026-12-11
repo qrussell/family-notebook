@@ -234,6 +234,7 @@ function famnb_forbidden( $message = '' ) {
 require_once FAMNB_PLUGIN_DIR . 'includes/blocks.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/template-packs.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/dates.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/comments.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -308,6 +309,8 @@ function famnb_register_api_endpoints() {
     ]);
     register_rest_route( 'family-notebook/v1', '/export/(?P<id>\d+)', ['methods' => 'GET', 'callback' => 'famnb_api_export_template', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/import', ['methods' => 'POST', 'callback' => 'famnb_api_import_template', 'permission_callback' => 'is_user_logged_in']);
+    register_rest_route( 'family-notebook/v1', '/notes/(?P<id>\d+)/comments', [['methods' => 'GET', 'callback' => 'famnb_api_get_comments', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'famnb_api_add_comment', 'permission_callback' => 'is_user_logged_in']]);
+    register_rest_route( 'family-notebook/v1', '/comments/(?P<id>\d+)', [['methods' => 'PUT', 'callback' => 'famnb_api_edit_comment', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'DELETE', 'callback' => 'famnb_api_delete_comment', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'family-notebook/v1', '/upcoming', ['methods' => 'GET', 'callback' => 'famnb_api_upcoming', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/templates', [['methods' => 'GET', 'callback' => 'famnb_api_get_templates', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'famnb_api_save_template', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'family-notebook/v1', '/search', ['methods' => 'GET', 'callback' => 'famnb_api_search', 'permission_callback' => 'is_user_logged_in']);
@@ -442,7 +445,7 @@ function famnb_api_get_notes($request) {
     if ( ! famnb_is_user_authorized_for_workspace( $ws ) ) return famnb_forbidden( __('Unauthorized', 'family-notebook') );
     $query = new WP_Query(['post_type' => 'famnb_note_page', 'posts_per_page' => -1, 'post_status' => 'publish', 'meta_query' => [['key' => '_famnb_workspace_id', 'value' => $ws]]]);
     $items = [];
-    foreach($query->posts as $p) $items[] = ['id' => $p->ID, 'title' => $p->post_title, 'parent_id' => $p->post_parent];
+    foreach($query->posts as $p) $items[] = ['id' => $p->ID, 'title' => $p->post_title, 'parent_id' => $p->post_parent, 'comments' => (int) $p->comment_count];
     return rest_ensure_response($items);
 }
 

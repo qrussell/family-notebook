@@ -221,6 +221,32 @@ a.fn-org-name:hover { text-decoration: underline; }
 .fn-has-badge { position: relative; }
 .fn-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 800; margin-left: 4px; }
 .fn-icon-btn .fn-badge { position: absolute; top: 2px; right: 0; margin: 0; }
+.fn-comments { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--fn-line, #e2e8f0); }
+.fn-comments-title { margin: 0 0 12px; font-size: 17px; color: #0f172a; }
+.fn-comment-list { list-style: none; margin: 0 0 12px !important; padding: 0 !important; display: flex; flex-direction: column; gap: 14px; }
+.fn-comment { display: flex; gap: 10px; align-items: flex-start; }
+.fn-comment.is-for-me .fn-comment-body { background: #fffbeb; border-color: #fcd34d; }
+.fn-avatar { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--fn-accent, #0284c7); color: var(--fn-accent-text, #fff); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+.fn-comment-body { flex: 1; min-width: 0; background: #f8fafc; border: 1px solid #eef2f7; border-radius: 12px; padding: 8px 12px; }
+.fn-comment-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; font-size: 14px; }
+.fn-comment-meta { color: #64748b; font-size: 13px; }
+.fn-comment-page { border: none; background: #e2e8f0; color: #334155; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.fn-comment-text { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; color: #0f172a; }
+.fn-comment-actions { display: flex; gap: 12px; margin-top: 4px; }
+.fn-comment-actions button { border: none; background: none; padding: 0; color: #64748b; font-size: 13px; font-weight: 600; cursor: pointer; }
+.fn-comment-actions button:hover { color: #0f172a; text-decoration: underline; }
+.fn-mention { color: var(--fn-accent, #0284c7); font-weight: 700; }
+.fn-comment-form { display: flex; gap: 8px; align-items: flex-end; }
+.fn-comment-form .fn-mention-wrap { flex: 1; }
+.fn-mention-wrap { position: relative; }
+.fn-comment-input { resize: vertical; min-height: 44px; font-family: inherit; }
+.fn-mention-menu { position: absolute; left: 0; bottom: 100%; margin: 0 0 4px !important; padding: 4px !important; list-style: none; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 8px 24px rgba(15,23,42,.14); min-width: 220px; z-index: 30; }
+.fn-mention-menu button { display: flex; align-items: center; gap: 8px; width: 100%; border: none; background: none; padding: 6px 8px; border-radius: 8px; text-align: left; cursor: pointer; font-size: 14px; color: #0f172a; }
+.fn-mention-menu button.is-active, .fn-mention-menu button:hover { background: #f1f5f9; }
+.fn-mention-menu .fn-avatar { width: 24px; height: 24px; font-size: 10px; }
+.fn-comment-edit { margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+.fn-row-comments { flex-shrink: 0; color: #64748b; font-size: 13px; font-weight: 600; margin-right: 4px; }
+.fn-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(1px,1px,1px,1px); white-space: nowrap; }
 .fn-add-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
 .fn-add-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #0f172a; font-size: 14px; font-weight: 600; cursor: pointer; }
 .fn-add-tile:hover { border-color: var(--fn-accent, #0284c7); background: #f8fafc; }
