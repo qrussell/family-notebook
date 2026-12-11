@@ -261,6 +261,32 @@ a.fn-org-name:hover { text-decoration: underline; }
 .fn-qr { border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
 .fn-link-btn { border: none; background: none; padding: 0; color: var(--fn-accent, #0284c7); font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: underline; }
 .fn-join-hint { margin: 14px 0 0; text-align: center; }
+.fn-wiz { max-width: 640px; margin: 8px auto 24px; background: #fff; border: 1px solid var(--fn-line, #e2e8f0); border-radius: 18px; padding: 24px; box-shadow: 0 10px 30px -18px rgba(15,23,42,.4); }
+.fn-wiz h2 { margin: 0 0 8px; font-size: 22px; color: var(--fn-ink, #0f172a); }
+.fn-wiz-hero { font-size: 44px; line-height: 1; margin-bottom: 10px; }
+.fn-wiz-lead { color: #475569; font-size: 15px; margin: 0 0 16px; }
+.fn-wiz-choices { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 8px; }
+.fn-wiz-choices .fn-btn { flex: 1 1 200px; }
+.fn-wiz-skip { display: inline-block; margin-top: 10px; font-size: 14px; }
+.fn-wiz-steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 18px; font-size: 13px; color: #64748b; }
+.fn-wiz-steps li { display: flex; align-items: center; gap: 6px; flex: 1; }
+.fn-wiz-steps li.is-now { color: var(--fn-ink, #0f172a); font-weight: 700; }
+.fn-wiz-dot { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #e2e8f0; font-size: 12px; flex: none; }
+.fn-wiz-steps li.is-now .fn-wiz-dot { background: var(--fn-accent, #0284c7); color: #fff; }
+.fn-wiz-steps li.is-done .fn-wiz-dot { background: #16a34a; color: #fff; }
+.fn-wiz-preview { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; color: #fff; font-size: 18px; font-weight: 700; margin-bottom: 14px; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.fn-wiz-swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fn-swatch { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; }
+.fn-swatch.is-on { box-shadow: 0 0 0 3px var(--fn-ink, #0f172a); }
+.fn-swatch-picker { width: 40px; height: 36px; padding: 0; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; cursor: pointer; }
+.fn-wiz-tpls { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.fn-wiz-tpl { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--fn-line, #e2e8f0); border-radius: 12px; cursor: pointer; background: #fff; }
+.fn-wiz-tpl.is-on { border-color: var(--fn-accent, #0284c7); background: #f0f9ff; }
+.fn-wiz-tpl input { margin-top: 4px; }
+.fn-wiz-tpl-icon { font-size: 22px; line-height: 1.2; }
+.fn-wiz-tpl-text { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #475569; }
+.fn-wiz-tpl-text strong { font-size: 15px; color: var(--fn-ink, #0f172a); }
+@media (max-width: 600px) { .fn-wiz { padding: 18px 16px; border-radius: 14px; } .fn-wiz-steps { font-size: 12px; } }
 .fn-logo { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 14px; overflow: hidden; line-height: 1; }
 .fn-logo-img { object-fit: cover; background: #fff; }
 .fn-logo-emoji { background: var(--fn-soft, #f8fafc); border: 1px solid var(--fn-line, #e2e8f0); }

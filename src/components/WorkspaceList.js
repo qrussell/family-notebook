@@ -23,7 +23,7 @@ const getContrastTextColor = (hexColor) => {
     return luminance > 0.5 ? '#0f172a' : '#ffffff';
 };
 
-const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined }) => {
+const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, onStartWizard }) => {
     const [isCreating, setIsCreating] = useState(false);
     const [isJoining, setIsJoining] = useState(false);
     const [newName, setNewName] = useState('');
@@ -76,6 +76,9 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined }) =>
             </div>
 
             <p className="fn-join-hint"><button type="button" className="fn-link-btn" onClick={() => setIsJoining(true)}>{__('Have a code? Join a workspace', 'family-notebook')}</button></p>
+            {onStartWizard && workspaces && workspaces.length === 0 && (
+                <p className="fn-join-hint"><button type="button" className="fn-link-btn" onClick={onStartWizard}>{__('Use guided setup', 'family-notebook')}</button></p>
+            )}
             {isJoining && <JoinWithCode onClose={() => setIsJoining(false)} onJoined={(r) => { setIsJoining(false); onJoined(r); }} />}
 
             {isCreating && (
