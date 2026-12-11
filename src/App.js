@@ -207,6 +207,7 @@ const App = () => {
                             workspaces={workspaces} 
                             onSelect={(workspace) => navigate({ ws: String(workspace.id) })} 
                             onCreateWorkspace={handleCreateWorkspace}
+                            onJoined={(r) => apiFetch({ path: '/family-notebook/v1/workspaces' }).then((data) => { setWorkspaces(data); navigate({ ws: String(r.workspace_id) }); })}
                         />
                     </div>
                 )

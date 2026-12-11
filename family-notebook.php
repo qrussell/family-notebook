@@ -236,6 +236,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/template-packs.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/dates.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/comments.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/email-alerts.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/invites.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -314,6 +315,9 @@ function famnb_register_api_endpoints() {
     register_rest_route( 'family-notebook/v1', '/notes/(?P<id>\d+)/comments', [['methods' => 'GET', 'callback' => 'famnb_api_get_comments', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'famnb_api_add_comment', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'family-notebook/v1', '/comments/(?P<id>\d+)', [['methods' => 'PUT', 'callback' => 'famnb_api_edit_comment', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'DELETE', 'callback' => 'famnb_api_delete_comment', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'family-notebook/v1', '/me/email-prefs', [['methods' => 'GET', 'callback' => 'famnb_api_get_email_prefs', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'PUT', 'callback' => 'famnb_api_save_email_prefs', 'permission_callback' => 'is_user_logged_in']]);
+    register_rest_route( 'family-notebook/v1', '/workspaces/(?P<id>\d+)/invite', [['methods' => 'GET', 'callback' => 'famnb_api_get_invite', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'PUT', 'callback' => 'famnb_api_save_invite', 'permission_callback' => 'is_user_logged_in']]);
+    register_rest_route( 'family-notebook/v1', '/workspaces/(?P<id>\d+)/invite/reset', ['methods' => 'POST', 'callback' => 'famnb_api_reset_invite', 'permission_callback' => 'is_user_logged_in']);
+    register_rest_route( 'family-notebook/v1', '/join', ['methods' => 'POST', 'callback' => 'famnb_api_join', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/upcoming', ['methods' => 'GET', 'callback' => 'famnb_api_upcoming', 'permission_callback' => 'is_user_logged_in']);
     register_rest_route( 'family-notebook/v1', '/templates', [['methods' => 'GET', 'callback' => 'famnb_api_get_templates', 'permission_callback' => 'is_user_logged_in'], ['methods' => 'POST', 'callback' => 'famnb_api_save_template', 'permission_callback' => 'is_user_logged_in']]);
     register_rest_route( 'family-notebook/v1', '/search', ['methods' => 'GET', 'callback' => 'famnb_api_search', 'permission_callback' => 'is_user_logged_in']);
@@ -1182,22 +1186,8 @@ function famnb_process_pending_join_code($user_login, $user) {
     // fn_pending_join_code: set by version 1.1.x before an upgrade.
     $cookie = isset( $_COOKIE['famnb_pending_join_code'] ) ? 'famnb_pending_join_code' : ( isset( $_COOKIE['fn_pending_join_code'] ) ? 'fn_pending_join_code' : '' );
     if ( '' !== $cookie ) {
-        global $wpdb;
-        $join_code = sanitize_text_field( wp_unslash( $_COOKIE[ $cookie ] ) );
-        $workspace_id = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$wpdb->prefix}famnb_workspaces WHERE join_code = %s", $join_code));
-        
-        if ($workspace_id) {
-            $table_members = $wpdb->prefix . 'famnb_workspace_members';
-            $existing = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE workspace_id = %d AND user_id = %d", $table_members, $workspace_id, $user->ID));
-            
-            if ($existing == 0) {
-                $wpdb->insert($table_members, [
-                    'workspace_id' => $workspace_id,
-                    'user_id'      => $user->ID,
-                    'app_role'     => 'viewer'
-                ]);
-            }
-        }
+        // Joins with the role the workspace gives link joiners (Viewer unless an organizer chose User).
+        famnb_join_workspace_by_code( $user->ID, sanitize_text_field( wp_unslash( $_COOKIE[ $cookie ] ) ) );
         setcookie( $cookie, '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN );
     }
 }

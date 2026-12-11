@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import { Sheet, Icon } from './ui';
+import { JoinWithCode } from './Invite';
 
 // Helper function to safely format ANY database color string
 const formatColorForPicker = (hexColor) => {
@@ -21,8 +22,9 @@ const getContrastTextColor = (hexColor) => {
     return luminance > 0.5 ? '#0f172a' : '#ffffff';
 };
 
-const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace }) => {
+const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined }) => {
     const [isCreating, setIsCreating] = useState(false);
+    const [isJoining, setIsJoining] = useState(false);
     const [newName, setNewName] = useState('');
     const [newColor, setNewColor] = useState('#0284c7');
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -68,6 +70,9 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace }) => {
                     {Icon.plus(20)} {__('New Workspace', 'family-notebook')}
                 </button>
             </div>
+
+            <p className="fn-join-hint"><button type="button" className="fn-link-btn" onClick={() => setIsJoining(true)}>{__('Have a code? Join a workspace', 'family-notebook')}</button></p>
+            {isJoining && <JoinWithCode onClose={() => setIsJoining(false)} onJoined={(r) => { setIsJoining(false); onJoined(r); }} />}
 
             {isCreating && (
                 <Sheet title={__('Create New Workspace', 'family-notebook')} onClose={() => setIsCreating(false)}>
