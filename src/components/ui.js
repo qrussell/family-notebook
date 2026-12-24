@@ -541,7 +541,7 @@ td.is-number .fn-cell-input { text-align: right; min-width: 70px; }
 .fn-action-row:active { background: #f8fafc; }
 .fn-action-row.is-danger, .fn-menu-item.is-danger { color: #dc2626; }
 .fn-menu-wrap { position: relative; display: inline-flex; }
-.fn-menu { position: absolute; top: calc(100% + 6px); z-index: 1000; min-width: 210px; padding: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 16px 36px -12px rgba(15,23,42,.35); animation: fnPop .14s ease-out; color: #0f172a; }
+.fn-menu { position: absolute; top: calc(100% + 6px); z-index: 1000; min-width: 210px; padding: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 16px 36px -12px rgba(15,23,42,.35); animation: fnPop .14s ease-out; color: #0f172a; max-height: min(70vh, 480px); overflow-y: auto; overscroll-behavior: contain; }
 .fn-menu-right { right: 0; } .fn-menu-left { left: 0; }
 .fn-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: none; background: none; border-radius: 8px; font-size: 14px; color: #0f172a; text-align: left; cursor: pointer; white-space: nowrap; }
 .fn-menu-item:hover { background: #f1f5f9; }
