@@ -1012,6 +1012,7 @@ function famnb_register_plugin_settings() {
     register_setting( 'famnb_settings_group', 'famnb_email_alerts', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '1' ] );
     register_setting( 'famnb_settings_group', 'famnb_media_quota_mb', [ 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => 500 ] );
     register_setting( 'famnb_settings_group', 'famnb_media_file_mb', [ 'type' => 'integer', 'sanitize_callback' => function ( $v ) { return max( 1, min( 200, absint( $v ) ) ); }, 'default' => 15 ] );
+    register_setting( 'famnb_settings_group', 'famnb_delete_data', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '0' ] );
     register_setting( 'famnb_settings_group', 'famnb_offline_notice', [ 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ] );
     register_setting( 'famnb_settings_group', 'famnb_app_name', [ 'type' => 'string', 'sanitize_callback' => 'famnb_sanitize_app_name', 'default' => '' ] );
     register_setting( 'famnb_settings_group', 'famnb_app_icon_id', [ 'type' => 'integer', 'sanitize_callback' => 'famnb_sanitize_app_icon', 'default' => 0 ] );
@@ -1133,6 +1134,15 @@ function famnb_render_admin_settings() {
                         &nbsp; <label><?php esc_html_e('Largest file (MB):', 'family-notebook'); ?>
                             <input type="number" min="1" max="200" step="1" name="famnb_media_file_mb" value="<?php echo esc_attr( (int) get_option( 'famnb_media_file_mb', 15 ) ); ?>" class="small-text" /></label>
                         <p class="description"><?php esc_html_e('Photos are shrunk on the person\'s device before upload. Files are stored in a private folder in uploads, never in the Media Library, and are shown only to members of their workspace. Use 0 for no storage limit. Files that no note uses any more are deleted after 30 days.', 'family-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row"><?php esc_html_e('When the plugin is deleted', 'family-notebook'); ?></th>
+                    <td>
+                        <input type="hidden" name="famnb_delete_data" value="0" />
+                        <label><input type="checkbox" name="famnb_delete_data" value="1" <?php checked( '1', get_option( 'famnb_delete_data', '0' ) ); ?> />
+                            <?php esc_html_e('Delete all notebook data too', 'family-notebook'); ?></label>
+                        <p class="description"><?php esc_html_e('Off (recommended): deleting the plugin keeps every workspace, note, photo, file and setting, so installing it again brings everything back. On: deleting the plugin removes all of it for good. People keep their WordPress accounts either way. Export a backup first if you might want it later.', 'family-notebook'); ?></p>
                     </td>
                 </tr>
                 <tr valign="top">

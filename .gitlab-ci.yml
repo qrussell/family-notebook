@@ -82,6 +82,7 @@ site-tests:
     - python3 tests/site/trash_test.py
     - node tests/site/trash_ui.js
     - python3 tests/site/backup_test.py
+    - python3 tests/site/uninstall_test.py
     - node tests/site/theme_check.js
 
 # Theme compatibility: the app, its settings page and the Divi Builder on a throwaway
