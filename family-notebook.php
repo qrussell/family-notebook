@@ -300,6 +300,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/trash.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/backup.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/invite-signup.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/sign-in.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/app-page.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -1100,7 +1101,9 @@ function famnb_render_admin_settings() {
     <div class="wrap">
         <h1><?php esc_html_e('Family Notebook Administration', 'family-notebook'); ?></h1>
         <p><?php esc_html_e('Global settings management for the Family Notebook application.', 'family-notebook'); ?></p>
-        
+
+        <?php famnb_render_app_page_box(); ?>
+
         <form method="post" action="options.php">
             <?php 
                 settings_fields( 'famnb_settings_group' ); 
@@ -1133,7 +1136,7 @@ function famnb_render_admin_settings() {
                         <input type="url" name="famnb_app_login_url" value="<?php echo esc_attr( get_option('famnb_app_login_url', site_url()) ); ?>" style="width: 100%; max-width: 400px;" />
                         <p class="description"><?php
                         /* translators: %s: the [family_notebook_app] shortcode */
-                        echo sprintf(esc_html__('The URL where your %s shortcode is located.', 'family-notebook'), '<code>[family_notebook_app]</code>'); ?></p>
+                        echo sprintf(esc_html__('The address of the page with the %s shortcode. Sign-in links, invitations and emails point here. The Notebook page box above fills it in for you.', 'family-notebook'), '<code>[family_notebook_app]</code>'); ?></p>
                     </td>
                 </tr>
                 <tr valign="top">
