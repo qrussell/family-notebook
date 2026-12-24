@@ -86,6 +86,7 @@ site-tests:
     - node tests/site/contributor_ui.js
     - python3 tests/site/todos_test.py
     - node tests/site/todos_ui.js
+    - python3 tests/site/invite_signup_test.py
     - python3 tests/site/uninstall_test.py
     - node tests/site/theme_check.js
 

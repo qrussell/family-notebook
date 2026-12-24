@@ -298,6 +298,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/media.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/hardening.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/trash.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/backup.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/invite-signup.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -921,8 +922,10 @@ function famnb_api_add_workspace_user($request) {
     add_filter( 'wp_mail_content_type', 'famnb_set_html_mail_content_type' );
 
     if (!$u) {
-        $invite_link = add_query_arg('famnb_join', $workspace->join_code, $login_url);
-        
+        // A single-use invitation for this email (includes/invite-signup.php): the person
+        // can create their account from it even when the site's registration is closed.
+        $invite_link = famnb_invite_url( famnb_create_invite( $ws, $email, $requested_role, get_current_user_id() ) );
+
         /* translators: %s: workspace name */
         $invited_line = sprintf(esc_html__("Someone has invited you to join the workspace %s.", 'family-notebook'), "<strong>" . esc_html($workspace_name) . "</strong>");
         $message = "
@@ -930,8 +933,9 @@ function famnb_api_add_workspace_user($request) {
             <body style='font-family: sans-serif; color: #334155;'>
                 <h2>" . esc_html__("You've been invited to Family Notebook!", 'family-notebook') . "</h2>
                 <p>" . $invited_line . "</p>
-                <p>" . esc_html__("To accept this invitation, please create a free account by clicking the link below:", 'family-notebook') . "</p>
+                <p>" . esc_html__("To accept this invitation, create your free account with the link below:", 'family-notebook') . "</p>
                 <p><br><a href='" . esc_url($invite_link) . "' style='background:#10b981; color:#fff; padding:10px 20px; text-decoration:none; border-radius:4px; display:inline-block;'>" . esc_html__("Create Account & Join", 'family-notebook') . "</a><br><br></p>
+                <p style='font-size:13px; color:#64748b;'>" . esc_html( sprintf( /* translators: %d: number of days */ __("This link works once and expires in %d days. If you weren't expecting it, you can ignore this email.", 'family-notebook'), FAMNB_INVITE_DAYS ) ) . "</p>
                 <p>" . esc_html__("Best regards,", 'family-notebook') . "<br>" . esc_html__("The Family Notebook Team", 'family-notebook') . "</p>
             </body>
             </html>
@@ -1612,6 +1616,12 @@ add_shortcode( 'family_notebook_app', 'famnb_render_app_shortcode' );
 function famnb_render_app_shortcode() {
     if ( famnb_in_page_builder() ) {
         return '<div class="famnb-builder-placeholder" style="padding: 32px 20px; border: 2px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; color: #475569; text-align: center; font-family: sans-serif;"><strong style="display: block; font-size: 18px; color: #1e293b; margin-bottom: 6px;">' . esc_html( famnb_app_name() ) . '</strong>' . esc_html__( 'The app shows here when you view the page.', 'family-notebook' ) . '</div>';
+    }
+
+    // An invitation link: create an account, sign in, or accept (includes/invite-signup.php).
+    $famnb_invite_card = famnb_render_invite_card();
+    if ( '' !== $famnb_invite_card ) {
+        return $famnb_invite_card;
     }
 
     if ( ! is_user_logged_in() ) {

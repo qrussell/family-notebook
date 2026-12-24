@@ -19,6 +19,7 @@ every merge request and on `main`.
 | `contributor_ui.js` | Browser checks for the same: boxes enabled, no Edit Layout or + button, a tick saves and survives a reload, the role shows on the workspace list. |
 | `todos_test.py` | Checklist to-dos (1.4.0): person and due date are cleaned; open ones show in Upcoming with who they are for; Contributors tick but can't change them; reminder emails go to the person named, everyone when nobody is or they left. |
 | `todos_ui.js` | Browser checks for the same: set Who and Due in Edit Layout, the item shows them, the person sees it on a phone and in Upcoming as For you, and ticks it off. |
+| `invite_signup_test.py` | Invitations by email (1.3.2): a single-use, 14-day link (only its hash stored) lets a new person create their account while registration is closed, as a Subscriber with the invited role; an existing account signs in or taps Accept; used, expired, wrong and deleted-workspace links are refused. |
 | `uninstall_test.py` | Deleting the plugin (1.4.0), on a throwaway copy of the site: with *Delete all notebook data too* off (default) workspaces, notes, files and settings stay and only the scheduled jobs stop (one-off comment alerts too); with it on, everything goes. |
 | `install.php`, `setup.php`, `wp-config.php`, `router.php`, `mail-log.php` | Pieces of the site. `mail-log.php` writes emails to `wp-content/mail.log` instead of sending them. |
 
