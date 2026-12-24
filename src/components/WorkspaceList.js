@@ -2,6 +2,7 @@ import { __ } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import { Sheet, Icon } from './ui';
 import { JoinWithCode } from './Invite';
+import { RecentlyDeleted } from './Trash';
 import { WorkspaceLogo } from './WorkspaceCard';
 
 // Helper function to safely format ANY database color string
@@ -74,6 +75,8 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, onSt
                     {Icon.plus(20)} {__('New Workspace', 'family-notebook')}
                 </button>
             </div>
+
+            <RecentlyDeleted />
 
             <p className="fn-join-hint"><button type="button" className="fn-link-btn" onClick={() => setIsJoining(true)}>{__('Have a code? Join a workspace', 'family-notebook')}</button></p>
             {onStartWizard && workspaces && workspaces.length === 0 && (
