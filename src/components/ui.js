@@ -18,6 +18,8 @@ export const Icon = {
     plus: (s) => svg(<><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></>, s),
     users: (s) => svg(<><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></>, s),
     search: (s) => svg(<><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></>, s),
+    home: (s) => svg(<><path d="M3 11l9-8 9 8" /><path d="M5 10v10h5v-6h4v6h5V10" /></>, s),
+    user: (s) => svg(<><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></>, s),
     grid: (s) => svg(<><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>, s),
 };
 
@@ -91,7 +93,7 @@ export const Sheet = ({ title, onClose, children, wide = false, className = '' }
  * a bottom sheet with large rows on phones.
  * items: [{ label, icon, onClick, danger, hidden }]
  */
-export const ActionMenu = ({ items, label, isMobile, buttonClass = 'fn-icon-btn', align = 'right', title }) => {
+export const ActionMenu = ({ items, label, isMobile, buttonClass = 'fn-icon-btn', align = 'right', title, trigger = null }) => {
     const [open, setOpen] = useState(false);
     const wrapRef = useRef(null);
     const visible = items.filter((i) => i && !i.hidden);
@@ -116,7 +118,7 @@ export const ActionMenu = ({ items, label, isMobile, buttonClass = 'fn-icon-btn'
     return (
         <div className="fn-menu-wrap" ref={wrapRef} onClick={(e) => e.stopPropagation()}>
             <button type="button" className={buttonClass} aria-haspopup="menu" aria-expanded={open} aria-label={label || __('More actions', 'family-notebook')} title={label || __('More actions', 'family-notebook')} onClick={() => setOpen(!open)}>
-                {Icon.more(20)}
+                {trigger || Icon.more(20)}
             </button>
             {open && !isMobile && (
                 <div className={`fn-menu fn-menu-${align}`} role="menu">

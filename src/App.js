@@ -240,6 +240,7 @@ const App = () => {
                     <WorkspaceView 
                         key={activeWorkspace.id}
                         workspace={activeWorkspace} 
+                        workspaces={workspaces}
                         onBack={() => navigate({})} 
                         onWorkspaceChange={(patch) => setWorkspaces(list => list.map(w => String(w.id) === String(patch.id) ? { ...w, ...patch } : w))}
                     />
