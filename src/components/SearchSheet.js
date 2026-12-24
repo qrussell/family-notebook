@@ -27,7 +27,7 @@ const SearchSheet = ({ workspaceId, folders, onOpen, onClose }) => {
 
     useEffect(() => {
         const q = query.trim();
-        if (q.length < 2) { setResults(null); setError(''); return undefined; }
+        if (q.length < 2) { seq.current += 1; setResults(null); setError(''); setBusy(false); return undefined; } // ++seq: ignore a reply still on its way
         const t = setTimeout(() => {
             const mine = ++seq.current;
             setBusy(true);
@@ -85,7 +85,7 @@ export const SearchButton = ({ onClick, isMobile }) => (
     isMobile ? (
         <button type="button" className="fn-icon-btn" onClick={onClick} aria-label={__('Search', 'family-notebook')} title={__('Search', 'family-notebook')}>{Icon.search(20)}</button>
     ) : (
-        <button type="button" className="fn-appbar-btn" onClick={onClick} title={__('Search this workspace', 'family-notebook')}>{Icon.search(18)} {__('Search', 'family-notebook')}</button>
+        <button type="button" className="fn-appbar-btn" onClick={onClick} title={__('Search this workspace', 'family-notebook')} aria-label={__('Search this workspace', 'family-notebook')}>{Icon.search(18)} <span className="fn-appbar-btn-label">{__('Search', 'family-notebook')}</span></button>
     )
 );
 

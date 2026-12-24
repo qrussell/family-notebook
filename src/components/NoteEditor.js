@@ -113,6 +113,17 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
         };
     }, [noteId, isEditMode, isMergeMode]);
 
+    // A search result for this note, while it is already open: switch to the page that matched.
+    useEffect(() => {
+        const onOpenPage = (e) => {
+            if (!e.detail || e.detail.noteId !== Number(noteId)) return;
+            const page = takePendingPage(Number(noteId));
+            if (page && tabsRef.current.some(t => t.id === page)) setActiveTabId(page);
+        };
+        window.addEventListener('famnb-open-page', onOpenPage);
+        return () => window.removeEventListener('famnb-open-page', onOpenPage);
+    }, [noteId]);
+
     // --- SMART POLLING SYNC ---
     // Other people's changes are shown quietly while this note is being viewed.
     useEffect(() => {
@@ -579,7 +590,7 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                                 const def = getBlockType(block.type);
                                 if (!def) return <UnknownBlock block={block} />;
                                 const BlockComponent = def.Component;
-                                return <BlockComponent block={block} updateBlock={updateBlock} isEditMode={isEditMode} canEdit={canEdit} workspaceId={workspaceId} noteId={noteId} workspaceName={workspaceName} noteTitle={title} availableCategories={availableCategories} />;
+                                return <BlockComponent block={block} updateBlock={updateBlock} isEditMode={isEditMode} canEdit={canEdit} canTick={canEdit} workspaceId={workspaceId} noteId={noteId} workspaceName={workspaceName} noteTitle={title} availableCategories={availableCategories} />;
                             })()}
 
                             {isEditMode && canEdit && (

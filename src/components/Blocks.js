@@ -2,16 +2,61 @@ import { __ } from '@wordpress/i18n';
 import { useRef, useEffect, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 
+// Categories in the order they first appear in the list (the author's order); items with no
+// category come last. Used for display and the edit-mode suggestions (they were sorted A to Z,
+// which put "Moving day" before "One week before").
+export const categoryOrder = (list) => {
+    const seen = [];
+    let blank = false;
+    list.forEach((x) => {
+        const cat = (x.category || '').trim();
+        if (cat === '') blank = true;
+        else if (!seen.includes(cat)) seen.push(cat);
+    });
+    return blank ? [...seen, ''] : seen;
+};
+
+// Moves every entry of one category up or down past the next category, keeping the entries'
+// own order. Returns a new list.
+export const moveCategory = (list, cat, dir) => {
+    const order = categoryOrder(list).filter(c => c !== '');
+    const i = order.indexOf(cat);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= order.length) return list;
+    [order[i], order[j]] = [order[j], order[i]];
+    const byCat = (c) => list.filter(x => (x.category || '').trim() === c);
+    return [...order.flatMap(byCat), ...byCat('')];
+};
+
+// Edit Layout: the block's categories with up and down buttons.
+const CategoryOrder = ({ list, onChange }) => {
+    const cats = categoryOrder(list).filter(c => c !== '');
+    if (cats.length < 2) return null;
+    const btn = { border: '1px solid #cbd5e1', background: 'white', borderRadius: '4px', width: '28px', height: '28px', cursor: 'pointer', color: '#475569', padding: 0 };
+    return (
+        <div className="fn-cat-order" style={{ marginBottom: '15px', padding: '10px', background: 'white', border: '1px solid #e2e8f0', borderRadius: '6px' }}>
+            <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#64748b', marginBottom: '6px' }}>{__('Category order', 'family-notebook')}</div>
+            {cats.map((cat, i) => (
+                <div key={cat} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '3px 0' }}>
+                    <span style={{ flex: 1, fontSize: '14px', color: '#334155' }}>{cat}</span>
+                    <button type="button" style={btn} disabled={i === 0} onClick={() => onChange(moveCategory(list, cat, -1))}
+                        aria-label={__('Move up', 'family-notebook') + ': ' + cat} title={__('Move up', 'family-notebook')}>↑</button>
+                    <button type="button" style={btn} disabled={i === cats.length - 1} onClick={() => onChange(moveCategory(list, cat, 1))}
+                        aria-label={__('Move down', 'family-notebook') + ': ' + cat} title={__('Move down', 'family-notebook')}>↓</button>
+                </div>
+            ))}
+        </div>
+    );
+};
+
 // -----------------------------
 // 1. CHECKLIST BLOCK
 // -----------------------------
-export const ChecklistBlock = ({ block, updateBlock, isEditMode }) => {
+export const ChecklistBlock = ({ block, updateBlock, isEditMode, canTick = true }) => {
     const [focusedCatId, setFocusedCatId] = useState(null);
     const items = block.items || [];
 
-    const blockCategories = [...new Set(
-        items.map(i => i.category).filter(cat => cat && cat.trim() !== '')
-    )].sort();
+    const blockCategories = categoryOrder(items).filter(c => c !== '');
     const inputRefs = useRef([]);
     const [nextFocusIndex, setNextFocusIndex] = useState(null);
 
@@ -45,6 +90,7 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode }) => {
     };
 
     const handleToggleItem = (itemId, currentCompleted) => {
+        if (!canTick) return; // Viewers: their ticks would never be saved.
         const newItems = items.map(item => item.id === itemId ? { ...item, completed: !currentCompleted } : item);
         updateBlock(block.id, { items: newItems }, true);
     };
@@ -74,13 +120,9 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode }) => {
         if (!acc[cat]) acc[cat] = [];
         acc[cat].push(item);
         return acc;
-    }, {});
+    }, Object.create(null));
 
-    const sortedCats = Object.keys(groupedItems).sort((a, b) => {
-        if (a === '') return 1;
-        if (b === '') return -1;
-        return a.localeCompare(b);
-    });
+    const sortedCats = categoryOrder(items);
 
     return (
         <div style={{ border: '1px solid #e2e8f0', borderRadius: '4px', padding: '15px', backgroundColor: '#f8fafc', textAlign: 'left' }}>
@@ -90,11 +132,12 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode }) => {
                 {__('Checklist', 'family-notebook')}
             </h4>
                         
+            {isEditMode && <CategoryOrder list={items} onChange={(newItems) => updateBlock(block.id, { items: newItems })} />}
             {isEditMode ? (
                 items.map((item, index) => (
                     <div key={item.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '15px', paddingBottom: '12px', borderBottom: '1px dashed #e2e8f0' }}>
                         
-                        <input type="checkbox" disabled style={{ transform: 'scale(1.2)', flexShrink: 0, opacity: 0.5, marginTop: '8px' }} />
+                        <input type="checkbox" disabled aria-label={item.text || __('Empty item', 'family-notebook')} style={{ transform: 'scale(1.2)', flexShrink: 0, opacity: 0.5, marginTop: '8px' }} />
                         
                         <div style={{ display: 'flex', flexDirection: 'column', flex: 1, gap: '6px' }}>
                             <input 
@@ -158,7 +201,7 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode }) => {
                         )}
                         {groupedItems[cat].map(item => (
                             <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', opacity: item.completed ? 0.6 : 1 }}>
-                                <input type="checkbox" checked={item.completed} onChange={() => handleToggleItem(item.id, item.completed)} style={{ transform: 'scale(1.2)', cursor: 'pointer', flexShrink: 0 }} />
+                                <input type="checkbox" checked={item.completed} disabled={!canTick} aria-label={item.text || __('Empty item', 'family-notebook')} onChange={() => handleToggleItem(item.id, item.completed)} style={{ transform: 'scale(1.2)', cursor: canTick ? 'pointer' : 'default', flexShrink: 0 }} />
                                 <span style={{ flex: 1, textAlign: 'left', fontSize: '16px', textDecoration: item.completed ? 'line-through' : 'none', color: '#334155' }}>
                                     {item.text || __('Empty item', 'family-notebook')}
                                 </span>
@@ -180,16 +223,14 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode }) => {
 // -----------------------------
 // 2. CHORE CHART BLOCK
 // -----------------------------
-export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
+export const ChoreChartBlock = ({ block, updateBlock, isEditMode, canTick = true }) => {
     const [focusedCatId, setFocusedCatId] = useState(null);
     const inputRefs = useRef({}); 
     
     const rows = block.rows || [];
     const daysOfWeek = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-    const blockCategories = [...new Set(
-        rows.map(r => r.category).filter(cat => cat && cat.trim() !== '')
-    )].sort();
+    const blockCategories = categoryOrder(rows).filter(c => c !== '');
 
     const handleAddRow = (inheritedCategory = '') => {
         const newRowId = `row_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
@@ -209,6 +250,7 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
     };
 
     const handleToggleDay = (rowId, dayIndex) => {
+        if (!canTick) return;
         updateBlock(block.id, {
             rows: rows.map(r => {
                 if (r.id === rowId) {
@@ -234,17 +276,13 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
     };
 
     const groupedRows = rows.reduce((acc, row) => {
-        const cat = row.category || '';
+        const cat = (row.category || '').trim();
         if (!acc[cat]) acc[cat] = [];
         acc[cat].push(row);
         return acc;
-    }, {});
+    }, Object.create(null));
 
-    const sortedCats = Object.keys(groupedRows).sort((a, b) => {
-        if (a === '') return 1; 
-        if (b === '') return -1;
-        return a.localeCompare(b);
-    });
+    const sortedCats = categoryOrder(rows);
 
     return (
         <div style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '15px', backgroundColor: '#f8fafc' }}>
@@ -311,6 +349,7 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode }) => {
                 {__('Chore Chart', 'family-notebook')}
             </h4>
 
+            {isEditMode && <CategoryOrder list={rows} onChange={(newRows) => updateBlock(block.id, { rows: newRows })} />}
             {isEditMode ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                     {rows.map(row => (
@@ -477,7 +516,7 @@ export const scaleQty = (qty, multiplier) => {
     return `${scaled}${parsed.rest}`;
 };
 
-export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, noteTitle, canEdit = true }) => {
+export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, noteTitle, canEdit = true, canTick = true }) => {
     const ingredients = block.ingredients || [];
     const instructions = block.instructions || '<p><br></p>';
     const yieldMultiplier = block.yieldMultiplier || 1;
@@ -780,7 +819,9 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
                                     <input 
                                         type="checkbox" 
                                         checked={!!ing.completed} 
-                                        onChange={() => handleUpdateIngredient(ing.id, 'completed', !ing.completed)} 
+                                        disabled={!canTick}
+                                        aria-label={ing.text || __('Ingredient', 'family-notebook')}
+                                        onChange={() => canTick && handleUpdateIngredient(ing.id, 'completed', !ing.completed)} 
                                         style={{ transform: 'scale(1.2)', cursor: 'pointer', marginTop: '4px', flexShrink: 0 }} 
                                     />
                                     <span style={{ fontSize: '16px', color: ing.completed ? '#94a3b8' : '#334155', textDecoration: ing.completed ? 'line-through' : 'none', wordBreak: 'break-word', whiteSpace: 'pre-wrap' }}>

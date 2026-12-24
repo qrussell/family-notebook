@@ -56,6 +56,31 @@ site-version:
   script:
     - bin/check-site-version.sh
 
+# Site tests: REST and browser checks on a throwaway WordPress (tests/site/README.md),
+# on the newest WordPress and on the oldest one Family Notebook supports.
+site-tests:
+  stage: test
+  image: node:22-bookworm
+  needs: []
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  parallel:
+    matrix:
+      - WP_TAG: ["7.2", "6.2"]
+  variables:
+    PLAYWRIGHT_VERSION: "1.63.0"
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq php-cli php-sqlite3 php-gd php-zip php-xml php-mbstring php-curl php-intl python3-requests unzip zip git curl > /dev/null
+    - npm install --prefix /opt/pw --no-save --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}" > /dev/null
+    - /opt/pw/node_modules/.bin/playwright install --with-deps chromium > /dev/null
+    - export NODE_PATH=/opt/pw/node_modules
+  script:
+    - tests/site/setup-site.sh
+    - python3 tests/site/pn_fixes_test.py
+    - node tests/site/pn_fixes_ui.js
+    - node tests/site/theme_check.js
+
 # Theme compatibility: the app, its settings page and the Divi Builder on a throwaway
 # WordPress (SQLite), once on the default theme and once each on Divi 4 and Divi 5
 # (tests/site/theme-matrix.sh). Divi is a paid theme, so it lives in the private project
