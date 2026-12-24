@@ -254,6 +254,10 @@ function famnb_run_daily_emails( $today = '' ) {
 		foreach ( $users as $uid ) {
 			if ( $due && famnb_wants_email( $uid, 'reminders' ) && get_user_meta( $uid, 'famnb_reminders_sent', true ) !== $today ) {
 				foreach ( $due as $d ) {
+					// Something with a person's name on it reminds that person only (while they are a member).
+					if ( $d['assignee'] && (int) $d['assignee'] !== (int) $uid && in_array( (int) $d['assignee'], array_map( 'intval', (array) $users ), true ) ) {
+						continue;
+					}
 					$reminders[ $uid ][] = famnb_reminder_line( $d, $ws_name );
 				}
 			}

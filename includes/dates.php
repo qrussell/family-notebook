@@ -127,6 +127,26 @@ function famnb_note_dates( $content ) {
 							'repeat'     => 'none',
 							'remindDays' => 1,
 							'source'     => 'board',
+							'assignee'   => absint( $item['assignee'] ?? 0 ),
+						),
+						$page
+					);
+				}
+			} elseif ( 'checklist' === $type && ! empty( $block['items'] ) && is_array( $block['items'] ) ) {
+				// Open to-dos with a due date (from Professional Notebook).
+				foreach ( $block['items'] as $item ) {
+					if ( ! is_array( $item ) || empty( $item['due'] ) || ! empty( $item['completed'] ) ) {
+						continue;
+					}
+					$dates[] = array_merge(
+						array(
+							'title'      => (string) ( $item['text'] ?? '' ),
+							'date'       => (string) $item['due'],
+							'time'       => '',
+							'repeat'     => 'none',
+							'remindDays' => 1,
+							'source'     => 'checklist',
+							'assignee'   => absint( $item['assignee'] ?? 0 ),
 						),
 						$page
 					);
@@ -175,7 +195,15 @@ function famnb_api_upcoming( $request ) {
 		$today = current_time( 'Y-m-d' );
 	}
 
-	return rest_ensure_response( array_slice( famnb_workspace_upcoming( $ws_id, $today, $days ), 0, 500 ) );
+	// Names of the people to-dos and cards are for.
+	$names = famnb_workspace_member_names( $ws_id );
+	$out   = array_slice( famnb_workspace_upcoming( $ws_id, $today, $days ), 0, 500 );
+	foreach ( $out as $i => $d ) {
+		$out[ $i ]['who']  = $names[ $d['assignee'] ] ?? '';
+		$out[ $i ]['mine'] = $d['assignee'] > 0 && get_current_user_id() === $d['assignee'];
+		unset( $out[ $i ]['assignee'] );
+	}
+	return rest_ensure_response( $out );
 }
 
 /**
@@ -201,7 +229,7 @@ function famnb_workspace_upcoming( $ws_id, $today, $days ) {
 	);
 	$out = array();
 	foreach ( $notes as $note ) {
-		if ( $note->post_parent <= 0 || ( false === strpos( $note->post_content, '"dates"' ) && false === strpos( $note->post_content, '"board"' ) && false === strpos( $note->post_content, 'fn-date' ) ) ) {
+		if ( $note->post_parent <= 0 || ( false === strpos( $note->post_content, '"dates"' ) && false === strpos( $note->post_content, '"board"' ) && false === strpos( $note->post_content, '"due"' ) && false === strpos( $note->post_content, 'fn-date' ) ) ) {
 			continue;
 		}
 		foreach ( famnb_note_dates( json_decode( $note->post_content, true ) ) as $d ) {
@@ -227,6 +255,7 @@ function famnb_workspace_upcoming( $ws_id, $today, $days ) {
 				'in_days'     => $in,
 				'soon'        => $in <= $d['remindDays'],
 				'source'      => $d['source'],
+				'assignee'    => (int) ( $d['assignee'] ?? 0 ),
 			);
 		}
 	}

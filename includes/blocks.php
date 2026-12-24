@@ -44,6 +44,8 @@ function famnb_block_schemas() {
 					'text'      => 'text',
 					'category'  => 'text',
 					'completed' => 'bool',
+					'assignee'  => 'int',
+					'due'       => 'day',
 				),
 			),
 		),

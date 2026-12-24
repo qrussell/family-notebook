@@ -227,6 +227,11 @@ td.is-number .fn-cell-input { text-align: right; min-width: 70px; }
 .fn-storage-bar { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 6px; }
 .fn-storage-bar span { display: block; height: 100%; background: var(--fn-accent, #0284c7); }
 .fn-photo-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 6px; font-size: 12px; color: #fff; text-align: left; background: linear-gradient(transparent, rgba(0,0,0,.6)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fn-todo-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: #475569; }
+.fn-todo-meta .is-late { color: #b91c1c; font-weight: 700; }
+.fn-todo-fields { display: flex; flex-wrap: wrap; gap: 8px; }
+.fn-todo-fields label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #475569; }
+.fn-todo-fields select, .fn-todo-fields input { max-width: 170px; padding: 4px 8px; border: 1px solid #e2e8f0; border-radius: 4px; background: #fff; color: #334155; font-size: 14px; }
 .fn-album-list, .fn-file-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .fn-album, .fn-file { display: flex; align-items: center; gap: 8px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px 8px; background: #fff; }
 .fn-album a, .fn-file-link { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; color: inherit; text-decoration: none; padding: 4px 2px; }
