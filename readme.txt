@@ -2,9 +2,9 @@
 Contributors: qrussell
 Tags: family, notes, checklist, chores, recipes
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,18 @@ Deactivating keeps your data. Deleting the plugin from the Plugins screen perman
 9. The settings page in the WordPress admin.
 
 == Changelog ==
+
+= 1.3.1 =
+* Fix: The notebook page works on WordPress 6.2 to 6.5 (it was blank).
+* Fix: A note with a very large number no longer saves as empty; date chips stay when non-administrators save.
+* Fix: Checklist and Chore Chart categories keep their written order, with a Category order list in Edit Layout.
+* Fix: Simultaneous edits keep page, block and item order; search shows only current results.
+* Fix: Narrow theme columns keep the app bar menu and + button reachable; no zoom on iPhone fields; Viewers no longer see usable tick boxes.
+* Fix: Offline copies survive a server error; uninstall on SQLite removes all note data.
+* Security: Invite links show a Join card instead of joining on open.
+* Security: The notebook page can't be framed by other sites; private files are no longer cached for a week.
+* Security: Deleted accounts leave every workspace; failed invitation emails give the inviter the link.
+* Security: The sign-in card works with CAPTCHA, login-limit and two-factor plugins.
 
 = 1.3.0 =
 * Feature: Links (with bookmark import), Contacts, Dates with reminders and Upcoming, Table, Board and Meal plan blocks.
