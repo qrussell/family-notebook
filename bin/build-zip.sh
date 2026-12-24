@@ -64,7 +64,7 @@ if [ "$WPORG" = 1 ]; then
     sed -i '/^[ *]*Update URI:/d' "$STAGE/$SLUG.php"
     sed -i '/^\*\*Licenses and updates (/,+1d' "$STAGE/readme.txt"
 else
-    # Licenses and updates from Cielo Cloud's store (Cielo License SDK 1.2.5).
+    # Licenses and updates from Cielo Cloud's store (Cielo License SDK 1.2.6).
     cp -R cielo-license "$STAGE/"
     cp cielo-license.json "$STAGE/"
     [ -f readme.md ] && cp readme.md "$STAGE/"

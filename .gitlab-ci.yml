@@ -93,7 +93,7 @@ theme-compat:
     expire_in: 14 days
 
 # Cielo License integration: the license server's conformance test kit, at the
-# SDK version this plugin ships (1.2.5 = server v1.4.8). check-files.php reads the
+# SDK version this plugin ships (1.2.6 = server v1.4.9 and v1.4.10). check-files.php reads the
 # plugin folder; play-store.php runs it on a throwaway WordPress against a pretend
 # store (no request leaves the job) and ends by running uninstall.php.
 license-kit:
@@ -104,7 +104,7 @@ license-kit:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   variables:
-    CIELO_KIT_TAG: "v1.4.8"
+    CIELO_KIT_TAG: "v1.4.10"
   before_script:
     - apt-get update -qq && apt-get install -y -qq php-cli php-sqlite3 php-gd php-zip php-xml php-mbstring php-curl php-intl unzip zip git curl > /dev/null
   script:
