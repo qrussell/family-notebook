@@ -8,6 +8,7 @@ import UpcomingSheet, { UpcomingButton, useSoonCount } from './UpcomingSheet';
 import { Sheet, ActionMenu, Icon, useIsMobile } from './ui';
 import { TemplateGallery, TemplateField } from './TemplateGallery';
 import EmailPrefs from './EmailPrefs';
+import OtherDevices from './OtherDevices';
 import { TrashSheet, HistorySheet } from './Trash';
 import { InviteLink } from './Invite';
 import { WorkspaceCard } from './WorkspaceCard';
@@ -94,6 +95,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
     // Upcoming dates; the badge counts dates inside their reminder window and refreshes on navigation.
     const [isUpcomingOpen, setIsUpcomingOpen] = useState(false);
     const [isEmailPrefsOpen, setIsEmailPrefsOpen] = useState(false);
+    const [isDevicesOpen, setIsDevicesOpen] = useState(false);
     const [isTrashOpen, setIsTrashOpen] = useState(false);
     const [historyNote, setHistoryNote] = useState(null);
     const [noteReload, setNoteReload] = useState(0);
@@ -461,6 +463,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
         { label: __('Trash', 'family-notebook'), icon: '♻️', onClick: () => setIsTrashOpen(true), hidden: !canEdit },
         { label: __('Workspace Card', 'family-notebook'), icon: '🪪', onClick: () => { if (nav.folder) toWorkspace(); setCardEditRequest(n => n + 1); }, hidden: !canManageUsers },
         { label: __('Email Alerts', 'family-notebook'), icon: '✉️', onClick: () => setIsEmailPrefsOpen(true), hidden: !(window.famnbAppConfig && window.famnbAppConfig.emailAlerts) },
+        { label: __('Signed-in Devices', 'family-notebook'), icon: '🔐', onClick: () => setIsDevicesOpen(true) },
         { label: __('Edit Workspace', 'family-notebook'), icon: '✏️', onClick: () => setIsEditingWorkspace(true), hidden: !isOwner },
         { label: __('Delete Workspace', 'family-notebook'), icon: '🗑️', onClick: deleteWorkspace, danger: true, hidden: !isOwner },
     ];
@@ -655,6 +658,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
             `}</style>
 
             {isEmailPrefsOpen && <EmailPrefs onClose={() => setIsEmailPrefsOpen(false)} />}
+            {isDevicesOpen && <OtherDevices onClose={() => setIsDevicesOpen(false)} />}
 
             {isTrashOpen && (
                 <TrashSheet workspaceId={workspace.id} onClose={() => setIsTrashOpen(false)}

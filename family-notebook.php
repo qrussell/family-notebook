@@ -299,6 +299,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/hardening.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/trash.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/backup.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/invite-signup.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/sign-in.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -1629,8 +1630,13 @@ function famnb_render_app_shortcode() {
         ?>
         <div style="max-width: 400px; margin: 40px auto; padding: 30px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); font-family: sans-serif;">
             <h2 style="text-align: center; color: #1e293b; margin-top: 0; margin-bottom: 25px;"><?php echo esc_html( famnb_app_name() ); ?></h2>
-            
-            <?php 
+            <?php
+            // "Forgot Password?" and the reset link open in this card (includes/sign-in.php).
+            $famnb_pw_body = famnb_password_card_body();
+            if ( '' !== $famnb_pw_body ) {
+                echo $famnb_pw_body . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
+                return ob_get_clean();
+            }
             if ( shortcode_exists( 'nextend_social_login' ) ) {
                 echo '<div style="display: flex; justify-content: center; margin-bottom: 25px;">' . do_shortcode( '[nextend_social_login provider="google"]' ) . '</div>';
                 echo '<div style="display: flex; align-items: center; text-align: center; color: #94a3b8; font-size: 14px; margin-bottom: 20px;">
@@ -1665,7 +1671,7 @@ function famnb_render_app_shortcode() {
                     <label style="font-size: 14px; color: #475569; cursor: pointer;">
                         <input name="rememberme" type="checkbox" id="rememberme" value="forever" style="margin-right: 5px;" /> <?php esc_html_e('Remember Me', 'family-notebook'); ?>
                     </label>
-                    <a href="<?php echo esc_url( wp_lostpassword_url() ); ?>" style="font-size: 14px; color: #0284c7; text-decoration: none;"><?php esc_html_e('Forgot Password?', 'family-notebook'); ?></a>
+                    <a href="<?php echo esc_url( add_query_arg( 'famnb_lost', '1', get_permalink() ) ); ?>" style="font-size: 14px; color: #0284c7; text-decoration: none;"><?php esc_html_e('Forgot Password?', 'family-notebook'); ?></a>
                 </p>
                 <p style="margin: 0;">
                     <input type="submit" name="wp-submit" id="wp-submit" value="<?php esc_attr_e('Log In', 'family-notebook'); ?>" style="width: 100%; background-color: #0f172a; color: white; border: none; padding: 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 16px;" />
