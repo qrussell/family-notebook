@@ -14,6 +14,7 @@ every merge request and on `main`.
 | `pn_fixes_ui.js` | Browser checks for the same release: category order and Edit Layout's Category order, Viewers' disabled boxes, the Join card from an invite link, 16 px fields on phones, the + button in a narrow column. |
 | `trash_test.py` | REST checks for trash and note history (1.4.0): deleted notes and workspaces go to trash, who can see, restore and empty it, the purge after the set days, saved versions and restoring one. Needs Python 3 with `requests`. |
 | `trash_ui.js` | Browser checks for the same: delete a note and restore it from Trash, restore an earlier version from History, delete a workspace and bring it back from Recently deleted. |
+| `backup_test.py` | Full backup (1.4.0): only admins export; trashed workspaces and join codes left out; comments (authors, page, mentions), private photos and files and settings (app icon as a picture) go in, files and settings optional; import keeps members by email, points photo blocks at new private copies, restores settings only when asked and through their own cleaning; PHP files, fake images, paths in names and SVG icons refused; version 1 backups still import. |
 | `install.php`, `setup.php`, `wp-config.php`, `router.php`, `mail-log.php` | Pieces of the site. `mail-log.php` writes emails to `wp-content/mail.log` instead of sending them. |
 
 ## What the theme check looks at
