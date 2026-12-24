@@ -597,6 +597,12 @@ td.is-number .fn-cell-input { text-align: right; min-width: 70px; }
     .fn-dash-head h1 { font-size: 24px !important; }
 }
 .fn-edge .fn-appbar { border-radius: 0; }
+.fn-fab { right: calc(var(--fn-fab-right, 0px) + max(22px, env(safe-area-inset-right))); }
+/* 16 px fields on phones, so iPhones don't zoom in when a field gets focus. */
+@media (max-width: 767px) {
+    .fn-app-container input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file]),
+    .fn-app-container textarea, .fn-app-container select, .fn-app-container [contenteditable=true] { font-size: 16px !important; }
+}
 @media (prefers-reduced-motion: reduce) {
     .fn-app-container *, .fn-sheet-overlay, .fn-sheet, .fn-menu { animation: none !important; transition: none !important; }
 }

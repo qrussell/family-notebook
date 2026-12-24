@@ -10,6 +10,8 @@ every merge request and on `main`.
 | `setup-site.sh` | Builds the site in `/tmp/famnb-site`: WordPress from its GitHub mirror (`WP_TAG`, default 7.2), the SQLite plugin, the plugin zip (`bin/build-zip.sh --no-npm`, so `build/` must be current), test users with application passwords and the app pages. With `THEME_ZIP=/path/Theme.zip` it also installs and activates that theme. |
 | `theme_check.js` | Playwright check of the app on the active theme (below). Prints PASS/FAIL lines, writes screenshots and `styles.json` to `OUT`, exits 1 on a failure. |
 | `theme-matrix.sh` | Runs the check on the default theme, then on each theme zip (or Divi 4 and Divi 5 from a fixtures clone), comparing their styles with the default theme's. |
+| `pn_fixes_test.py` | REST and page checks for the fixes carried over from Professional Notebook (1.3.1): numbers and unknown blocks, date chips, frame headers, invite links that wait for a tap, the sign-in card with other plugins' fields, private file caching, failed invitation emails, deleted accounts. Needs Python 3 with `requests`. |
+| `pn_fixes_ui.js` | Browser checks for the same release: category order and Edit Layout's Category order, Viewers' disabled boxes, the Join card from an invite link, 16 px fields on phones, the + button in a narrow column. |
 | `install.php`, `setup.php`, `wp-config.php`, `router.php`, `mail-log.php` | Pieces of the site. `mail-log.php` writes emails to `wp-content/mail.log` instead of sending them. |
 
 ## What the theme check looks at

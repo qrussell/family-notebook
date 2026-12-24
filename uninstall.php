@@ -25,9 +25,7 @@ foreach ( $famnb_post_types as $famnb_post_type ) {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
 	$wpdb->query(
 		$wpdb->prepare(
-			"DELETE pm FROM {$wpdb->postmeta} pm
-			 INNER JOIN {$wpdb->posts} p ON pm.post_id = p.ID
-			 WHERE p.post_type = %s",
+			"DELETE FROM {$wpdb->postmeta} WHERE post_id IN ( SELECT ID FROM {$wpdb->posts} WHERE post_type = %s )",
 			$famnb_post_type
 		)
 	);
@@ -45,7 +43,7 @@ foreach ( $famnb_post_types as $famnb_post_type ) {
  * 1b. NOTE COMMENTS (comment type famnb_comment, stored on the notes deleted above)
  */
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
-$wpdb->query( $wpdb->prepare( "DELETE cm FROM {$wpdb->commentmeta} cm INNER JOIN {$wpdb->comments} c ON cm.comment_id = c.comment_ID WHERE c.comment_type = %s", 'famnb_comment' ) );
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->commentmeta} WHERE comment_id IN ( SELECT comment_ID FROM {$wpdb->comments} WHERE comment_type = %s )", 'famnb_comment' ) );
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
 $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->comments} WHERE comment_type = %s", 'famnb_comment' ) );
 

@@ -51,8 +51,7 @@ const Tab = ({ tab, active, canEdit, onSelect, onActions }) => {
         <div ref={ref} className={`fn-ptab ${active ? 'is-active' : ''}`} role="presentation">
             <button
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-current={active ? 'true' : undefined}
                 className="fn-ptab-btn"
                 {...(canEdit ? handlers : {})}
                 onClick={() => { if (fired.current) { fired.current = false; return; } onSelect(); }}
@@ -95,7 +94,7 @@ const PageTabs = ({ tabs, activeTabId, onSelect, canEdit, onRename, onMove, onDu
     return (
         <>
             <div className={`fn-hide-print fn-tab-bar fn-ptabs ${isMobile ? 'is-chips' : ''}`}>
-                <div className="fn-ptabs-scroll" role="tablist" aria-label={__('Pages', 'family-notebook')}>
+                <div className="fn-ptabs-scroll" role="group" aria-label={__('Pages', 'family-notebook')}>
                     {tabs.map((tab) => (
                         <Tab key={tab.id} tab={tab} active={tab.id === activeTabId} canEdit={canEdit}
                             onSelect={() => onSelect(tab.id)} onActions={() => setActionsFor(tab.id)} />

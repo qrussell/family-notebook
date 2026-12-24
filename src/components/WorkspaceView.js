@@ -180,13 +180,20 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
             path: `/family-notebook/v1/workspaces/${workspace.id}/users`,
             method: 'POST',
             data: { email: inviteEmail }
-        }).then(() => {
-            return apiFetch({ path: `/family-notebook/v1/workspaces/${workspace.id}/users` });
-        }).then((updatedUsers) => {
+        }).then((res) => {
+            return apiFetch({ path: `/family-notebook/v1/workspaces/${workspace.id}/users` }).then((updatedUsers) => [res, updatedUsers]);
+        }).then(([res, updatedUsers]) => {
             setWorkspaceUsers(updatedUsers);
             setInviteEmail('');
             setIsInviting(false);
-            alert(__("User added successfully!", 'family-notebook'));
+            if (res && res.status === 'invite_not_sent' && res.link) {
+                // The site could not send the email: give the link to pass on.
+                window.prompt(__("This site could not send the invitation email. Copy this link and send it yourself:", 'family-notebook'), res.link);
+                return;
+            }
+            alert(res && res.status === 'invite_sent_to_new_user'
+                ? __("Invitation sent!", 'family-notebook')
+                : __("User added successfully!", 'family-notebook'));
         }).catch((err) => {
             setIsInviting(false);
             alert(err.message || __("Failed to add user.", 'family-notebook'));
@@ -652,7 +659,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
                 <SearchSheet workspaceId={workspace.id} folders={folders} onClose={() => setIsSearching(false)}
                     onOpen={(hit) => {
                         setIsSearching(false);
-                        setPendingPage(hit.id, Number(hit.id) === activeNoteId ? null : hit.page_id);
+                        setPendingPage(hit.id, hit.page_id);
                         openNote(hit.id, hit.parent_id);
                     }} />
             )}

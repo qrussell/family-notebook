@@ -239,6 +239,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/email-alerts.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/invites.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/workspace-card.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/media.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/hardening.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -280,6 +281,21 @@ function famnb_in_page_builder() {
 }
 
 add_action( 'wp_enqueue_scripts', 'famnb_enqueue_react_app' );
+/**
+ * WordPress 6.2 to 6.5 have no 'react-jsx-runtime' script, which the built app needs, so the
+ * app never loaded there. Register the same small runtime on top of React when it is missing.
+ */
+function famnb_register_jsx_runtime() {
+	if ( wp_script_is( 'react-jsx-runtime', 'registered' ) ) {
+		return;
+	}
+	wp_register_script( 'react-jsx-runtime', false, array( 'react' ), '1', true );
+	wp_add_inline_script(
+		'react-jsx-runtime',
+		'window.ReactJSXRuntime=window.ReactJSXRuntime||(function(R){function j(t,p,k){var a={};for(var n in p){if(Object.prototype.hasOwnProperty.call(p,n)&&n!=="children"){a[n]=p[n];}}if(k!==undefined){a.key=k;}var c=p&&p.children;return Array.isArray(c)?R.createElement.apply(null,[t,a].concat(c)):(c!==undefined?R.createElement(t,a,c):R.createElement(t,a));}return{jsx:j,jsxs:j,Fragment:R.Fragment};})(window.React);'
+	);
+}
+
 function famnb_enqueue_react_app() {
     global $post;
     if ( famnb_in_page_builder() ) {
@@ -294,6 +310,7 @@ function famnb_enqueue_react_app() {
         $asset_file  = FAMNB_PLUGIN_DIR . 'build/index.asset.php';
         if ( file_exists( $script_path ) && file_exists( $asset_file ) ) {
             $asset = require( $asset_file );
+            famnb_register_jsx_runtime();
             wp_enqueue_script( 'family-notebook-app', FAMNB_PLUGIN_URL . 'build/index.js', $asset['dependencies'], $asset['version'], true );
             wp_set_script_translations( 'family-notebook-app', 'family-notebook', FAMNB_PLUGIN_DIR . 'languages' );
             wp_localize_script( 'family-notebook-app', 'famnbAppConfig', [
@@ -308,6 +325,8 @@ function famnb_enqueue_react_app() {
                 'mediaUrl'  => home_url( '/' ),
                 'startOfWeek' => (int) get_option( 'start_of_week', 0 ),
                 'disabledBlocks' => famnb_disabled_blocks(),
+                'pendingJoin' => famnb_pending_join_code(),
+                'cookiePath' => COOKIEPATH,
                 'offline'   => [
                     'enabled' => famnb_offline_enabled(),
                     'notice'  => famnb_offline_notice(),
@@ -672,7 +691,7 @@ function famnb_api_get_templates($request) {
 
 function famnb_api_save_template( $request ) {
     $params = $request->get_json_params();
-    $clean_content = $params['content'];
+    $clean_content = $params['content'] ?? null;
     $ws_id = isset($params['workspace_id']) ? intval($params['workspace_id']) : 0; 
     // Workspace templates need edit rights there; global templates are for site admins.
     if ( $ws_id > 0 ? ! famnb_user_can_edit_workspace( $ws_id ) : ! current_user_can( 'manage_options' ) ) return famnb_forbidden();
@@ -849,9 +868,11 @@ function famnb_api_add_workspace_user($request) {
             </html>
         ";
         /* translators: %s: workspace name */
-        wp_mail($email, sprintf(__("Invitation: Join %s", 'family-notebook'), $workspace_name), $message);
+        $sent = wp_mail($email, sprintf(__("Invitation: Join %s", 'family-notebook'), $workspace_name), $message);
         remove_filter( 'wp_mail_content_type', 'famnb_set_html_mail_content_type' );
-        
+
+        // The site could not send the email: say so, and give the inviter the link to pass on.
+        if ( ! $sent ) return rest_ensure_response(['success' => true, 'status' => 'invite_not_sent', 'link' => $invite_link]);
         return rest_ensure_response(['success' => true, 'status' => 'invite_sent_to_new_user']);
     }
 
@@ -1247,18 +1268,8 @@ function famnb_capture_join_code() {
     }
     // phpcs:enable
     if ( '' !== $code ) {
-        setcookie('famnb_pending_join_code', $code, time() + 3600, COOKIEPATH, COOKIE_DOMAIN);
-    }
-}
-
-add_action('wp_login', 'famnb_process_pending_join_code', 10, 2);
-function famnb_process_pending_join_code($user_login, $user) {
-    // fn_pending_join_code: set by version 1.1.x before an upgrade.
-    $cookie = isset( $_COOKIE['famnb_pending_join_code'] ) ? 'famnb_pending_join_code' : ( isset( $_COOKIE['fn_pending_join_code'] ) ? 'fn_pending_join_code' : '' );
-    if ( '' !== $cookie ) {
-        // Joins with the role the workspace gives link joiners (Viewer unless an organizer chose User).
-        famnb_join_workspace_by_code( $user->ID, sanitize_text_field( wp_unslash( $_COOKIE[ $cookie ] ) ) );
-        setcookie( $cookie, '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN );
+        // Kept for an hour so the Join card still shows after signing in or signing up.
+        setcookie('famnb_pending_join_code', famnb_clean_join_code( $code ), time() + 3600, COOKIEPATH, COOKIE_DOMAIN);
     }
 }
 
@@ -1542,7 +1553,14 @@ function famnb_render_app_shortcode() {
             }
             ?>
 
+            <?php
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks the message to show.
+            if ( ! empty( $_GET['famnb_login_error'] ) ) :
+                ?>
+                <p class="fn-login-error" role="alert" style="padding: 10px 12px; margin: 0 0 15px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 6px; font-size: 14px;"><?php esc_html_e( 'That email or password is not right. Please try again, or use Forgot Password.', 'family-notebook' ); ?></p>
+            <?php endif; ?>
             <form name="loginform" id="loginform" action="<?php echo esc_url( site_url( 'wp-login.php', 'login_post' ) ); ?>" method="post">
+                <input type="hidden" name="famnb_login" value="1" />
                 <p style="margin-bottom: 15px;">
                     <label for="user_login" style="display: block; font-size: 14px; color: #475569; margin-bottom: 5px; font-weight: bold;"><?php esc_html_e('Email or Username', 'family-notebook'); ?></label>
                     <input type="text" name="log" id="user_login" value="" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 16px;" required />
@@ -1551,6 +1569,10 @@ function famnb_render_app_shortcode() {
                     <label for="user_pass" style="display: block; font-size: 14px; color: #475569; margin-bottom: 5px; font-weight: bold;"><?php esc_html_e('Password', 'family-notebook'); ?></label>
                     <input type="password" name="pwd" id="user_pass" value="" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 16px;" required />
                 </p>
+                <?php
+                /** Fields other plugins add to the sign-in form (CAPTCHA, login limits, two-factor), as on wp-login.php. */
+                do_action( 'login_form' );
+                ?>
                 <p style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                     <label style="font-size: 14px; color: #475569; cursor: pointer;">
                         <input name="rememberme" type="checkbox" id="rememberme" value="forever" style="margin-right: 5px;" /> <?php esc_html_e('Remember Me', 'family-notebook'); ?>
@@ -1559,7 +1581,15 @@ function famnb_render_app_shortcode() {
                 </p>
                 <p style="margin: 0;">
                     <input type="submit" name="wp-submit" id="wp-submit" value="<?php esc_attr_e('Log In', 'family-notebook'); ?>" style="width: 100%; background-color: #0f172a; color: white; border: none; padding: 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 16px;" />
-                    <input type="hidden" name="redirect_to" value="<?php echo esc_url( get_permalink() ); ?>" />
+                    <?php
+                    $famnb_back = get_permalink();
+                    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a join code from an invite link, kept so the Join card shows after signing in.
+                    $famnb_code = isset( $_GET['famnb_join'] ) ? famnb_clean_join_code( sanitize_text_field( wp_unslash( $_GET['famnb_join'] ) ) ) : '';
+                    if ( '' !== $famnb_code ) {
+                        $famnb_back = add_query_arg( 'famnb_join', $famnb_code, $famnb_back );
+                    }
+                    ?>
+                    <input type="hidden" name="redirect_to" value="<?php echo esc_url( $famnb_back ); ?>" />
                 </p>
             </form>
         </div>

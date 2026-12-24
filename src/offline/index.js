@@ -397,7 +397,16 @@ export function prefetchAll(force = false) {
             const tplPath = `${NS}templates?workspace_id=${ws.id}`;
             keep.add(listPath);
             keep.add(tplPath);
-            const list = await cacheNet(listPath).catch(() => []);
+            let list;
+            try {
+                list = await cacheNet(listPath);
+            } catch (e) {
+                if (isNetErr(e)) throw e; // no connection: keep what there is, try again later
+                const st = statusOf(e);
+                // No longer a member: forget it. Any other server error: keep the copy on this device.
+                const stored = (st === 403 || st === 404) ? null : await db.get('cache', listPath);
+                list = (stored && stored.data) || [];
+            }
             await cacheNet(tplPath).catch(() => {});
             (list || []).forEach(n => { noteIds.push(n.id); keep.add(notePath(n.id)); });
         }
