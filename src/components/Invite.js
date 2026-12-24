@@ -5,26 +5,11 @@
 import { __ } from '@wordpress/i18n';
 import { useState, useEffect } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
-import qrcode from 'qrcode-generator';
+import { lazyComponent } from '../lazy';
 import { Sheet } from './ui';
 
-/** QR code as an SVG of dark squares. */
-export const QrCode = ({ text, size = 200, label }) => {
-    const qr = qrcode(0, 'M');
-    qr.addData(text);
-    qr.make();
-    const n = qr.getModuleCount();
-    const quiet = 4;
-    const total = n + quiet * 2;
-    let d = '';
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + quiet},${r + quiet}h1v1h-1z`;
-    return (
-        <svg className="fn-qr" width={size} height={size} viewBox={`0 0 ${total} ${total}`} role="img" aria-label={label} shapeRendering="crispEdges">
-            <rect width={total} height={total} fill="#fff" />
-            <path d={d} fill="#000" />
-        </svg>
-    );
-};
+// The QR code (and its library) loads on demand.
+const QrCode = lazyComponent(() => import(/* webpackChunkName: "qrcode" */ './QrCode'), <div className="fn-skeleton" style={{ width: '220px', height: '220px' }} aria-busy="true" />);
 
 export const InviteLink = ({ workspaceId, workspaceName }) => {
     const [data, setData] = useState(null);

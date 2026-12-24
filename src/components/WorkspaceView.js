@@ -1,12 +1,17 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
-import NoteEditor from './NoteEditor';
+import { lazyComponent } from '../lazy';
 import { useNav, navigate, goBack, getDirection, level as navLevel, setPendingPage } from '../nav';
 import SearchSheet, { SearchButton } from './SearchSheet';
 import UpcomingSheet, { UpcomingButton, useSoonCount } from './UpcomingSheet';
 import { Sheet, ActionMenu, Icon, useIsMobile } from './ui';
-import { TemplateGallery, TemplateField } from './TemplateGallery';
+import { TemplateField } from './TemplateField';
+
+// The note editor (with every block type) and the template gallery load on demand: their own
+// chunks in build/, kept in the offline copy too.
+const NoteEditor = lazyComponent(() => import(/* webpackChunkName: "note-editor" */ './NoteEditor'));
+const TemplateGallery = lazyComponent(() => import(/* webpackChunkName: "template-gallery" */ './TemplateGallery').then(m => ({ default: m.TemplateGallery })), null);
 import EmailPrefs from './EmailPrefs';
 import OtherDevices from './OtherDevices';
 import { PhoneTabs, MeSheet, HomeSummary, WorkspaceSwitcher, phoneStyles } from './PhoneShell';

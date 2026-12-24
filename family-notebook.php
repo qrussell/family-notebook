@@ -305,6 +305,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/invite-signup.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/sign-in.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/app-page.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/installed-app.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/app-data.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -398,7 +399,15 @@ function famnb_enqueue_react_app() {
                     'notice'  => famnb_offline_notice(),
                     'scope'   => get_current_blog_id() . '-' . get_current_user_id(),
                 ],
+                // Where the split-off parts of the app load from, and their files for the offline copy.
+                'buildUrl'  => FAMNB_PLUGIN_URL . 'build/',
+                'chunks'    => famnb_app_chunk_urls(),
             ]);
+            // The signed-in person's workspace list, so the first screen draws without waiting for REST.
+            $famnb_preload = famnb_app_preload_script();
+            if ( '' !== $famnb_preload ) {
+                wp_add_inline_script( 'family-notebook-app', $famnb_preload, 'before' );
+            }
         }
     }
 }
@@ -1790,7 +1799,29 @@ function famnb_create_custom_tables() {
     $charset_collate = $wpdb->get_charset_collate();
 
     dbDelta("CREATE TABLE {$wpdb->prefix}famnb_workspaces (id bigint(20) NOT NULL AUTO_INCREMENT, workspace_name varchar(255) NOT NULL, theme_color varchar(7) NOT NULL, join_code varchar(12) NOT NULL, created_by bigint(20) NOT NULL, PRIMARY KEY (id)) $charset_collate;");
-    dbDelta("CREATE TABLE {$wpdb->prefix}famnb_workspace_members (id bigint(20) NOT NULL AUTO_INCREMENT, workspace_id bigint(20) NOT NULL, user_id bigint(20) NOT NULL, app_role varchar(50) NOT NULL, PRIMARY KEY (id)) $charset_collate;");
+    // Indexes (1.3.2): every request looks members up by workspace or by person.
+    dbDelta("CREATE TABLE {$wpdb->prefix}famnb_workspace_members (
+  id bigint(20) NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) NOT NULL,
+  user_id bigint(20) NOT NULL,
+  app_role varchar(50) NOT NULL,
+  PRIMARY KEY  (id),
+  KEY workspace_id (workspace_id),
+  KEY user_id (user_id)
+) $charset_collate;");
+    update_option( 'famnb_schema_version', FAMNB_SCHEMA_VERSION, false );
+}
+
+/** Table layout version: bump it when famnb_create_custom_tables() changes. */
+define( 'FAMNB_SCHEMA_VERSION', 2 );
+
+// Plugin updates don't run the activation hook: bring the tables up to date once.
+add_action( 'admin_init', 'famnb_maybe_update_schema' );
+add_action( 'rest_api_init', 'famnb_maybe_update_schema' );
+function famnb_maybe_update_schema() {
+    if ( (int) get_option( 'famnb_schema_version', 1 ) < FAMNB_SCHEMA_VERSION ) {
+        famnb_create_custom_tables();
+    }
 }
 
 /**
