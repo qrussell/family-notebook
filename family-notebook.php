@@ -403,11 +403,14 @@ function famnb_api_get_workspaces() {
 function famnb_api_create_workspace($request) {
     global $wpdb;
     $user_id = get_current_user_id();
-    $params = $request->get_json_params();
-    
+    $params = (array) $request->get_json_params();
+    $params['name']  = sanitize_text_field($params['name'] ?? '');
+    $params['color'] = sanitize_hex_color($params['color'] ?? '') ?: '#0284c7';
+    if ($params['name'] === '') return new WP_Error('famnb_missing_name', __('Give the workspace a name.', 'family-notebook'), ['status' => 400]);
+
     $wpdb->insert($wpdb->prefix . 'famnb_workspaces', [
-        'workspace_name' => sanitize_text_field($params['name']), 
-        'theme_color'    => sanitize_hex_color($params['color']), 
+        'workspace_name' => $params['name'], 
+        'theme_color'    => $params['color'], 
         'join_code'      => famnb_generate_join_code(), 
         'created_by'     => $user_id
     ]);

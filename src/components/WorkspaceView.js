@@ -689,10 +689,10 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
                     <UpcomingButton isMobile={isMobile} count={soonCount} onClick={() => setIsUpcomingOpen(true)} />
                     <SearchButton isMobile={isMobile} onClick={() => setIsSearching(true)} />
                     {!isMobile && canManageUsers && (
-                        <button type="button" className="fn-appbar-btn" onClick={() => setIsManagingUsers(true)}>{Icon.users(18)} {__('Manage Access', 'family-notebook')}</button>
+                        <button type="button" className="fn-appbar-btn" onClick={() => setIsManagingUsers(true)} title={__('Manage Access', 'family-notebook')} aria-label={__('Manage Access', 'family-notebook')}>{Icon.users(18)} <span className="fn-appbar-btn-label">{__('Manage Access', 'family-notebook')}</span></button>
                     )}
                     {!isMobile && (
-                        <button type="button" className="fn-appbar-btn" onClick={() => navigate({})} title={__('Switch Workspace', 'family-notebook')}>{Icon.grid(18)} {__('Switch Workspace', 'family-notebook')}</button>
+                        <button type="button" className="fn-appbar-btn" onClick={() => navigate({})} title={__('Switch Workspace', 'family-notebook')} aria-label={__('Switch Workspace', 'family-notebook')}>{Icon.grid(18)} <span className="fn-appbar-btn-label">{__('Switch Workspace', 'family-notebook')}</span></button>
                     )}
                     {isMobile && selectedFolder && !activeNote && <ActionMenu items={folderActions} isMobile label={__('Folder actions', 'family-notebook')} title={selectedFolder.title} />}
                     {!(isMobile && selectedFolder) && <ActionMenu items={workspaceActions} isMobile={isMobile} label={__('Workspace actions', 'family-notebook')} title={workspace.name} />}

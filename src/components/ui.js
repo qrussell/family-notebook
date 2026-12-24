@@ -434,7 +434,11 @@ td.is-number .fn-cell-input { text-align: right; min-width: 70px; }
 .fn-appbar-title { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 .fn-appbar-title h2 { margin: 0 !important; padding: 0 !important; font-size: 20px !important; line-height: 1.25 !important; font-weight: 700 !important; color: inherit !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em; }
 .fn-appbar-sub { font-size: 12px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fn-appbar-actions { display: flex; align-items: center; gap: 6px; }
+.fn-appbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+/* Narrow theme columns: keep every app bar button reachable by dropping labels, then crumbs */
+.fn-appbar { container: fnbar / inline-size; }
+@container fnbar (max-width: 780px) { .fn-appbar-btn-label { display: none; } .fn-appbar-actions .fn-appbar-btn { padding: 6px 9px; } }
+@container fnbar (max-width: 520px) { .fn-crumbs { display: none; } .fn-back-label { display: none; } .fn-back-pill { padding-right: 6px; } }
 .fn-appbar-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 12px; border-radius: 10px; border: none; background: rgba(255,255,255,.18); color: inherit; font-weight: 600; font-size: 14px; cursor: pointer; transition: background .15s; white-space: nowrap; }
 .fn-appbar-btn:hover { background: rgba(255,255,255,.28); }
 .fn-appbar.is-light .fn-appbar-btn { background: rgba(0,0,0,.07); }

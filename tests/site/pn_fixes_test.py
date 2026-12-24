@@ -161,5 +161,11 @@ check('a workspace it owned passes to the next member', role and role[0]['role']
 left = php(f"global $wpdb; echo (int) $wpdb->get_var($wpdb->prepare(\"SELECT COUNT(*) FROM {{$wpdb->prefix}}famnb_workspaces WHERE id = %d\", {solo})) . '|' . (get_post({sn}) ? 'note' : 'none');")
 check('a workspace with nobody left is deleted with its notes', left == '0|none', left)
 
+# Creating a workspace with no color gets the default; no name is refused (no PHP warnings).
+r = A.post(B + '/workspaces/create', json={'name': 'No color'})
+check('a workspace made without a color gets the default color', r.ok and r.json().get('color') == '#0284c7', r.text)
+r = A.post(B + '/workspaces/create', json={'color': '#123456'})
+check('a workspace with no name is refused', r.status_code == 400, r.status_code)
+
 print(f"\n{sum(results)}/{len(results)} passed")
 raise SystemExit(0 if all(results) else 1)
