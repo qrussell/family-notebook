@@ -4,7 +4,8 @@
 #   bin/build-zip.sh            # npm ci + npm run build, then zip
 #   bin/build-zip.sh --no-npm   # zip the existing build/ folder as-is
 #   bin/build-zip.sh --wporg    # WordPress.org build: dist/wporg/family-notebook.zip
-#                               # (no GitHub updater, no readme.md); combine with --no-npm
+#                               # (no license SDK, cielo-license.json, Update URI: header,
+#                               # store text in readme.txt or readme.md); combine with --no-npm
 #
 # Also writes dist/release-notes.md (bin/release-notes.sh: this version's
 # section of CHANGELOG.md). GitLab and GitHub both publish that file, so their
@@ -56,10 +57,16 @@ cp "$SLUG.php" uninstall.php readme.txt LICENSE starter-kit.json "$STAGE/"
 cp -R build assets includes "$STAGE/"
 [ -d languages ] && cp -R languages "$STAGE/"
 if [ "$WPORG" = 1 ]; then
-    # WordPress.org updates plugins itself: leave out the GitHub updater.
-    rm -f "$STAGE/includes/github-updater.php" "$STAGE/includes/class-famnb-update-details.php"
+    # WordPress.org updates plugins itself and forbids self-updaters: no license
+    # SDK, no cielo-license.json, no Update URI: header, no store text in readme.txt.
+    rm -f "$STAGE/includes/class-famnb-update-details.php"
     [ -n "$(ls -A "$STAGE/includes")" ] || rmdir "$STAGE/includes"
+    sed -i '/^[ *]*Update URI:/d' "$STAGE/$SLUG.php"
+    sed -i '/^\*\*Licenses and updates (/,+1d' "$STAGE/readme.txt"
 else
+    # Licenses and updates from Cielo Cloud's store (Cielo License SDK 1.2.5).
+    cp -R cielo-license "$STAGE/"
+    cp cielo-license.json "$STAGE/"
     [ -f readme.md ] && cp readme.md "$STAGE/"
 fi
 

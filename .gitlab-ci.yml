@@ -31,7 +31,7 @@ build:
   script:
     - RELEASE_TAG="${CI_COMMIT_TAG:-}" bin/build-zip.sh
     - bin/build-zip.sh --no-npm --wporg   # dist/wporg/family-notebook.zip, for WordPress.org (job artifact only)
-    - bin/check-license-json.sh dist/family-notebook.zip dist/wporg/family-notebook.zip   # store file valid, and in no zip
+    - bin/check-license-json.sh --github dist/family-notebook.zip --wporg dist/wporg/family-notebook.zip   # license SDK + file in the GitHub zip, none of it in the WordPress.org zip
     - |
       if [ -n "${CI_COMMIT_TAG:-}" ]; then
         curl --fail --show-error --silent \
@@ -91,6 +91,27 @@ theme-compat:
     paths:
       - theme-reports/
     expire_in: 14 days
+
+# Cielo License integration: the license server's conformance test kit, at the
+# SDK version this plugin ships (1.2.5 = server v1.4.8). check-files.php reads the
+# plugin folder; play-store.php runs it on a throwaway WordPress against a pretend
+# store (no request leaves the job) and ends by running uninstall.php.
+license-kit:
+  stage: test
+  image: node:22-bookworm
+  needs: []
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables:
+    CIELO_KIT_TAG: "v1.4.8"
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq php-cli php-sqlite3 php-gd php-zip php-xml php-mbstring php-curl php-intl unzip zip git curl > /dev/null
+  script:
+    - git -c advice.detachedHead=false clone -q --depth 1 --branch "$CIELO_KIT_TAG" https://github.com/qrussell/cielo-license-server.git /tmp/cielo
+    - tests/site/setup-site.sh
+    - php /tmp/cielo/test-kit/check-files.php /tmp/famnb-site/site/wp-content/plugins/family-notebook
+    - php /tmp/cielo/test-kit/play-store.php --wp=/tmp/famnb-site/site --plugin=family-notebook --test-site
 
 release:
   stage: release

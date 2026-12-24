@@ -1,21 +1,32 @@
 #!/usr/bin/env bash
-# Checks cielo-license.json, the file the Cielo License Server reads from this
-# repo's GitHub default branch (Licenses > Settings > Set up a product from
-# GitHub > Fill in from GitHub). The store, not WordPress sites, uses it, so it
-# must also stay out of the release zips.
+# Checks the licensing files (Cielo License SDK, cielo-license.json) and, when
+# given, the release zips:
 #
-#   bin/check-license-json.sh                 # check the file
-#   bin/check-license-json.sh dist/a.zip ...  # also check these zips leave it out
+#   bin/check-license-json.sh
+#   bin/check-license-json.sh --github dist/family-notebook.zip --wporg dist/wporg/family-notebook.zip
+#
+# cielo-license.json has two parts: "client" (the store's addresses and public
+# key, read by the SDK on every site; download it again from the store's
+# Licenses > Integrate page rather than editing it) and the store's product
+# setup, which Licenses > Settings > Set up a product from GitHub reads back from
+# this repo. The GitHub zip must carry the SDK and the file; the WordPress.org
+# zip must carry neither, nor the Update URI: header or the store's text.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 FILE="cielo-license.json"
 SLUG="family-notebook"
+SDK_FILES="cielo-license.php class-cielo-license-sdk.php class-cielo-license-client.php README.md"
 
-[ -f "$FILE" ] || { echo "$FILE is missing" >&2; exit 1; }
+fail() { echo "$*" >&2; exit 1; }
+
+[ -f "$FILE" ] || fail "$FILE is missing"
+for f in $SDK_FILES; do
+    [ -f "cielo-license/$f" ] || fail "cielo-license/$f is missing (copy the SDK folder from the store's Licenses > Integrate page)"
+done
 
 python3 - "$FILE" "$SLUG" <<'PY'
-import json, re, sys
+import base64, hashlib, json, re, sys
 
 path, slug = sys.argv[1], sys.argv[2]
 errors = []
@@ -31,14 +42,16 @@ if not isinstance(data, dict):
     sys.exit(f"{path}: must be a JSON object")
 
 known = {"slug", "name", "repo", "free_from", "free_until", "free_expires",
-         "paid_expires", "sites", "buy_url", "woo_product_id", "updates_from",
-         "updates_url", "unlicensed", "betas", "plans"}
+         "paid_expires", "sites", "buy_url", "woo_product_id", "price",
+         "updates_from", "updates_url", "unlicensed", "features", "free_features",
+         "trial_days", "grace_days", "ended", "addon_of", "usage_terms", "signed",
+         "multisite", "betas", "plans", "client"}
 for key in data:
     if key not in known:
-        errors.append(f'unknown field "{key}" (the server ignores it; Support ends, keys and secrets never go here)')
+        errors.append(f'unknown field "{key}" (Support ends, license keys and secrets never go here)')
 
 if data.get("slug") != slug:
-    errors.append(f'"slug" must be "{slug}" (the plugin slug the license client sends; it can never change)')
+    errors.append(f'"slug" must be "{slug}" (the plugin folder; it can never change)')
 
 def one_of(key, allowed):
     v = data.get(key, "")
@@ -48,6 +61,10 @@ def one_of(key, allowed):
 one_of("updates_from", ("github", "url", "server"))
 one_of("unlicensed", ("nothing", "notify", "update"))
 one_of("betas", ("beta_sites", "everyone", "off"))
+
+# Quentin's rule: a license never changes how Family Notebook works.
+if data.get("features", "full") != "full":
+    errors.append('"features" must be "full": every feature works without a license')
 
 repo = data.get("repo", "")
 if repo and not re.fullmatch(r"[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+", repo):
@@ -60,8 +77,6 @@ for key in ("buy_url", "updates_url"):
     v = data.get(key, "")
     if v and not v.startswith("https://"):
         errors.append(f'"{key}" must start with https://')
-if data.get("updates_from") == "url" and not data.get("updates_url"):
-    errors.append('"updates_from": "url" needs "updates_url" (a latest.json address)')
 for key in ("sites", "woo_product_id"):
     if key in data and (not isinstance(data[key], int) or data[key] < 0):
         errors.append(f'"{key}" must be a whole number, 0 or more')
@@ -79,19 +94,62 @@ for name, plan in plans.items():
     for inc in plan.get("includes", ["updates"]):
         if inc not in ("updates", "templates", "addons", "support"):
             errors.append(f'plan "{name}": unknown include "{inc}"')
-    if not isinstance(plan.get("woo_product_id", 0), int):
-        errors.append(f'plan "{name}": "woo_product_id" must be a number (leave it 0)')
+
+client = data.get("client")
+if not isinstance(client, dict):
+    errors.append('"client" is missing: download cielo-license.json from the store\'s Licenses > Integrate page')
+    client = {}
+servers = client.get("servers", [])
+if not servers or not all(isinstance(s, str) and s.startswith("https://") and s.endswith("/cielo-licenses/v1/") for s in servers):
+    errors.append('"client.servers" must list https://…/wp-json/cielo-licenses/v1/ addresses')
+keys = client.get("public_keys", {})
+if not isinstance(keys, dict) or not keys:
+    errors.append('"client.public_keys" must hold the store\'s public key(s)')
+    keys = {}
+for kid, key in keys.items():
+    try:
+        rawkey = base64.b64decode(key, validate=True)
+    except Exception:
+        rawkey = b""
+    if len(rawkey) != 32:
+        errors.append(f'public key "{kid}" is not a base64 Ed25519 public key')
+    elif hashlib.sha256(rawkey).hexdigest()[:16] != kid:
+        errors.append(f'public key id "{kid}" does not match its key')
+if client.get("premium_features"):
+    errors.append('"client.premium_features" must stay empty: Family Notebook gates no features')
+if client.get("closed_off"):
+    errors.append('"client.closed_off" must stay empty: Family Notebook never stops working')
+if client.get("local_mode", "full") != "full":
+    errors.append('"client.local_mode" must be "full"')
 
 if errors:
     print(f"{path}:", *errors, sep="\n  - ", file=sys.stderr)
     sys.exit(1)
-print(f"{path} OK (slug {slug}, {len(plans)} plan(s))")
+print(f"{path} OK (slug {slug}, {len(plans)} plan(s), {len(servers)} server(s), key {', '.join(keys)})")
 PY
 
-for zip in "$@"; do
-    if unzip -Z1 "$zip" | grep -q "cielo-license\.json$"; then
-        echo "$zip contains $FILE; it is for the store only and must stay out of release zips" >&2
-        exit 1
-    fi
-    echo "$zip leaves out $FILE"
+while [ $# -gt 0 ]; do
+    kind="$1"; zip="${2:?usage: $0 [--github <zip>] [--wporg <zip>]}"; shift 2
+    list="$(unzip -Z1 "$zip")"
+    case "$kind" in
+        --github)
+            for f in "$FILE" $(printf 'cielo-license/%s ' $SDK_FILES); do
+                grep -qx "$SLUG/$f" <<<"$list" || fail "$zip is missing $SLUG/$f"
+            done
+            main="$(unzip -p "$zip" "$SLUG/$SLUG.php")"
+            grep -q '^[ *]*Update URI:' <<<"$main" || fail "$zip: $SLUG.php has no Update URI: header"
+            echo "$zip carries the SDK, $FILE and the Update URI: header"
+            ;;
+        --wporg)
+            if grep -qE "(^|/)(cielo-license/|$FILE$|class-famnb-update-details\.php$)" <<<"$list"; then
+                fail "$zip carries licensing files; the WordPress.org build must leave them out"
+            fi
+            main="$(unzip -p "$zip" "$SLUG/$SLUG.php")"
+            readme="$(unzip -p "$zip" "$SLUG/readme.txt")"
+            ! grep -q 'Update URI:' <<<"$main" || fail "$zip: $SLUG.php still has an Update URI: header"
+            ! grep -qiE 'license server|licenses\.cielocloud|Licenses and updates' <<<"$readme" || fail "$zip: readme.txt still mentions the license store"
+            echo "$zip leaves out the SDK, $FILE, the Update URI: header and the store text"
+            ;;
+        *) fail "unknown option $kind" ;;
+    esac
 done

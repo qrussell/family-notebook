@@ -4,8 +4,9 @@
  *
  * WordPress shows a plugin's details in a popup (Plugins → View details) with
  * tabs built from the plugin's readme.txt. For plugins hosted on WordPress.org
- * the site fills those in; this plugin updates from GitHub instead, so this
- * class builds the same listing from the released readme.txt and the images
+ * the site fills those in; this plugin gets its updates through the Cielo
+ * License SDK instead, whose View details has only the release notes, so this
+ * class completes that listing from the released readme.txt and the images
  * in the repository's .wordpress-org/ folder:
  *
  * - Description (with any extra readme sections, such as External services),
@@ -14,7 +15,8 @@
  * - requirements, author, contributors and homepage in the sidebar.
  *
  * The Reviews tab and star ratings only exist for plugins on WordPress.org.
- * Only shipped in the GitHub/GitLab release zip, next to the updater.
+ * Only shipped in the GitHub/GitLab release zip, with the SDK. It offers no
+ * downloads: updates come only through the SDK.
  *
  * @package FamilyNotebook
  */
@@ -44,7 +46,7 @@ class FAMNB_Update_Details {
 	const ICON_2X     = 'icon-256x256.png';
 
 	/**
-	 * Hooks in after the updater (priority 999), so its answer can be completed.
+	 * Hooks in after the SDK (priority 10), so its answer can be completed.
 	 *
 	 * @param object|null $checker plugin-update-checker instance, if the plugin uses one:
 	 *                             its update offers then carry the icon too (Dashboard → Updates).

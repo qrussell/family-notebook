@@ -11,6 +11,7 @@
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       family-notebook
+ * Update URI:        https://cielocloud.org/plugins/family-notebook-plugin/
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -20,6 +21,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'FAMNB_PLUGIN_FILE', __FILE__ );
 define( 'FAMNB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FAMNB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+
+/**
+ * Licenses and updates from Cielo Cloud's license store (Cielo License SDK,
+ * settings in cielo-license.json). Only in the builds published on GitHub and
+ * GitLab; the WordPress.org build leaves both out and is updated by WordPress.org.
+ * A license changes nothing in how the plugin works: every site, licensed or
+ * not, keeps every feature, and the store decides who gets updates.
+ */
+if ( file_exists( FAMNB_PLUGIN_DIR . 'cielo-license/cielo-license.php' ) ) {
+    require_once FAMNB_PLUGIN_DIR . 'cielo-license/cielo-license.php';
+    cielo_license_register( __FILE__ );
+
+    // Adds the readme's tabs, screenshots, banner and icon to the SDK's View details.
+    // It offers no downloads; updates come only through the SDK.
+    require_once FAMNB_PLUGIN_DIR . 'includes/class-famnb-update-details.php';
+    FAMNB_Update_Details::init();
+}
 
 /**
  * 1. The WordPress toolbar on the Family Notebook page.
@@ -1511,13 +1529,6 @@ function famnb_inject_pwa_meta_tags() {
     }
 }
 
-/**
- * GitHub updater. Only in the builds published on GitHub and GitLab; the
- * WordPress.org build leaves this file out and is updated by WordPress.org.
- */
-if ( file_exists( FAMNB_PLUGIN_DIR . 'includes/github-updater.php' ) ) {
-    require_once FAMNB_PLUGIN_DIR . 'includes/github-updater.php';
-}
 
 add_shortcode( 'family_notebook_app', 'famnb_render_app_shortcode' );
 function famnb_render_app_shortcode() {
