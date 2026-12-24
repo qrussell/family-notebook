@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function famnb_join_role( $ws_id ) {
 	$roles = get_option( 'famnb_join_roles', array() );
 	$role  = is_array( $roles ) && isset( $roles[ $ws_id ] ) ? $roles[ $ws_id ] : 'viewer';
-	return in_array( $role, array( 'viewer', 'user' ), true ) ? $role : 'viewer';
+	return in_array( $role, array( 'viewer', 'contributor', 'user' ), true ) ? $role : 'viewer';
 }
 
 /** The workspace's join link. */
@@ -104,7 +104,7 @@ function famnb_api_save_invite( $request ) {
 		return famnb_forbidden();
 	}
 	$params = $request->get_json_params();
-	$role   = in_array( $params['role'] ?? '', array( 'viewer', 'user' ), true ) ? $params['role'] : 'viewer';
+	$role   = in_array( $params['role'] ?? '', array( 'viewer', 'contributor', 'user' ), true ) ? $params['role'] : 'viewer';
 	$roles  = get_option( 'famnb_join_roles', array() );
 	$roles  = is_array( $roles ) ? $roles : array();
 	$roles[ $ws ] = $role;

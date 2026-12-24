@@ -75,6 +75,7 @@ export const InviteLink = ({ workspaceId, workspaceName }) => {
                     {__('People who join become', 'family-notebook')}{' '}
                     <select className="fn-input fn-invite-role" value={data.role} onChange={(e) => setRole(e.target.value)}>
                         <option value="viewer">{__('Viewers', 'family-notebook')}</option>
+                        <option value="contributor">{__('Contributors (can tick lists)', 'family-notebook')}</option>
                         <option value="user">{__('Users (can edit)', 'family-notebook')}</option>
                     </select>
                 </label>

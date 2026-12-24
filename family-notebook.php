@@ -173,10 +173,11 @@ function famnb_is_user_authorized_for_workspace( $workspace_id ) {
 }
 
 /**
- * Role helpers. Roles: owner > organizer > user > viewer.
+ * Role helpers. Roles: owner > organizer > user > contributor > viewer.
+ * Contributors read everything, tick checklists, chore charts and ingredients, and comment.
  */
 function famnb_allowed_roles() {
-    return [ 'owner', 'organizer', 'user', 'viewer' ];
+    return [ 'owner', 'organizer', 'user', 'contributor', 'viewer' ];
 }
 
 function famnb_get_workspace_role( $workspace_id, $user_id = null ) {
@@ -194,6 +195,60 @@ function famnb_get_workspace_role( $workspace_id, $user_id = null ) {
 /** Owners, organizers and users can change notes. Viewers are read-only. */
 function famnb_user_can_edit_workspace( $workspace_id ) {
     return in_array( famnb_get_workspace_role( $workspace_id ), [ 'owner', 'organizer', 'user' ], true );
+}
+
+/** Contributors (and everyone who can edit) can tick checklists, chore charts and recipe ingredients. */
+function famnb_user_can_tick_workspace( $workspace_id ) {
+    return in_array( famnb_get_workspace_role( $workspace_id ), [ 'owner', 'organizer', 'user', 'contributor' ], true );
+}
+
+/**
+ * Applies a contributor's save to the stored note (from Professional Notebook): only the ticks
+ * (checklist and recipe "completed", chore chart "days") are copied from what they sent, matched
+ * by page, block and item id. Everything else stays as stored, whatever the request contained.
+ */
+function famnb_apply_ticks( $stored, $sent ) {
+    if ( ! is_array( $stored ) || ! is_array( $sent ) ) return $stored;
+    $sent_blocks = [];
+    foreach ( (array) ( $sent['tabs'] ?? [] ) as $tab ) {
+        if ( ! is_array( $tab ) ) continue;
+        foreach ( (array) ( $tab['blocks'] ?? [] ) as $block ) {
+            if ( is_array( $block ) && isset( $block['id'] ) && is_scalar( $block['id'] ) ) $sent_blocks[ (string) $block['id'] ] = $block;
+        }
+    }
+    $by_id = function ( $list ) {
+        $out = [];
+        foreach ( (array) $list as $row ) {
+            if ( is_array( $row ) && isset( $row['id'] ) && is_scalar( $row['id'] ) ) $out[ (string) $row['id'] ] = $row;
+        }
+        return $out;
+    };
+    if ( empty( $stored['tabs'] ) || ! is_array( $stored['tabs'] ) ) return $stored;
+    foreach ( $stored['tabs'] as $t => $tab ) {
+        if ( ! is_array( $tab ) || empty( $tab['blocks'] ) || ! is_array( $tab['blocks'] ) ) continue;
+        foreach ( $tab['blocks'] as $b => $block ) {
+            $id = is_array( $block ) && isset( $block['id'] ) && is_scalar( $block['id'] ) ? (string) $block['id'] : null;
+            if ( null === $id || ! isset( $sent_blocks[ $id ] ) || ( $sent_blocks[ $id ]['type'] ?? '' ) !== ( $block['type'] ?? '' ) ) continue;
+            $in   = $sent_blocks[ $id ];
+            $list = [ 'checklist' => 'items', 'recipe-prep' => 'ingredients', 'chore-chart' => 'rows' ][ $block['type'] ?? '' ] ?? null;
+            if ( ! $list || empty( $block[ $list ] ) || ! is_array( $block[ $list ] ) ) continue;
+            $sent_rows = $by_id( $in[ $list ] ?? [] );
+            foreach ( $block[ $list ] as $r => $row ) {
+                $rid = is_array( $row ) && isset( $row['id'] ) && is_scalar( $row['id'] ) ? (string) $row['id'] : null;
+                if ( null === $rid || ! isset( $sent_rows[ $rid ] ) ) continue;
+                $new = $sent_rows[ $rid ];
+                if ( 'chore-chart' === $block['type'] ) {
+                    if ( ! isset( $new['days'] ) || ! is_array( $new['days'] ) || ! isset( $row['days'] ) || ! is_array( $row['days'] ) ) continue;
+                    foreach ( array_keys( $row['days'] ) as $d ) {
+                        if ( array_key_exists( $d, $new['days'] ) ) $stored['tabs'][ $t ]['blocks'][ $b ][ $list ][ $r ]['days'][ $d ] = (bool) $new['days'][ $d ];
+                    }
+                } elseif ( array_key_exists( 'completed', $new ) ) {
+                    $stored['tabs'][ $t ]['blocks'][ $b ][ $list ][ $r ]['completed'] = (bool) $new['completed'];
+                }
+            }
+        }
+    }
+    return $stored;
 }
 
 /** Owners and organizers can manage members. */
@@ -558,7 +613,8 @@ function famnb_note_version( $post ) {
 function famnb_api_update_note($request) {
     $id = intval($request['id']);
     $ws = famnb_get_note_workspace_id($id);
-    if ( ! famnb_user_can_edit_workspace( $ws ) ) return famnb_forbidden();
+    $can_edit = famnb_user_can_edit_workspace( $ws );
+    if ( ! $can_edit && ! famnb_user_can_tick_workspace( $ws ) ) return famnb_forbidden();
     $p = $request->get_json_params();
 
     $current_post = get_post($id);
@@ -575,7 +631,15 @@ function famnb_api_update_note($request) {
     }
 
     $update_data = ['ID' => $id];
-    
+
+    if ( ! $can_edit ) {
+        // Contributor: only ticks are saved; title, folder and everything else are ignored.
+        if ( ! isset( $p['content'] ) ) return famnb_forbidden();
+        $stored = json_decode( $current_post->post_content, true );
+        $sent   = is_string( $p['content'] ) ? json_decode( $p['content'], true ) : $p['content'];
+        $p      = [ 'content' => famnb_apply_ticks( is_array( $stored ) ? $stored : [], is_array( $sent ) ? $sent : [] ) ];
+    }
+
     if ( isset($p['title']) ) $update_data['post_title'] = sanitize_text_field($p['title']);
     if ( isset($p['content']) ) $update_data['post_content'] = famnb_encode_note_content($p['content']);
     if ( isset($p['parent_id']) ) {
@@ -922,8 +986,8 @@ function famnb_api_update_workspace_user_role($request) {
     $params = $request->get_json_params();
     $new_role = sanitize_text_field($params['role']);
 
-    $allowed_roles = ['owner', 'organizer', 'user', 'viewer'];
-    if (!in_array($new_role, $allowed_roles)) return new WP_Error('invalid', __('Invalid role', 'family-notebook'), ['status' => 400]);
+    $allowed_roles = famnb_allowed_roles();
+    if (!in_array($new_role, $allowed_roles, true)) return new WP_Error('invalid', __('Invalid role', 'family-notebook'), ['status' => 400]);
 
     $table_members = $wpdb->prefix . 'famnb_workspace_members';
     $current_user_role = $wpdb->get_var($wpdb->prepare("SELECT app_role FROM %i WHERE workspace_id = %d AND user_id = %d", $table_members, $ws, $current_user_id));

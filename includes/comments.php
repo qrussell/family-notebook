@@ -23,7 +23,7 @@ define( 'FAMNB_COMMENT_MAX', 2000 );
  */
 function famnb_user_can_comment( $workspace_id ) {
 	$role    = famnb_get_workspace_role( $workspace_id );
-	$allowed = in_array( $role, array( 'owner', 'organizer', 'user', 'viewer' ), true );
+	$allowed = in_array( $role, array( 'owner', 'organizer', 'user', 'contributor', 'viewer' ), true );
 	/**
 	 * Filters whether the current user may comment in a workspace.
 	 *
