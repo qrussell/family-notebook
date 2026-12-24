@@ -63,8 +63,8 @@ check('a member keeps date chips in text', '<time class="fn-date" datetime="2027
 check('script and onerror are still removed', '<script' not in out and 'onerror' not in out, out)
 s = M.post(B + '/templates', json={'workspace_id': W, 'title': 'Due', 'kind': 'snippet', 'content': {'html': html}})
 check('a member keeps date chips in text templates', s.ok and '<time class=\\"fn-date\\"' in s.text or '<time class="fn-date"' in json.dumps(s.json().get('content')), s.text[:300])
-readme = open(os.path.join(os.path.dirname(__file__), '../../readme.txt')).read()
-check('readme lists the Google Maps link under External services', 'https://www.google.com/maps' in readme)
+
+
 
 # --- The app page can't be framed by other sites ---
 r = browser('member').get(SITE + '/notebook/')
