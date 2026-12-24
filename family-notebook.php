@@ -100,6 +100,9 @@ function famnb_hide_admin_bar( $show ) {
     if ( ! $show || is_admin() || ! is_user_logged_in() || ! famnb_is_app_page() ) {
         return $show;
     }
+    if ( famnb_is_installed_view() ) {
+        return false; // The installed app looks like an app, not a website.
+    }
     return 'hide' === famnb_toolbar_mode() ? false : $show;
 }
 
@@ -301,6 +304,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/backup.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/invite-signup.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/sign-in.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/app-page.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/installed-app.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -1133,7 +1137,7 @@ function famnb_render_admin_settings() {
                 <tr valign="top">
                     <th scope="row"><?php esc_html_e('App Login URL', 'family-notebook'); ?></th>
                     <td>
-                        <input type="url" name="famnb_app_login_url" value="<?php echo esc_attr( get_option('famnb_app_login_url', site_url()) ); ?>" style="width: 100%; max-width: 400px;" />
+                        <input type="url" name="famnb_app_login_url" value="<?php echo esc_attr( famnb_app_url() ); ?>" style="width: 100%; max-width: 400px;" />
                         <p class="description"><?php
                         /* translators: %s: the [family_notebook_app] shortcode */
                         echo sprintf(esc_html__('The address of the page with the %s shortcode. Sign-in links, invitations and emails point here. The Notebook page box above fills it in for you.', 'family-notebook'), '<code>[family_notebook_app]</code>'); ?></p>
@@ -1365,24 +1369,7 @@ function famnb_serve_pwa_assets() {
 
     if (strpos($request_uri, 'fn-manifest.json') !== false) {
         header('Content-Type: application/json');
-        $app_url = get_option('famnb_app_login_url', site_url());
-        $app_path = wp_parse_url($app_url, PHP_URL_PATH);
-        if (!$app_path) $app_path = '/';
-
-        echo wp_json_encode([
-            "id" => "family-notebook-app-v1", 
-            "name" => famnb_app_name(),
-            "short_name" => famnb_app_short_name(),
-            "start_url" => $app_url,         
-            "scope" => $app_path,            
-            "display" => "standalone",
-            "background_color" => "#f1f5f9",
-            "theme_color" => "#0f172a",
-            "icons" => array_map( function ( $size ) {
-                $icon = famnb_app_icon( $size );
-                return [ "src" => $icon[0], "sizes" => $icon[1] . "x" . $icon[2], "type" => $icon[3] ];
-            }, [ 192, 512 ] )
-        ]);
+        echo wp_json_encode( famnb_manifest() );
         exit;
     }
 

@@ -55,6 +55,8 @@ Activating the plugin creates its database tables.
 
 The quick way: open **Family Notebook** in the admin menu and click **Create the notebook page**. It publishes a page with the shortcode and fills in **App Login URL** for you. Until a page shows the notebook, the Plugins screen reminds you.
 
+The same box has **Page layout**. *App screen* (the default on new sites) shows only the notebook, full width, with a small link back to your site. *Inside my theme* keeps your site's menu, page title and footer around it; sites that had a notebook page before 1.3.2 start with this one. The installed phone app always shows only the notebook.
+
 To use a page of your own instead (for example one already in your menu):
 
 1. Create a new page (for example *Notebook*).
