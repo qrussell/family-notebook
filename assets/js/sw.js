@@ -80,3 +80,39 @@ self.addEventListener('fetch', (e) => {
         })());
     }
 });
+
+// Notifications (includes/web-push.php): the site sends an encrypted message through the
+// browser's push service; show it, and open the note in the app when it is tapped.
+self.addEventListener('push', (e) => {
+    let msg = {};
+    try { msg = e.data ? e.data.json() : {}; } catch (err) { msg = { body: e.data ? e.data.text() : '' }; }
+    e.waitUntil(self.registration.showNotification(msg.title || 'Family Notebook', {
+        body: msg.body || '',
+        tag: msg.tag || undefined,
+        icon: msg.icon || undefined,
+        badge: msg.icon || undefined,
+        data: { url: msg.url || self.registration.scope },
+    }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+    e.notification.close();
+    const target = new URL((e.notification.data && e.notification.data.url) || self.registration.scope, self.location.origin);
+    if (target.origin !== self.location.origin) return;
+    e.waitUntil((async () => {
+        const open = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+        // An open app window on the same page: show the note there (keeping ?famnb_app=1 if it has it).
+        const win = open.find((c) => { try { return new URL(c.url).pathname === target.pathname; } catch (err) { return false; } });
+        if (win) {
+            const next = new URL(win.url);
+            next.hash = target.hash;
+            await win.focus();
+            if (win.navigate && next.href !== win.url) {
+                try { await win.navigate(next.href); return; } catch (err) { /* not controlled */ }
+            }
+            win.postMessage({ type: 'famnb-open', hash: target.hash });
+            return;
+        }
+        await clients.openWindow(target.href);
+    })());
+});

@@ -377,6 +377,7 @@ function famnb_privacy_policy_content() {
 		. $p( __( 'We store what you write and upload in the notebook: notes, checklists, comments, photos and files. Photos and files are kept in a private folder and shown only to the members of their workspace. Earlier versions of notes are kept for a while so changes can be undone, and deleted items stay in a trash for 30 days.', 'family-notebook' ) )
 		. $p( __( 'Invitation, comment and reminder emails are sent through this website\'s email service, and you choose which ones you get under Email Alerts. The notebook sends nothing to other companies and uses no analytics or tracking.', 'family-notebook' ) )
 		. $p( __( 'If you add the notebook\'s dates to your calendar, your calendar app fetches them from a private address that only you have. You can make a new address or turn it off under Upcoming.', 'family-notebook' ) )
+		. $p( __( 'If notifications are on for this site and you turn them on for a device, each alert you chose is also sent, encrypted, through your browser\'s push service (Apple, Google, Mozilla or Microsoft, depending on the browser), which delivers it but cannot read it. You can turn this off under Email Alerts or in your device settings.', 'family-notebook' ) )
 		. $p( __( 'You can download your data or delete your account at any time under Your Data in the notebook.', 'family-notebook' ) );
 	wp_add_privacy_policy_content( 'Family Notebook', wp_kses_post( $html ) );
 }
