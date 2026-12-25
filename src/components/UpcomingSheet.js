@@ -41,6 +41,70 @@ export const UpcomingButton = ({ onClick, isMobile, count = 0 }) => {
     );
 };
 
+
+/**
+ * Subscribe in a calendar app: a private address with the person's dates from every
+ * workspace they belong to (includes/calendar-feed.php). Made when first asked for.
+ */
+export const CalendarSubscribe = () => {
+    const [open, setOpen] = useState(false);
+    const [data, setData] = useState(null);
+    const [error, setError] = useState('');
+    const [copied, setCopied] = useState(false);
+    const call = (opts) => apiFetch(opts).then(setData).catch(err => setError((err && err.message) || __('Could not load the calendar address.', 'family-notebook')));
+    const show = () => {
+        setOpen(true);
+        if (!data || !data.url) call({ path: '/family-notebook/v1/me/calendar?create=1' });
+    };
+    const copy = () => {
+        const done = () => { setCopied(true); setTimeout(() => setCopied(false), 2000); };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(data.url).then(done).catch(() => window.prompt(__('Copy this address:', 'family-notebook'), data.url));
+        else window.prompt(__('Copy this address:', 'family-notebook'), data.url);
+    };
+    const reset = () => {
+        if (!window.confirm(__('Make a new address? Calendars that use the current one stop getting your dates until you add the new one.', 'family-notebook'))) return;
+        call({ path: '/family-notebook/v1/me/calendar/reset', method: 'POST' });
+    };
+    const stop = () => {
+        if (!window.confirm(__('Turn off the calendar address? Calendars that use it stop getting your dates.', 'family-notebook'))) return;
+        call({ path: '/family-notebook/v1/me/calendar', method: 'DELETE' }).then(() => setOpen(false));
+    };
+    if (window.famnbAppConfig && window.famnbAppConfig.calendarFeed === false) return null;
+    if (!open) {
+        return (
+            <div className="fn-cal-sub">
+                <button type="button" className="fn-btn" onClick={show}><CalendarIcon size={16} /> {__('Add to my calendar', 'family-notebook')}</button>
+            </div>
+        );
+    }
+    return (
+        <div className="fn-cal-sub is-open">
+            <div className="fn-label">{__('Add to my calendar', 'family-notebook')}</div>
+            {error && <p className="fn-field-error" role="alert">{error}</p>}
+            {!error && !data && <p className="fn-search-note">{__('Loading...', 'family-notebook')}</p>}
+            {data && !data.enabled && <p className="fn-search-note">{__('Calendar subscriptions are turned off on this site.', 'family-notebook')}</p>}
+            {data && data.url && (
+                <>
+                    <p className="fn-search-note">{__('Your dates from every workspace you are in show up in your phone or computer calendar, and stay up to date. Calendar apps check for changes every few hours.', 'family-notebook')}</p>
+                    <div className="fn-invite-row">
+                        <a className="fn-btn fn-btn-primary" href={data.webcal}>{__('Subscribe', 'family-notebook')}</a>
+                        <a className="fn-btn" href={data.google} target="_blank" rel="noopener noreferrer">{__('Google Calendar', 'family-notebook')}</a>
+                    </div>
+                    <div className="fn-invite-row">
+                        <input className="fn-input fn-invite-url" type="text" readOnly value={data.url} aria-label={__('Calendar address', 'family-notebook')} onFocus={(e) => e.target.select()} />
+                        <button type="button" className="fn-btn" onClick={copy}>{copied ? __('Copied', 'family-notebook') : __('Copy', 'family-notebook')}</button>
+                    </div>
+                    <p className="fn-search-note">{__('Subscribe opens Apple Calendar or Outlook. In other apps, add a calendar "from URL" and paste the address. Keep it private: anyone with it can see your dates.', 'family-notebook')}</p>
+                    <div className="fn-invite-row fn-invite-meta">
+                        <button type="button" className="fn-link-btn" onClick={reset}>{__('Make a new address', 'family-notebook')}</button>
+                        <button type="button" className="fn-link-btn" onClick={stop}>{__('Turn off', 'family-notebook')}</button>
+                    </div>
+                </>
+            )}
+        </div>
+    );
+};
+
 const UpcomingSheet = ({ workspaceId, folders = [], onOpen, onClose }) => {
     const [list, setList] = useState(null);
     const [error, setError] = useState('');
@@ -82,6 +146,7 @@ const UpcomingSheet = ({ workspaceId, folders = [], onOpen, onClose }) => {
                     </ul>
                 </div>
             ))}
+            <CalendarSubscribe />
         </Sheet>
     );
 };
