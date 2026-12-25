@@ -104,6 +104,7 @@ site-tests:
     - node tests/site/privacy_ui.js
     - python3 tests/site/workspace_copy_test.py
     - node tests/site/workspace_copy_ui.js
+    - node tests/site/settings_ui.js
     - node tests/site/a11y_ui.js
     - python3 tests/site/calendar_test.py
     - node tests/site/calendar_ui.js
