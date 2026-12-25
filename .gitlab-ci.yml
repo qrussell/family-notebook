@@ -113,6 +113,8 @@ site-tests:
     - node tests/site/changes_ui.js
     - python3 tests/site/workspace_templates_test.py
     - node tests/site/workspace_templates_ui.js
+    - python3 tests/site/email_link_test.py
+    - node tests/site/email_link_ui.js
     - python3 tests/site/uninstall_test.py
     - node tests/site/theme_check.js
 

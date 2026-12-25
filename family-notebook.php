@@ -331,6 +331,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/workspace-copy.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/calendar-feed.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/changes.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/workspace-templates.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/email-link.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/settings-page.php';
 
 /**
@@ -1694,6 +1695,12 @@ function famnb_render_app_shortcode() {
         <div class="fn-login-card" style="max-width: 400px; margin: 40px auto; padding: 30px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); font-family: sans-serif;">
             <h2 style="text-align: center; color: #1e293b; margin-top: 0; margin-bottom: 25px;"><?php echo esc_html( famnb_app_name() ); ?></h2>
             <?php
+            // A sign-in link: asking for one, or following one (includes/email-link.php).
+            $famnb_link_body = famnb_email_link_card_body();
+            if ( '' !== $famnb_link_body ) {
+                echo $famnb_link_body . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
+                return ob_get_clean();
+            }
             // "Forgot Password?" and the reset link open in this card (includes/sign-in.php).
             $famnb_pw_body = famnb_password_card_body();
             if ( '' !== $famnb_pw_body ) {
@@ -1747,8 +1754,13 @@ function famnb_render_app_shortcode() {
                     }
                     ?>
                     <input type="hidden" name="redirect_to" value="<?php echo esc_url( $famnb_back ); ?>" />
+                    <input type="hidden" name="famnb_installed" value="0" class="fn-installed-flag" />
                 </p>
             </form>
+            <?php
+            echo famnb_email_link_offer(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_url and esc_html.
+            echo famnb_installed_app_script(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed script.
+            ?>
         </div>
         <?php
         return ob_get_clean();
