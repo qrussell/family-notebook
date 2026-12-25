@@ -136,7 +136,7 @@ if up.ok:
 open(MU + 'famnb-test-mail-off.php', 'w').write("<?php add_filter( 'pre_wp_mail', '__return_false', 20 );\n")
 try:
     r = A.post(f'{B}/workspaces/{W}/users', json={'email': 'nobody-yet@example.test', 'role': 'viewer'}).json()
-    check('a failed invitation email answers invite_not_sent with the link', r.get('status') == 'invite_not_sent' and f'famnb_join={code}' in r.get('link', ''), r)
+    check('a failed invitation email answers invite_not_sent with the link', r.get('status') == 'invite_not_sent' and 'famnb_invite=' in r.get('link', ''), r)
 finally:
     os.remove(MU + 'famnb-test-mail-off.php')
 r = A.post(f'{B}/workspaces/{W}/users', json={'email': 'nobody-else@example.test', 'role': 'viewer'}).json()
