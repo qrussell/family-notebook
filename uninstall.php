@@ -15,6 +15,20 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 global $wpdb;
 
 /**
+ * 0. KEEP THE DATA UNLESS THE ADMINISTRATOR ASKED FOR IT TO BE DELETED
+ * Deleting the plugin by mistake (or to reinstall it from a zip) must not wipe every
+ * family's notebook. Settings > "When the plugin is deleted" (option famnb_delete_data)
+ * turns the full cleanup below on. Without it only the scheduled jobs go.
+ */
+$famnb_jobs = array( 'famnb_daily_emails', 'famnb_media_cleanup', 'famnb_trash_purge', 'famnb_send_comment_alerts' );
+foreach ( $famnb_jobs as $famnb_hook ) {
+	wp_unschedule_hook( $famnb_hook ); // All events of the hook, whatever their arguments.
+}
+if ( '1' !== (string) get_option( 'famnb_delete_data', '0' ) ) {
+	return;
+}
+
+/**
  * 1. CLEAN UP CUSTOM POST TYPES (Notes & Templates)
  * Direct SQL instead of wp_delete_post(): a family notebook can hold thousands
  * of notes, and deleting them one by one could time out.
@@ -68,7 +82,7 @@ foreach ( array( 'famnb_workspaces', 'famnb_workspace_members', 'fn_workspaces',
 /**
  * 3. DELETE PLUGIN OPTIONS
  */
-foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'email_alerts', 'join_roles', 'media_quota_mb', 'media_file_mb', 'disabled_blocks', 'trashed_workspaces' ) as $famnb_option ) {
+foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'email_alerts', 'join_roles', 'media_quota_mb', 'media_file_mb', 'disabled_blocks', 'trashed_workspaces', 'delete_data' ) as $famnb_option ) {
 	delete_option( 'famnb_' . $famnb_option );
 	delete_option( 'fn_' . $famnb_option );
 }
@@ -79,14 +93,11 @@ $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LI
 delete_option( 'famnb_migration_lock' );
 
 /**
- * 4. EMAIL ALERT SETTINGS AND THE DAILY EMAIL JOB
+ * 4. EMAIL ALERT SETTINGS (the scheduled jobs went in step 0)
  */
 foreach ( array( 'famnb_email_prefs', 'famnb_reminders_sent', 'famnb_digest_sent' ) as $famnb_meta_key ) {
 	delete_metadata( 'user', 0, $famnb_meta_key, '', true );
 }
-wp_clear_scheduled_hook( 'famnb_daily_emails' );
-wp_clear_scheduled_hook( 'famnb_media_cleanup' );
-wp_clear_scheduled_hook( 'famnb_trash_purge' );
 
 /**
  * 5. PRIVATE PHOTOS AND FILES (uploads/family-notebook)
