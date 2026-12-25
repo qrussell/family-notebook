@@ -9,6 +9,7 @@ import { Sheet, ActionMenu, Icon, useIsMobile } from './ui';
 import { TemplateGallery, TemplateField } from './TemplateGallery';
 import EmailPrefs from './EmailPrefs';
 import OtherDevices from './OtherDevices';
+import { PhoneTabs, MeSheet, HomeSummary, WorkspaceSwitcher, phoneStyles } from './PhoneShell';
 import { TrashSheet, HistorySheet } from './Trash';
 import { InviteLink } from './Invite';
 import { WorkspaceCard } from './WorkspaceCard';
@@ -33,7 +34,7 @@ const getContrastTextColor = (hexColor) => {
     return luminance > 0.5 ? '#0f172a' : '#ffffff';
 };
 
-const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
+const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange }) => {
     const [items, setItems] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     
@@ -57,6 +58,9 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
     const [isSearching, setIsSearching] = useState(false);
     
     const isMobile = useIsMobile();
+    // Phones get the bottom tab bar (Home, Search, Upcoming, Me).
+    const showTabs = useIsMobile(600);
+    const [isMeOpen, setIsMeOpen] = useState(false);
     const [renameFolderValue, setRenameFolderValue] = useState(null);
     const [installPrompt, setInstallPrompt] = useState(null);
     
@@ -638,10 +642,16 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
             onOpenNote={(id, folderId) => openNote(id, folderId)}
             onLogoChange={(logo) => onWorkspaceChange && onWorkspaceChange({ id: workspace.id, logo })} />
     );
-    const content = activeNoteId ? noteView : selectedFolder ? folderView : <>{workspaceCard}{workspaceHome}</>;
+    const homeSummary = !isLoading && folders.length > 0 && (
+        <HomeSummary workspaceId={workspace.id} items={items} folders={folders} refreshKey={soonCount}
+            onAllDates={() => setIsUpcomingOpen(true)}
+            onOpenDate={(d) => { setPendingPage(d.note_id, d.page_id); openNote(d.note_id, d.parent_id); }}
+            onOpenNote={(n) => openNote(n.id, n.parent_id)} />
+    );
+    const content = activeNoteId ? noteView : selectedFolder ? folderView : <>{workspaceCard}{homeSummary}{workspaceHome}</>;
 
     return (
-        <div ref={rootRef} className={`fn-ws ${isMobile ? 'is-mobile' : ''}`} style={{ ...themeVars, position: 'relative', overflowX: 'clip', width: '100%' }}>
+        <div ref={rootRef} className={`fn-ws ${isMobile ? 'is-mobile' : ''} ${showTabs ? 'has-tabs' : ''}`} style={{ ...themeVars, position: 'relative', overflowX: 'clip', width: '100%' }}>
             <style>{`
                 @media (max-width: 767px) {
                     html, body, #page-container, #et-main-area, #main-content,
@@ -655,10 +665,18 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
                 .fn-icon-btn-outline { border: 1px solid #cbd5e1; color: #475569; }
                 .fn-inline-form { background: var(--fn-soft); border: 1px solid var(--fn-line); border-radius: var(--fn-radius); padding: 18px; margin-bottom: 18px; }
                 .fn-ws .fn-main .fn-print-zone h2 { letter-spacing: -.01em; }
+                ${phoneStyles}
             `}</style>
 
             {isEmailPrefsOpen && <EmailPrefs onClose={() => setIsEmailPrefsOpen(false)} />}
             {isDevicesOpen && <OtherDevices onClose={() => setIsDevicesOpen(false)} />}
+            {isMeOpen && (
+                <MeSheet onClose={() => setIsMeOpen(false)} installPrompt={installPrompt}
+                    onInstall={() => { setIsMeOpen(false); handleInstallApp(); }}
+                    onEmailAlerts={() => { setIsMeOpen(false); setIsEmailPrefsOpen(true); }}
+                    onDevices={() => { setIsMeOpen(false); setIsDevicesOpen(true); }}
+                    onAllWorkspaces={() => { setIsMeOpen(false); navigate({}); }} />
+            )}
 
             {isTrashOpen && (
                 <TrashSheet workspaceId={workspace.id} onClose={() => setIsTrashOpen(false)}
@@ -713,13 +731,17 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
                     )}
                 </div>
                 <div className="fn-appbar-actions">
-                    <UpcomingButton isMobile={isMobile} count={soonCount} onClick={() => setIsUpcomingOpen(true)} />
-                    <SearchButton isMobile={isMobile} onClick={() => setIsSearching(true)} />
+                    {!showTabs && <UpcomingButton isMobile={isMobile} count={soonCount} onClick={() => setIsUpcomingOpen(true)} />}
+                    {!showTabs && <SearchButton isMobile={isMobile} onClick={() => setIsSearching(true)} />}
                     {!isMobile && canManageUsers && (
                         <button type="button" className="fn-appbar-btn" onClick={() => setIsManagingUsers(true)} title={__('Manage Access', 'family-notebook')} aria-label={__('Manage Access', 'family-notebook')}>{Icon.users(18)} <span className="fn-appbar-btn-label">{__('Manage Access', 'family-notebook')}</span></button>
                     )}
                     {!isMobile && (
-                        <button type="button" className="fn-appbar-btn" onClick={() => navigate({})} title={__('Switch Workspace', 'family-notebook')} aria-label={__('Switch Workspace', 'family-notebook')}>{Icon.grid(18)} <span className="fn-appbar-btn-label">{__('Switch Workspace', 'family-notebook')}</span></button>
+                        workspaces.length > 1 ? (
+                            <WorkspaceSwitcher workspaces={workspaces} current={workspace.id} onPick={(w) => navigate({ ws: String(w.id) })} onAll={() => navigate({})} />
+                        ) : (
+                            <button type="button" className="fn-appbar-btn" onClick={() => navigate({})} title={__('Switch Workspace', 'family-notebook')} aria-label={__('Switch Workspace', 'family-notebook')}>{Icon.grid(18)} <span className="fn-appbar-btn-label">{__('Switch Workspace', 'family-notebook')}</span></button>
+                        )
                     )}
                     {isMobile && selectedFolder && !activeNote && <ActionMenu items={folderActions} isMobile label={__('Folder actions', 'family-notebook')} title={selectedFolder.title} />}
                     {!(isMobile && selectedFolder) && <ActionMenu items={workspaceActions} isMobile={isMobile} label={__('Workspace actions', 'family-notebook')} title={workspace.name} />}
@@ -936,6 +958,13 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
                         </div>
                     </form>
                 </Sheet>
+            )}
+
+            {showTabs && (
+                <PhoneTabs soonCount={soonCount}
+                    active={isMeOpen ? 'me' : isSearching ? 'search' : isUpcomingOpen ? 'upcoming' : (!selectedFolder ? 'home' : '')}
+                    onHome={() => toWorkspace()} onSearch={() => setIsSearching(true)}
+                    onUpcoming={() => setIsUpcomingOpen(true)} onMe={() => setIsMeOpen(true)} />
             )}
         </div>
     );

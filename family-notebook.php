@@ -385,7 +385,8 @@ function famnb_enqueue_react_app() {
                 'pluginUrl' => FAMNB_PLUGIN_URL,
                 'appName'   => famnb_app_name(),
                 'appIcon'   => famnb_app_icon_id() ? famnb_app_icon( 192 )[0] : '',
-                'currentUser' => [ 'id' => get_current_user_id(), 'name' => wp_get_current_user()->display_name ],
+                'currentUser' => [ 'id' => get_current_user_id(), 'name' => wp_get_current_user()->display_name, 'email' => wp_get_current_user()->user_email ],
+                'logoutUrl' => wp_logout_url( famnb_app_url() ),
                 'emailAlerts' => famnb_email_alerts_enabled(),
                 'mediaUrl'  => home_url( '/' ),
                 'startOfWeek' => (int) get_option( 'start_of_week', 0 ),
@@ -565,7 +566,7 @@ function famnb_api_get_notes($request) {
     if ( ! famnb_is_user_authorized_for_workspace( $ws ) ) return famnb_forbidden( __('Unauthorized', 'family-notebook') );
     $query = new WP_Query(['post_type' => 'famnb_note_page', 'posts_per_page' => -1, 'post_status' => 'publish', 'meta_query' => [['key' => '_famnb_workspace_id', 'value' => $ws]]]);
     $items = [];
-    foreach($query->posts as $p) $items[] = ['id' => $p->ID, 'title' => $p->post_title, 'parent_id' => $p->post_parent, 'comments' => (int) $p->comment_count];
+    foreach($query->posts as $p) $items[] = ['id' => $p->ID, 'title' => $p->post_title, 'parent_id' => $p->post_parent, 'comments' => (int) $p->comment_count, 'modified' => (int) strtotime( $p->post_modified_gmt . ' UTC' )];
     return rest_ensure_response($items);
 }
 

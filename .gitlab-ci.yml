@@ -91,6 +91,7 @@ site-tests:
     - node tests/site/sign_in_ui.js
     - node tests/site/app_page_ui.js
     - node tests/site/app_screen_ui.js
+    - node tests/site/phone_shell_ui.js
     - python3 tests/site/uninstall_test.py
     - node tests/site/theme_check.js
 
