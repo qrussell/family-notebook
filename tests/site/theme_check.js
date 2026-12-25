@@ -220,7 +220,7 @@ const onTop = (page, sel) => page.evaluate((s) => {
     const page = await ctx.newPage(); const errors = [];
     watch(page, 'admin', errors);
     await login(page, 'admin');
-    await page.goto(`${base}/wp-admin/admin.php?page=family-notebook`);
+    await page.goto(`${base}/wp-admin/admin.php?page=family-notebook&tab=app`);
     check('admin: Family Notebook settings page opens', await page.locator('h1, h2').filter({ hasText: /Family Notebook/ }).count() > 0);
     // WordPress answers a good save with a redirect to ...&settings-updated=true (then tidies the URL).
     const [saved] = await Promise.all([
