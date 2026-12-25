@@ -56,7 +56,7 @@ const TEXT_COLORS = [
     { color: '#16a34a', label: __('Green', 'family-notebook') },
     { color: '#2563eb', label: __('Blue', 'family-notebook') },
     { color: '#7c3aed', label: __('Purple', 'family-notebook') },
-    { color: '#64748b', label: __('Gray', 'family-notebook') },
+    { color: '#475569', label: __('Gray', 'family-notebook') },
 ];
 const STYLES = [
     { tag: 'P', label: __('Normal text', 'family-notebook'), keys: `${MOD}${SHIFT}N` },
@@ -1224,7 +1224,7 @@ export const rteStyles = `
 #family-notebook-root .fn-rte-content ul.fn-todo { padding-left: 1.9em; }
 .fn-rte-content li { margin: .15em 0; }
 .fn-rte-content li > ul, .fn-rte-content li > ol { margin: .15em 0; }
-.fn-rte-content a { color: var(--fn-accent, #0284c7); text-decoration: underline; text-underline-offset: 2px; }
+.fn-rte-content a { color: var(--fn-accent-ink, #0369a1); text-decoration: underline; text-underline-offset: 2px; }
 .fn-rte-content ul.fn-todo { list-style: none; padding-left: 1.9em; }
 .fn-rte-content ul.fn-todo > li { position: relative; }
 .fn-rte-content ul.fn-todo > li::before { content: ''; position: absolute; left: -1.75em; top: .22em; width: 1.1em; height: 1.1em; border: 2px solid #94a3b8; border-radius: 4px; background: #fff; box-sizing: border-box; cursor: pointer; }

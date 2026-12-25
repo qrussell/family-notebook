@@ -181,7 +181,7 @@ const PageTabs = ({ tabs, activeTabId, onSelect, canEdit, onRename, onMove, onDu
                                     <span className="fn-pages-num">{i + 1}</span>{tab.title || __('Untitled', 'family-notebook')}
                                 </button>
                                 {canEdit && !reorder && (
-                                    <button type="button" className="fn-icon-btn" style={{ color: '#64748b' }} onClick={() => setActionsFor(tab.id)} aria-label={sprintf(__('Options for %s', 'family-notebook'), tab.title)}>{Icon.more(18)}</button>
+                                    <button type="button" className="fn-icon-btn" style={{ color: '#475569' }} onClick={() => setActionsFor(tab.id)} aria-label={sprintf(__('Options for %s', 'family-notebook'), tab.title)}>{Icon.more(18)}</button>
                                 )}
                                 {canEdit && reorder && (
                                     <span className="fn-pages-move">
@@ -228,23 +228,23 @@ export const pageTabStyles = `
 .fn-ptabs-scroll::-webkit-scrollbar { display: none; }
 .fn-ptab { flex-shrink: 0; display: flex; align-items: center; scroll-snap-align: start; border-bottom: 3px solid transparent; margin-bottom: -1px; }
 .fn-ptab.is-active { border-bottom-color: var(--fn-accent, #0284c7); }
-.fn-ptab-btn { min-height: 44px; padding: 8px 14px; border: none; background: none; color: var(--fn-muted, #64748b); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; max-width: 200px; overflow: hidden; text-overflow: ellipsis;
+.fn-ptab-btn { min-height: 44px; padding: 8px 14px; border: none; background: none; color: var(--fn-muted, #475569); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; max-width: 200px; overflow: hidden; text-overflow: ellipsis;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; border-radius: 8px 8px 0 0; transition: color .15s, background .15s; }
 .fn-ptab.is-active .fn-ptab-btn { color: var(--fn-ink, #0f172a); padding-right: 4px; }
-.fn-ptab-more { width: 30px; height: 30px; margin-right: 4px; border: none; border-radius: 8px; background: none; color: var(--fn-muted, #64748b); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.fn-ptab-more { width: 30px; height: 30px; margin-right: 4px; border: none; border-radius: 8px; background: none; color: var(--fn-muted, #475569); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .fn-ptab-more:hover, .fn-ptab-more:active { background: rgba(100,116,139,.12); }
 .fn-ptabs-end { display: flex; align-items: center; gap: 4px; flex-shrink: 0; padding-bottom: 4px; }
-.fn-ptabs-tool { display: inline-flex; align-items: center; gap: 4px; min-width: 40px; height: 38px; padding: 0 10px; border: 1px solid var(--fn-line, #e2e8f0); border-radius: 10px; background: #fff; color: var(--fn-accent, #0284c7); font-weight: 600; font-size: 14px; cursor: pointer; justify-content: center; }
-.fn-ptabs-count { font-size: 13px; color: var(--fn-muted, #64748b); }
+.fn-ptabs-tool { display: inline-flex; align-items: center; gap: 4px; min-width: 40px; height: 38px; padding: 0 10px; border: 1px solid var(--fn-line, #e2e8f0); border-radius: 10px; background: #fff; color: var(--fn-accent-ink, #0369a1); font-weight: 600; font-size: 14px; cursor: pointer; justify-content: center; }
+.fn-ptabs-count { font-size: 13px; color: var(--fn-muted, #475569); }
 @media (hover: hover) { .fn-ptab-btn:hover { color: var(--fn-ink, #0f172a); background: rgba(100,116,139,.08); } .fn-ptabs-tool:hover { background: #f8fafc; } }
 .fn-pages-list { list-style: none; margin: 0; padding: 0; }
 .fn-pages-list li { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid #f1f5f9; }
 .fn-pages-list li:last-child { border-bottom: none; }
 .fn-pages-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; border: none; background: none; text-align: left; font-size: 16px; color: #0f172a; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
 .fn-pages-list li.is-active .fn-pages-name { font-weight: 700; }
-.fn-pages-num { width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; background: #f1f5f9; color: #64748b; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.fn-pages-num { width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; background: #f1f5f9; color: #475569; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
 .fn-pages-list li.is-active .fn-pages-num { background: var(--fn-accent, #0284c7); color: var(--fn-accent-text, #fff); }
-.fn-pages-move { display: flex; align-items: center; color: #64748b; }
+.fn-pages-move { display: flex; align-items: center; color: #475569; }
 .fn-pages-move .fn-icon-btn:disabled { opacity: .3; cursor: default; }
 `;
 

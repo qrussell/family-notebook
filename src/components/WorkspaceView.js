@@ -5,7 +5,7 @@ import { lazyComponent } from '../lazy';
 import { useNav, navigate, goBack, getDirection, level as navLevel, setPendingPage } from '../nav';
 import SearchSheet, { SearchButton } from './SearchSheet';
 import UpcomingSheet, { UpcomingButton, useSoonCount } from './UpcomingSheet';
-import { Sheet, ActionMenu, Icon, useIsMobile } from './ui';
+import { Sheet, ActionMenu, Icon, useIsMobile, contrastText, accentInk } from './ui';
 import { TemplateField } from './TemplateField';
 
 // The note editor (with every block type) and the template gallery load on demand: their own
@@ -32,14 +32,7 @@ const formatColorForPicker = (hexColor) => {
 };
 
 // Helper function to calculate accessibility contrast dynamically
-const getContrastTextColor = (hexColor) => {
-    const safeHex = formatColorForPicker(hexColor);
-    const r = parseInt(safeHex.slice(1, 3), 16);
-    const g = parseInt(safeHex.slice(3, 5), 16);
-    const b = parseInt(safeHex.slice(5, 7), 16);
-    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    return luminance > 0.5 ? '#0f172a' : '#ffffff';
-};
+const getContrastTextColor = (hexColor) => contrastText(formatColorForPicker(hexColor));
 
 const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange, onDuplicated = null }) => {
     const [items, setItems] = useState([]);
@@ -452,7 +445,7 @@ const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange, 
     
     // --- DERIVED UI BITS ---
     const isLightHeader = headerTextColor !== '#ffffff';
-    const themeVars = { '--fn-accent': displayColor, '--fn-accent-text': headerTextColor };
+    const themeVars = { '--fn-accent': displayColor, '--fn-accent-text': headerTextColor, '--fn-accent-ink': accentInk(formatColorForPicker(displayColor)) };
     const noteCount = (folderId) => items.filter(i => i.parent_id === folderId).length;
     const countLabel = (n) => sprintf(_n('%d note', '%d notes', n, 'family-notebook'), n);
     const activeNote = activeNoteId ? items.find(i => Number(i.id) === activeNoteId) : null;
@@ -908,7 +901,7 @@ const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange, 
                                         {user.name}
                                         {user.is_owner && <span style={{ fontSize: '11px', backgroundColor: '#e2e8f0', padding: '2px 8px', borderRadius: '10px', marginLeft: '8px' }}>{__('Owner', 'family-notebook')}</span>}
                                     </div>
-                                    <div style={{ fontSize: '13px', color: '#64748b', wordBreak: 'break-all' }}>{user.email}</div>
+                                    <div style={{ fontSize: '13px', color: '#475569', wordBreak: 'break-all' }}>{user.email}</div>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     {canManageUsers ? (
@@ -923,7 +916,7 @@ const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange, 
                                             <option value="viewer">{__('Viewer', 'family-notebook')}</option>
                                         </select>
                                     ) : (
-                                        <span style={{ fontSize: '12px', backgroundColor: '#e2e8f0', padding: '4px 10px', borderRadius: '999px', textTransform: 'capitalize', color: '#64748b' }}>{user.role}</span>
+                                        <span style={{ fontSize: '12px', backgroundColor: '#e2e8f0', padding: '4px 10px', borderRadius: '999px', textTransform: 'capitalize', color: '#475569' }}>{user.role}</span>
                                     )}
                                     {canManageUsers && !user.is_owner && (
                                         <button onClick={() => handleRemoveUser(user.id, user.name)} className="fn-btn fn-btn-danger" style={{ minHeight: '38px', padding: '6px 12px' }}>{__('Remove', 'family-notebook')}</button>
@@ -939,7 +932,7 @@ const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange, 
             {/* MOVE / COPY NOTE */}
             {actionNote && (
                 <Sheet title={actionNote.type === 'copy' ? __('Copy Note', 'family-notebook') : __('Move Note', 'family-notebook')} onClose={() => setActionNote(null)}>
-                    <p style={{ margin: '0 0 12px', color: '#64748b', fontSize: '14px' }}>{__('Select destination folder:', 'family-notebook')}</p>
+                    <p style={{ margin: '0 0 12px', color: '#475569', fontSize: '14px' }}>{__('Select destination folder:', 'family-notebook')}</p>
                     <div className="fn-list" style={{ maxHeight: '50vh', overflowY: 'auto', gap: '8px' }}>
                         {folders.filter(f => actionNote.type === 'copy' || f.id !== selectedFolder?.id).map(f => (
                             <button type="button" key={f.id} className="fn-row" style={{ minHeight: '54px' }} onClick={() => submitNoteAction(f.id)}>

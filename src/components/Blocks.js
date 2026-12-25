@@ -37,7 +37,7 @@ const CategoryOrder = ({ list, onChange }) => {
     const btn = { border: '1px solid #cbd5e1', background: 'white', borderRadius: '4px', width: '28px', height: '28px', cursor: 'pointer', color: '#475569', padding: 0 };
     return (
         <div className="fn-cat-order" style={{ marginBottom: '15px', padding: '10px', background: 'white', border: '1px solid #e2e8f0', borderRadius: '6px' }}>
-            <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#64748b', marginBottom: '6px' }}>{__('Category order', 'family-notebook')}</div>
+            <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#475569', marginBottom: '6px' }}>{__('Category order', 'family-notebook')}</div>
             {cats.map((cat, i) => (
                 <div key={cat} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '3px 0' }}>
                     <span style={{ flex: 1, fontSize: '14px', color: '#334155' }}>{cat}</span>
@@ -145,7 +145,7 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode, canTick = true,
         <div style={{ border: '1px solid #e2e8f0', borderRadius: '4px', padding: '15px', backgroundColor: '#f8fafc', textAlign: 'left' }}>
             <style>{`.responsive-center { text-align: left; } @media (min-width: 768px) { .responsive-center { text-align: center; } }`}</style>
             
-            <h4 className="responsive-center" style={{ margin: '0 0 15px 0', color: '#64748b', fontSize: '12px', textTransform: 'uppercase' }}>
+            <h4 className="responsive-center" style={{ margin: '0 0 15px 0', color: '#475569', fontSize: '12px', textTransform: 'uppercase' }}>
                 {__('Checklist', 'family-notebook')}
             </h4>
                         
@@ -175,7 +175,7 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode, canTick = true,
                                     onChange={(e) => handleUpdateField(item.id, 'category', e.target.value)}
                                     onFocus={() => setFocusedCatId(item.id)}
                                     onBlur={() => setTimeout(() => setFocusedCatId(null), 150)}
-                                    style={{ width: '100%', fontSize: '12px', border: '1px solid #e2e8f0', borderRadius: '4px', padding: '4px 8px', outline: 'none', backgroundColor: '#f1f5f9', color: '#64748b', boxSizing: 'border-box' }}
+                                    style={{ width: '100%', fontSize: '12px', border: '1px solid #e2e8f0', borderRadius: '4px', padding: '4px 8px', outline: 'none', backgroundColor: '#f1f5f9', color: '#475569', boxSizing: 'border-box' }}
                                 />
 
                                 {focusedCatId === item.id && blockCategories.length > 0 && (
@@ -229,10 +229,10 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode, canTick = true,
                             <div style={{ borderBottom: '1px solid #e2e8f0', marginBottom: '8px' }}></div>
                         )}
                         {groupedItems[cat].map(item => (
-                            <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', opacity: item.completed ? 0.6 : 1 }}>
+                            <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
                                 <input type="checkbox" checked={item.completed} disabled={!canTick} aria-label={item.text || __('Empty item', 'family-notebook')} onChange={() => handleToggleItem(item.id, item.completed)} style={{ transform: 'scale(1.2)', cursor: canTick ? 'pointer' : 'default', flexShrink: 0 }} />
                                 <span style={{ flex: 1, textAlign: 'left', fontSize: '16px', color: '#334155' }}>
-                                    <span style={{ textDecoration: item.completed ? 'line-through' : 'none' }}>{item.text || __('Empty item', 'family-notebook')}</span>
+                                    <span style={{ textDecoration: item.completed ? 'line-through' : 'none', color: item.completed ? '#475569' : undefined }}>{item.text || __('Empty item', 'family-notebook')}</span>
                                     <TodoMeta item={item} members={members} />
                                 </span>
                             </div>
@@ -242,7 +242,7 @@ export const ChecklistBlock = ({ block, updateBlock, isEditMode, canTick = true,
             )}
             
             {isEditMode && (
-                <button onClick={() => handleAddItem()} style={{ marginTop: '10px', background: 'transparent', border: '1px dashed #cbd5e1', color: '#64748b', padding: '8px 10px', borderRadius: '4px', cursor: 'pointer', width: '100%', fontWeight: 'bold' }}>
+                <button onClick={() => handleAddItem()} style={{ marginTop: '10px', background: 'transparent', border: '1px dashed #cbd5e1', color: '#475569', padding: '8px 10px', borderRadius: '4px', cursor: 'pointer', width: '100%', fontWeight: 'bold' }}>
                     + {__('Add Item', 'family-notebook')}
                 </button>
             )}
@@ -375,7 +375,7 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode, canTick = true
                 }
             `}</style>
 
-            <h4 style={{ margin: '0 0 20px 0', color: '#64748b', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '1px', textAlign: 'left' }}>
+            <h4 style={{ margin: '0 0 20px 0', color: '#475569', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '1px', textAlign: 'left' }}>
                 {__('Chore Chart', 'family-notebook')}
             </h4>
 
@@ -409,7 +409,7 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode, canTick = true
                                         placeholder={__("+ Add Category", 'family-notebook')}
                                         autoComplete="off"
                                         spellCheck="false"
-                                        style={{ width: '100%', fontSize: '13px', border: '1px solid #e2e8f0', borderRadius: '4px', padding: '6px 10px', outline: 'none', backgroundColor: '#f1f5f9', color: '#64748b', boxSizing: 'border-box' }}
+                                        style={{ width: '100%', fontSize: '13px', border: '1px solid #e2e8f0', borderRadius: '4px', padding: '6px 10px', outline: 'none', backgroundColor: '#f1f5f9', color: '#475569', boxSizing: 'border-box' }}
                                     />
                                     
                                     {focusedCatId === row.id && blockCategories.length > 0 && (
@@ -456,7 +456,7 @@ export const ChoreChartBlock = ({ block, updateBlock, isEditMode, canTick = true
                                             {row.text || __('Untitled Task', 'family-notebook')}
                                         </div>
                                         
-                                        <div className="fn-chore-days-container">
+                                        <div className="fn-chore-days-container" tabIndex={0} role="group" aria-label={row.text || __('Chore', 'family-notebook')}>
                                             {daysOfWeek.map((day, idx) => {
                                                 const isChecked = row.days[idx];
                                                 return (
@@ -728,7 +728,7 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
                 <h3 style={{ margin: 0, color: '#0f172a' }}>{__('Recipe Prep', 'family-notebook')}</h3>
                 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{ fontSize: '14px', color: '#64748b', fontWeight: 'bold' }}>{__('Servings:', 'family-notebook')}</span>
+                    <span style={{ fontSize: '14px', color: '#475569', fontWeight: 'bold' }}>{__('Servings:', 'family-notebook')}</span>
                     {isEditMode ? (
                         <input type="number" value={baseServings} onChange={(e) => updateBlock(block.id, { baseServings: Number(e.target.value) })} style={{ width: '60px', padding: '5px', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
                     ) : (
@@ -840,7 +840,7 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
                                             placeholder="+ Add Category (e.g. Produce)" 
                                             value={ing.category || ''} 
                                             onChange={(e) => handleUpdateIngredient(ing.id, 'category', e.target.value)} 
-                                            style={{ width: '100%', padding: '8px', border: '1px dashed #cbd5e1', borderRadius: '4px', fontSize: '13px', backgroundColor: '#f8fafc', color: '#64748b', boxSizing: 'border-box' }} 
+                                            style={{ width: '100%', padding: '8px', border: '1px dashed #cbd5e1', borderRadius: '4px', fontSize: '13px', backgroundColor: '#f8fafc', color: '#475569', boxSizing: 'border-box' }} 
                                         />
                                     </div>
                                 </>
@@ -865,7 +865,7 @@ export const RecipePrepBlock = ({ block, updateBlock, isEditMode, workspaceId, n
                     {isEditMode && (
                         <button 
                             onClick={handleAddIngredient} 
-                            style={{ marginTop: '10px', background: 'white', border: '1px dashed #cbd5e1', color: '#64748b', padding: '8px', borderRadius: '4px', cursor: 'pointer', width: '100%', fontWeight: 'bold', boxSizing: 'border-box' }}
+                            style={{ marginTop: '10px', background: 'white', border: '1px dashed #cbd5e1', color: '#475569', padding: '8px', borderRadius: '4px', cursor: 'pointer', width: '100%', fontWeight: 'bold', boxSizing: 'border-box' }}
                         >
                             + {__('Add Ingredient', 'family-notebook')}
                         </button>

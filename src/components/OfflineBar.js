@@ -64,7 +64,7 @@ export const OfflineDialog = ({ onClose }) => {
                     <span aria-hidden="true">📱</span>
                     <p style={{ margin: 0 }}>{offline.noticeText()}</p>
                 </div>
-                <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.5 }}>
+                <p style={{ fontSize: '13px', color: '#475569', lineHeight: 1.5 }}>
                     {__('The local copy is deleted when you log out or turn this off. Changes that have not synced yet are lost if you log out while offline.', 'family-notebook')}
                 </p>
                 {status.active ? (

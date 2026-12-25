@@ -41,7 +41,7 @@ function famnb_password_card_body() {
 	if ( '' === $lost && '' === $key ) {
 		return '';
 	}
-	$back = '<p style="text-align: center; margin: 16px 0 0; font-size: 14px;"><a style="color: #0284c7;" href="' . esc_url( remove_query_arg( array( 'famnb_lost', 'famnb_reset', 'login', 'famnb_pw_error' ) ) ) . '">' . esc_html__( 'Back to sign in', 'family-notebook' ) . '</a></p>';
+	$back = '<p style="text-align: center; margin: 16px 0 0; font-size: 14px;"><a style="color: #0369a1;" href="' . esc_url( remove_query_arg( array( 'famnb_lost', 'famnb_reset', 'login', 'famnb_pw_error' ) ) ) . '">' . esc_html__( 'Back to sign in', 'family-notebook' ) . '</a></p>';
 	$alert = function ( $text ) {
 		return '<p class="fn-login-error" role="alert" style="padding: 10px 12px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; font-size: 14px;">' . esc_html( $text ) . '</p>';
 	};
