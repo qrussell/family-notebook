@@ -38,3 +38,26 @@ function famnb_app_preload_script() {
 	$data = $list instanceof WP_REST_Response ? $list->get_data() : array();
 	return 'window.famnbPreload = ' . wp_json_encode( array( 'workspaces' => $data ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';';
 }
+
+/**
+ * Translations for the on-demand files. wp_set_script_translations() only loads the JSON file
+ * made for build/index.js; each chunk has its own (wp i18n make-json makes one per file), so
+ * they are read here and merged into the same text domain before the app starts.
+ */
+function famnb_chunk_translations_script() {
+	if ( ! function_exists( 'load_script_textdomain' ) || 'en_US' === determine_locale() ) {
+		return '';
+	}
+	$out = '';
+	foreach ( famnb_app_chunk_urls() as $url ) {
+		$handle = 'famnb-chunk-' . sanitize_key( basename( $url, '.js' ) );
+		if ( ! wp_script_is( $handle, 'registered' ) ) {
+			wp_register_script( $handle, $url, array(), null, true ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- never printed; the name carries the content hash.
+		}
+		$json = load_script_textdomain( $handle, 'family-notebook', FAMNB_PLUGIN_DIR . 'languages' );
+		if ( $json ) {
+			$out .= '( function( domain, translations ) { var localeData = translations.locale_data[ domain ] || translations.locale_data.messages; localeData[""].domain = domain; wp.i18n.setLocaleData( localeData, domain ); } )( "family-notebook", ' . $json . ' );' . "\n";
+		}
+	}
+	return $out;
+}
