@@ -32,6 +32,8 @@ The build fails if the tag doesn't match the `Version:` header.
 
 4. After the tag is pushed, update the website in a separate MR: set `data-version` on `<html>` in `docs/index.html` to the new version (every version shown on the page is filled from it). Then run `python3 bin/build-guide-page.py` so the user guide page (`docs/guide/index.html`) shows the same version, and commit both. The `site-version` CI job flags the page when it differs from the latest tag. The site is live as soon as that MR merges.
 
+Whenever the app's texts or `build/` change (any MR that runs `npm run build`), run `bin/make-pot.sh` and commit `languages/family-notebook.pot`. The `site-tests` CI job runs `bin/make-pot.sh --check` and fails when the template is out of date.
+
 To build a zip locally, run `bin/build-zip.sh` on Linux, macOS or Git Bash, or `build-zip.ps1` on Windows.
 
 ## Beta and release candidate versions

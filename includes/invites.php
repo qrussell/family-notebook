@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function famnb_join_role( $ws_id ) {
 	$roles = get_option( 'famnb_join_roles', array() );
 	$role  = is_array( $roles ) && isset( $roles[ $ws_id ] ) ? $roles[ $ws_id ] : 'viewer';
-	return in_array( $role, array( 'viewer', 'user' ), true ) ? $role : 'viewer';
+	return in_array( $role, array( 'viewer', 'contributor', 'user' ), true ) ? $role : 'viewer';
 }
 
 /** The workspace's join link. */
@@ -30,13 +30,14 @@ function famnb_join_link( $code ) {
  */
 function famnb_join_workspace_by_code( $user_id, $code ) {
 	global $wpdb;
-	$code = strtoupper( preg_replace( '/[^A-Za-z0-9]/', '', (string) $code ) );
+	$code = famnb_clean_join_code( $code );
 	if ( '' === $code || ! $user_id ) {
 		return 0;
 	}
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own table.
 	$ws = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}famnb_workspaces WHERE join_code = %s", $code ) );
-	if ( ! $ws ) {
+	// A workspace in the trash takes nobody in (includes/trash.php).
+	if ( ! $ws || ( function_exists( 'famnb_is_workspace_trashed' ) && famnb_is_workspace_trashed( $ws ) ) ) {
 		return 0;
 	}
 	$table = $wpdb->prefix . 'famnb_workspace_members';
@@ -56,20 +57,26 @@ function famnb_join_workspace_by_code( $user_id, $code ) {
 	return $ws;
 }
 
-/** Someone already logged in opens a join link: join now and open the workspace. */
-add_action( 'template_redirect', 'famnb_join_now_if_logged_in' );
-function famnb_join_now_if_logged_in() {
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a join code from a shared link; checked against the workspace.
-	if ( ! is_user_logged_in() || empty( $_GET['famnb_join'] ) ) {
-		return;
+/** A join code as people type or paste it: letters and digits, upper case. */
+function famnb_clean_join_code( $code ) {
+	return substr( strtoupper( preg_replace( '/[^A-Za-z0-9]/', '', (string) $code ) ), 0, 20 );
+}
+
+/**
+ * Opening a join link never adds anyone by itself (an image or a link preview could open it):
+ * the app shows a Join card with the code filled in and joins only on a tap (POST /join).
+ * Someone who signs in or signs up first keeps the code in a cookie; the app reads it here.
+ */
+function famnb_pending_join_code() {
+	if ( ! is_user_logged_in() ) {
+		return '';
 	}
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- see above.
-	$ws = famnb_join_workspace_by_code( get_current_user_id(), sanitize_text_field( wp_unslash( $_GET['famnb_join'] ) ) );
-	setcookie( 'famnb_pending_join_code', '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN );
-	if ( $ws ) {
-		wp_safe_redirect( famnb_app_url() . '#/w/' . $ws );
-		exit;
+	foreach ( array( 'famnb_pending_join_code', 'fn_pending_join_code' ) as $cookie ) {
+		if ( ! empty( $_COOKIE[ $cookie ] ) ) {
+			return famnb_clean_join_code( sanitize_text_field( wp_unslash( $_COOKIE[ $cookie ] ) ) );
+		}
 	}
+	return '';
 }
 
 /** GET /workspaces/{id}/invite — the link, code and join role (owners and organizers). */
@@ -97,7 +104,7 @@ function famnb_api_save_invite( $request ) {
 		return famnb_forbidden();
 	}
 	$params = $request->get_json_params();
-	$role   = in_array( $params['role'] ?? '', array( 'viewer', 'user' ), true ) ? $params['role'] : 'viewer';
+	$role   = in_array( $params['role'] ?? '', array( 'viewer', 'contributor', 'user' ), true ) ? $params['role'] : 'viewer';
 	$roles  = get_option( 'famnb_join_roles', array() );
 	$roles  = is_array( $roles ) ? $roles : array();
 	$roles[ $ws ] = $role;

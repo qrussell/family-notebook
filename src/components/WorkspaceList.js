@@ -1,7 +1,8 @@
 import { __ } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
-import { Sheet, Icon } from './ui';
+import { Sheet, Icon, contrastText } from './ui';
 import { JoinWithCode } from './Invite';
+import { RecentlyDeleted } from './Trash';
 import { WorkspaceLogo } from './WorkspaceCard';
 
 // Helper function to safely format ANY database color string
@@ -14,14 +15,7 @@ const formatColorForPicker = (hexColor) => {
 };
 
 // Helper function to calculate accessibility contrast dynamically
-const getContrastTextColor = (hexColor) => {
-    const safeHex = formatColorForPicker(hexColor);
-    const r = parseInt(safeHex.slice(1, 3), 16);
-    const g = parseInt(safeHex.slice(3, 5), 16);
-    const b = parseInt(safeHex.slice(5, 7), 16);
-    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    return luminance > 0.5 ? '#0f172a' : '#ffffff';
-};
+const getContrastTextColor = (hexColor) => contrastText(formatColorForPicker(hexColor));
 
 const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, onStartWizard }) => {
     const [isCreating, setIsCreating] = useState(false);
@@ -47,6 +41,7 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, onSt
         owner: __('Owner', 'family-notebook'),
         organizer: __('Organizer', 'family-notebook'),
         user: __('User', 'family-notebook'),
+        contributor: __('Contributor', 'family-notebook'),
         viewer: __('Viewer', 'family-notebook'),
     };
 
@@ -74,6 +69,8 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, onSt
                     {Icon.plus(20)} {__('New Workspace', 'family-notebook')}
                 </button>
             </div>
+
+            <RecentlyDeleted />
 
             <p className="fn-join-hint"><button type="button" className="fn-link-btn" onClick={() => setIsJoining(true)}>{__('Have a code? Join a workspace', 'family-notebook')}</button></p>
             {onStartWizard && workspaces && workspaces.length === 0 && (

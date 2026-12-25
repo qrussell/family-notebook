@@ -3,7 +3,7 @@
  * Plugin Name:       Family Notebook
  * Plugin URI:        https://family-notebook.cielocloud.org/
  * Description:       A private, shared notebook for your family: workspaces, folders, notes, checklists, chore charts and recipes in an installable app.
- * Version:           1.3.0
+ * Version:           1.3.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Cielo Cloud Plugins
@@ -12,6 +12,7 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       family-notebook
  * Update URI:        https://cielocloud.org/plugins/family-notebook-plugin/
+ * Domain Path:       /languages
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -118,6 +119,9 @@ function famnb_hide_admin_bar( $show ) {
     if ( ! $show || is_admin() || ! is_user_logged_in() || ! famnb_is_app_page() ) {
         return $show;
     }
+    if ( famnb_is_installed_view() ) {
+        return false; // The installed app looks like an app, not a website.
+    }
     return 'hide' === famnb_toolbar_mode() ? false : $show;
 }
 
@@ -191,10 +195,11 @@ function famnb_is_user_authorized_for_workspace( $workspace_id ) {
 }
 
 /**
- * Role helpers. Roles: owner > organizer > user > viewer.
+ * Role helpers. Roles: owner > organizer > user > contributor > viewer.
+ * Contributors read everything, tick checklists, chore charts and ingredients, and comment.
  */
 function famnb_allowed_roles() {
-    return [ 'owner', 'organizer', 'user', 'viewer' ];
+    return [ 'owner', 'organizer', 'user', 'contributor', 'viewer' ];
 }
 
 function famnb_get_workspace_role( $workspace_id, $user_id = null ) {
@@ -214,6 +219,60 @@ function famnb_user_can_edit_workspace( $workspace_id ) {
     return in_array( famnb_get_workspace_role( $workspace_id ), [ 'owner', 'organizer', 'user' ], true );
 }
 
+/** Contributors (and everyone who can edit) can tick checklists, chore charts and recipe ingredients. */
+function famnb_user_can_tick_workspace( $workspace_id ) {
+    return in_array( famnb_get_workspace_role( $workspace_id ), [ 'owner', 'organizer', 'user', 'contributor' ], true );
+}
+
+/**
+ * Applies a contributor's save to the stored note (from Professional Notebook): only the ticks
+ * (checklist and recipe "completed", chore chart "days") are copied from what they sent, matched
+ * by page, block and item id. Everything else stays as stored, whatever the request contained.
+ */
+function famnb_apply_ticks( $stored, $sent ) {
+    if ( ! is_array( $stored ) || ! is_array( $sent ) ) return $stored;
+    $sent_blocks = [];
+    foreach ( (array) ( $sent['tabs'] ?? [] ) as $tab ) {
+        if ( ! is_array( $tab ) ) continue;
+        foreach ( (array) ( $tab['blocks'] ?? [] ) as $block ) {
+            if ( is_array( $block ) && isset( $block['id'] ) && is_scalar( $block['id'] ) ) $sent_blocks[ (string) $block['id'] ] = $block;
+        }
+    }
+    $by_id = function ( $list ) {
+        $out = [];
+        foreach ( (array) $list as $row ) {
+            if ( is_array( $row ) && isset( $row['id'] ) && is_scalar( $row['id'] ) ) $out[ (string) $row['id'] ] = $row;
+        }
+        return $out;
+    };
+    if ( empty( $stored['tabs'] ) || ! is_array( $stored['tabs'] ) ) return $stored;
+    foreach ( $stored['tabs'] as $t => $tab ) {
+        if ( ! is_array( $tab ) || empty( $tab['blocks'] ) || ! is_array( $tab['blocks'] ) ) continue;
+        foreach ( $tab['blocks'] as $b => $block ) {
+            $id = is_array( $block ) && isset( $block['id'] ) && is_scalar( $block['id'] ) ? (string) $block['id'] : null;
+            if ( null === $id || ! isset( $sent_blocks[ $id ] ) || ( $sent_blocks[ $id ]['type'] ?? '' ) !== ( $block['type'] ?? '' ) ) continue;
+            $in   = $sent_blocks[ $id ];
+            $list = [ 'checklist' => 'items', 'recipe-prep' => 'ingredients', 'chore-chart' => 'rows' ][ $block['type'] ?? '' ] ?? null;
+            if ( ! $list || empty( $block[ $list ] ) || ! is_array( $block[ $list ] ) ) continue;
+            $sent_rows = $by_id( $in[ $list ] ?? [] );
+            foreach ( $block[ $list ] as $r => $row ) {
+                $rid = is_array( $row ) && isset( $row['id'] ) && is_scalar( $row['id'] ) ? (string) $row['id'] : null;
+                if ( null === $rid || ! isset( $sent_rows[ $rid ] ) ) continue;
+                $new = $sent_rows[ $rid ];
+                if ( 'chore-chart' === $block['type'] ) {
+                    if ( ! isset( $new['days'] ) || ! is_array( $new['days'] ) || ! isset( $row['days'] ) || ! is_array( $row['days'] ) ) continue;
+                    foreach ( array_keys( $row['days'] ) as $d ) {
+                        if ( array_key_exists( $d, $new['days'] ) ) $stored['tabs'][ $t ]['blocks'][ $b ][ $list ][ $r ]['days'][ $d ] = (bool) $new['days'][ $d ];
+                    }
+                } elseif ( array_key_exists( 'completed', $new ) ) {
+                    $stored['tabs'][ $t ]['blocks'][ $b ][ $list ][ $r ]['completed'] = (bool) $new['completed'];
+                }
+            }
+        }
+    }
+    return $stored;
+}
+
 /** Owners and organizers can manage members. */
 function famnb_user_can_manage_workspace( $workspace_id ) {
     return in_array( famnb_get_workspace_role( $workspace_id ), [ 'owner', 'organizer' ], true );
@@ -230,7 +289,8 @@ function famnb_count_workspace_owners( $workspace_id ) {
 /** Workspace id of a note, or 0 if the id isn't a Family Notebook note. */
 function famnb_get_note_workspace_id( $note_id ) {
     $post = get_post( $note_id );
-    if ( ! $post || 'famnb_note_page' !== $post->post_type ) return 0;
+    // Notes in the trash belong to no workspace until restored (includes/trash.php).
+    if ( ! $post || 'famnb_note_page' !== $post->post_type || 'trash' === $post->post_status ) return 0;
     return intval( get_post_meta( $note_id, '_famnb_workspace_id', true ) );
 }
 
@@ -257,6 +317,17 @@ require_once FAMNB_PLUGIN_DIR . 'includes/email-alerts.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/invites.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/workspace-card.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/media.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/hardening.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/trash.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/backup.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/invite-signup.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/sign-in.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/app-page.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/installed-app.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/app-data.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/site-health.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/privacy.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/workspace-copy.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -298,6 +369,21 @@ function famnb_in_page_builder() {
 }
 
 add_action( 'wp_enqueue_scripts', 'famnb_enqueue_react_app' );
+/**
+ * WordPress 6.2 to 6.5 have no 'react-jsx-runtime' script, which the built app needs, so the
+ * app never loaded there. Register the same small runtime on top of React when it is missing.
+ */
+function famnb_register_jsx_runtime() {
+	if ( wp_script_is( 'react-jsx-runtime', 'registered' ) ) {
+		return;
+	}
+	wp_register_script( 'react-jsx-runtime', false, array( 'react' ), '1', true );
+	wp_add_inline_script(
+		'react-jsx-runtime',
+		'window.ReactJSXRuntime=window.ReactJSXRuntime||(function(R){function j(t,p,k){var a={};for(var n in p){if(Object.prototype.hasOwnProperty.call(p,n)&&n!=="children"){a[n]=p[n];}}if(k!==undefined){a.key=k;}var c=p&&p.children;return Array.isArray(c)?R.createElement.apply(null,[t,a].concat(c)):(c!==undefined?R.createElement(t,a,c):R.createElement(t,a));}return{jsx:j,jsxs:j,Fragment:R.Fragment};})(window.React);'
+	);
+}
+
 function famnb_enqueue_react_app() {
     global $post;
     if ( famnb_in_page_builder() ) {
@@ -312,6 +398,7 @@ function famnb_enqueue_react_app() {
         $asset_file  = FAMNB_PLUGIN_DIR . 'build/index.asset.php';
         if ( file_exists( $script_path ) && file_exists( $asset_file ) ) {
             $asset = require( $asset_file );
+            famnb_register_jsx_runtime();
             wp_enqueue_script( 'family-notebook-app', FAMNB_PLUGIN_URL . 'build/index.js', $asset['dependencies'], $asset['version'], true );
             wp_set_script_translations( 'family-notebook-app', 'family-notebook', FAMNB_PLUGIN_DIR . 'languages' );
             wp_localize_script( 'family-notebook-app', 'famnbAppConfig', [
@@ -321,17 +408,32 @@ function famnb_enqueue_react_app() {
                 'pluginUrl' => FAMNB_PLUGIN_URL,
                 'appName'   => famnb_app_name(),
                 'appIcon'   => famnb_app_icon_id() ? famnb_app_icon( 192 )[0] : '',
-                'currentUser' => [ 'id' => get_current_user_id(), 'name' => wp_get_current_user()->display_name ],
+                'currentUser' => [ 'id' => get_current_user_id(), 'name' => wp_get_current_user()->display_name, 'email' => wp_get_current_user()->user_email ],
+                'logoutUrl' => wp_logout_url( famnb_app_url() ),
                 'emailAlerts' => famnb_email_alerts_enabled(),
                 'mediaUrl'  => home_url( '/' ),
                 'startOfWeek' => (int) get_option( 'start_of_week', 0 ),
                 'disabledBlocks' => famnb_disabled_blocks(),
+                'pendingJoin' => famnb_pending_join_code(),
+                'cookiePath' => COOKIEPATH,
                 'offline'   => [
                     'enabled' => famnb_offline_enabled(),
                     'notice'  => famnb_offline_notice(),
                     'scope'   => get_current_blog_id() . '-' . get_current_user_id(),
                 ],
+                // Where the split-off parts of the app load from, and their files for the offline copy.
+                'buildUrl'  => FAMNB_PLUGIN_URL . 'build/',
+                'chunks'    => famnb_app_chunk_urls(),
             ]);
+            // The signed-in person's workspace list, so the first screen draws without waiting for REST.
+            $famnb_chunk_i18n = famnb_chunk_translations_script();
+            if ( '' !== $famnb_chunk_i18n ) {
+                wp_add_inline_script( 'family-notebook-app', $famnb_chunk_i18n, 'before' );
+            }
+            $famnb_preload = famnb_app_preload_script();
+            if ( '' !== $famnb_preload ) {
+                wp_add_inline_script( 'family-notebook-app', $famnb_preload, 'before' );
+            }
         }
     }
 }
@@ -402,11 +504,14 @@ function famnb_api_get_workspaces() {
 function famnb_api_create_workspace($request) {
     global $wpdb;
     $user_id = get_current_user_id();
-    $params = $request->get_json_params();
-    
+    $params = (array) $request->get_json_params();
+    $params['name']  = sanitize_text_field($params['name'] ?? '');
+    $params['color'] = sanitize_hex_color($params['color'] ?? '') ?: '#0284c7';
+    if ($params['name'] === '') return new WP_Error('famnb_missing_name', __('Give the workspace a name.', 'family-notebook'), ['status' => 400]);
+
     $wpdb->insert($wpdb->prefix . 'famnb_workspaces', [
-        'workspace_name' => sanitize_text_field($params['name']), 
-        'theme_color'    => sanitize_hex_color($params['color']), 
+        'workspace_name' => $params['name'], 
+        'theme_color'    => $params['color'], 
         'join_code'      => famnb_generate_join_code(), 
         'created_by'     => $user_id
     ]);
@@ -496,7 +601,7 @@ function famnb_api_get_notes($request) {
     if ( ! famnb_is_user_authorized_for_workspace( $ws ) ) return famnb_forbidden( __('Unauthorized', 'family-notebook') );
     $query = new WP_Query(['post_type' => 'famnb_note_page', 'posts_per_page' => -1, 'post_status' => 'publish', 'meta_query' => [['key' => '_famnb_workspace_id', 'value' => $ws]]]);
     $items = [];
-    foreach($query->posts as $p) $items[] = ['id' => $p->ID, 'title' => $p->post_title, 'parent_id' => $p->post_parent, 'comments' => (int) $p->comment_count];
+    foreach($query->posts as $p) $items[] = ['id' => $p->ID, 'title' => $p->post_title, 'parent_id' => $p->post_parent, 'comments' => (int) $p->comment_count, 'modified' => (int) strtotime( $p->post_modified_gmt . ' UTC' )];
     return rest_ensure_response($items);
 }
 
@@ -551,7 +656,8 @@ function famnb_note_version( $post ) {
 function famnb_api_update_note($request) {
     $id = intval($request['id']);
     $ws = famnb_get_note_workspace_id($id);
-    if ( ! famnb_user_can_edit_workspace( $ws ) ) return famnb_forbidden();
+    $can_edit = famnb_user_can_edit_workspace( $ws );
+    if ( ! $can_edit && ! famnb_user_can_tick_workspace( $ws ) ) return famnb_forbidden();
     $p = $request->get_json_params();
 
     $current_post = get_post($id);
@@ -568,7 +674,15 @@ function famnb_api_update_note($request) {
     }
 
     $update_data = ['ID' => $id];
-    
+
+    if ( ! $can_edit ) {
+        // Contributor: only ticks are saved; title, folder and everything else are ignored.
+        if ( ! isset( $p['content'] ) ) return famnb_forbidden();
+        $stored = json_decode( $current_post->post_content, true );
+        $sent   = is_string( $p['content'] ) ? json_decode( $p['content'], true ) : $p['content'];
+        $p      = [ 'content' => famnb_apply_ticks( is_array( $stored ) ? $stored : [], is_array( $sent ) ? $sent : [] ) ];
+    }
+
     if ( isset($p['title']) ) $update_data['post_title'] = sanitize_text_field($p['title']);
     if ( isset($p['content']) ) $update_data['post_content'] = famnb_encode_note_content($p['content']);
     if ( isset($p['parent_id']) ) {
@@ -644,10 +758,9 @@ function famnb_api_delete_note($request) {
     $id = intval($request['id']);
     $ws = famnb_get_note_workspace_id($id);
     if ( ! famnb_user_can_edit_workspace( $ws ) ) return famnb_forbidden();
-    // Delete the notes inside a folder too (get_posts defaults to post_type 'post', so name it).
-    foreach(get_posts(['post_type' => 'famnb_note_page', 'post_parent' => $id, 'post_status' => 'any', 'posts_per_page' => -1]) as $c) wp_delete_post($c->ID, true);
-    wp_delete_post($id, true);
-    return rest_ensure_response(['deleted' => true]);
+    // To the trash, with a folder's notes (includes/trash.php); restorable for famnb_trash_days().
+    famnb_trash_note( $id );
+    return rest_ensure_response(['deleted' => true, 'trash_days' => famnb_trash_days()]);
 }
 
 function famnb_api_get_templates($request) {
@@ -690,7 +803,7 @@ function famnb_api_get_templates($request) {
 
 function famnb_api_save_template( $request ) {
     $params = $request->get_json_params();
-    $clean_content = $params['content'];
+    $clean_content = $params['content'] ?? null;
     $ws_id = isset($params['workspace_id']) ? intval($params['workspace_id']) : 0; 
     // Workspace templates need edit rights there; global templates are for site admins.
     if ( $ws_id > 0 ? ! famnb_user_can_edit_workspace( $ws_id ) : ! current_user_can( 'manage_options' ) ) return famnb_forbidden();
@@ -851,8 +964,10 @@ function famnb_api_add_workspace_user($request) {
     add_filter( 'wp_mail_content_type', 'famnb_set_html_mail_content_type' );
 
     if (!$u) {
-        $invite_link = add_query_arg('famnb_join', $workspace->join_code, $login_url);
-        
+        // A single-use invitation for this email (includes/invite-signup.php): the person
+        // can create their account from it even when the site's registration is closed.
+        $invite_link = famnb_invite_url( famnb_create_invite( $ws, $email, $requested_role, get_current_user_id() ) );
+
         /* translators: %s: workspace name */
         $invited_line = sprintf(esc_html__("Someone has invited you to join the workspace %s.", 'family-notebook'), "<strong>" . esc_html($workspace_name) . "</strong>");
         $message = "
@@ -860,16 +975,19 @@ function famnb_api_add_workspace_user($request) {
             <body style='font-family: sans-serif; color: #334155;'>
                 <h2>" . esc_html__("You've been invited to Family Notebook!", 'family-notebook') . "</h2>
                 <p>" . $invited_line . "</p>
-                <p>" . esc_html__("To accept this invitation, please create a free account by clicking the link below:", 'family-notebook') . "</p>
+                <p>" . esc_html__("To accept this invitation, create your free account with the link below:", 'family-notebook') . "</p>
                 <p><br><a href='" . esc_url($invite_link) . "' style='background:#10b981; color:#fff; padding:10px 20px; text-decoration:none; border-radius:4px; display:inline-block;'>" . esc_html__("Create Account & Join", 'family-notebook') . "</a><br><br></p>
+                <p style='font-size:13px; color:#64748b;'>" . esc_html( sprintf( /* translators: %d: number of days */ __("This link works once and expires in %d days. If you weren't expecting it, you can ignore this email.", 'family-notebook'), FAMNB_INVITE_DAYS ) ) . "</p>
                 <p>" . esc_html__("Best regards,", 'family-notebook') . "<br>" . esc_html__("The Family Notebook Team", 'family-notebook') . "</p>
             </body>
             </html>
         ";
         /* translators: %s: workspace name */
-        wp_mail($email, sprintf(__("Invitation: Join %s", 'family-notebook'), $workspace_name), $message);
+        $sent = wp_mail($email, sprintf(__("Invitation: Join %s", 'family-notebook'), $workspace_name), $message);
         remove_filter( 'wp_mail_content_type', 'famnb_set_html_mail_content_type' );
-        
+
+        // The site could not send the email: say so, and give the inviter the link to pass on.
+        if ( ! $sent ) return rest_ensure_response(['success' => true, 'status' => 'invite_not_sent', 'link' => $invite_link]);
         return rest_ensure_response(['success' => true, 'status' => 'invite_sent_to_new_user']);
     }
 
@@ -914,8 +1032,8 @@ function famnb_api_update_workspace_user_role($request) {
     $params = $request->get_json_params();
     $new_role = sanitize_text_field($params['role']);
 
-    $allowed_roles = ['owner', 'organizer', 'user', 'viewer'];
-    if (!in_array($new_role, $allowed_roles)) return new WP_Error('invalid', __('Invalid role', 'family-notebook'), ['status' => 400]);
+    $allowed_roles = famnb_allowed_roles();
+    if (!in_array($new_role, $allowed_roles, true)) return new WP_Error('invalid', __('Invalid role', 'family-notebook'), ['status' => 400]);
 
     $table_members = $wpdb->prefix . 'famnb_workspace_members';
     $current_user_role = $wpdb->get_var($wpdb->prepare("SELECT app_role FROM %i WHERE workspace_id = %d AND user_id = %d", $table_members, $ws, $current_user_id));
@@ -970,15 +1088,9 @@ function famnb_api_delete_workspace($request) {
     $role = $wpdb->get_var($wpdb->prepare("SELECT app_role FROM {$wpdb->prefix}famnb_workspace_members WHERE workspace_id = %d AND user_id = %d", $ws, $current_user_id));
     if ($role !== 'owner') return famnb_forbidden( __('Only owners can delete workspaces.', 'family-notebook') );
 
-    $wpdb->delete($wpdb->prefix . 'famnb_workspaces', ['id' => $ws]);
-    $wpdb->delete($wpdb->prefix . 'famnb_workspace_members', ['workspace_id' => $ws]);
-    famnb_delete_workspace_card($ws);
-    famnb_delete_workspace_media($ws);
-    
-    $notes = get_posts(['post_type' => ['famnb_note_page', 'famnb_template'], 'post_status' => 'any', 'meta_key' => '_famnb_workspace_id', 'meta_value' => $ws, 'posts_per_page' => -1]);
-    foreach($notes as $n) wp_delete_post($n->ID, true);
-
-    return rest_ensure_response(['deleted' => true]);
+    // To the trash (includes/trash.php): restorable for famnb_trash_days(), then deleted for good.
+    famnb_trash_workspace( $ws );
+    return rest_ensure_response(['deleted' => true, 'trash_days' => famnb_trash_days()]);
 }
 
 // 7. Admin Panel
@@ -1010,6 +1122,7 @@ function famnb_register_plugin_settings() {
     register_setting( 'famnb_settings_group', 'famnb_email_alerts', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '1' ] );
     register_setting( 'famnb_settings_group', 'famnb_media_quota_mb', [ 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => 500 ] );
     register_setting( 'famnb_settings_group', 'famnb_media_file_mb', [ 'type' => 'integer', 'sanitize_callback' => function ( $v ) { return max( 1, min( 200, absint( $v ) ) ); }, 'default' => 15 ] );
+    register_setting( 'famnb_settings_group', 'famnb_delete_data', [ 'type' => 'string', 'sanitize_callback' => function ( $v ) { return $v ? '1' : '0'; }, 'default' => '0' ] );
     register_setting( 'famnb_settings_group', 'famnb_offline_notice', [ 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ] );
     register_setting( 'famnb_settings_group', 'famnb_app_name', [ 'type' => 'string', 'sanitize_callback' => 'famnb_sanitize_app_name', 'default' => '' ] );
     register_setting( 'famnb_settings_group', 'famnb_app_icon_id', [ 'type' => 'integer', 'sanitize_callback' => 'famnb_sanitize_app_icon', 'default' => 0 ] );
@@ -1022,12 +1135,16 @@ function famnb_render_admin_settings() {
     
     global $wpdb;
     $workspaces = $wpdb->get_results("SELECT id, workspace_name FROM {$wpdb->prefix}famnb_workspaces ORDER BY workspace_name ASC");
+    $workspaces = array_values( array_filter( (array) $workspaces, function ( $w ) { return ! famnb_is_workspace_trashed( (int) $w->id ); } ) );
     $starter_ws = get_option('famnb_starter_workspace_id', 0);
     ?>
     <div class="wrap">
         <h1><?php esc_html_e('Family Notebook Administration', 'family-notebook'); ?></h1>
         <p><?php esc_html_e('Global settings management for the Family Notebook application.', 'family-notebook'); ?></p>
-        
+
+        <?php famnb_render_app_page_box(); ?>
+        <?php famnb_render_health_box(); ?>
+
         <form method="post" action="options.php">
             <?php 
                 settings_fields( 'famnb_settings_group' ); 
@@ -1057,10 +1174,10 @@ function famnb_render_admin_settings() {
                 <tr valign="top">
                     <th scope="row"><?php esc_html_e('App Login URL', 'family-notebook'); ?></th>
                     <td>
-                        <input type="url" name="famnb_app_login_url" value="<?php echo esc_attr( get_option('famnb_app_login_url', site_url()) ); ?>" style="width: 100%; max-width: 400px;" />
+                        <input type="url" name="famnb_app_login_url" value="<?php echo esc_attr( famnb_app_url() ); ?>" style="width: 100%; max-width: 400px;" />
                         <p class="description"><?php
                         /* translators: %s: the [family_notebook_app] shortcode */
-                        echo sprintf(esc_html__('The URL where your %s shortcode is located.', 'family-notebook'), '<code>[family_notebook_app]</code>'); ?></p>
+                        echo sprintf(esc_html__('The address of the page with the %s shortcode. Sign-in links, invitations and emails point here. The Notebook page box above fills it in for you.', 'family-notebook'), '<code>[family_notebook_app]</code>'); ?></p>
                     </td>
                 </tr>
                 <tr valign="top">
@@ -1133,6 +1250,15 @@ function famnb_render_admin_settings() {
                     </td>
                 </tr>
                 <tr valign="top">
+                    <th scope="row"><?php esc_html_e('When the plugin is deleted', 'family-notebook'); ?></th>
+                    <td>
+                        <input type="hidden" name="famnb_delete_data" value="0" />
+                        <label><input type="checkbox" name="famnb_delete_data" value="1" <?php checked( '1', get_option( 'famnb_delete_data', '0' ) ); ?> />
+                            <?php esc_html_e('Delete all notebook data too', 'family-notebook'); ?></label>
+                        <p class="description"><?php esc_html_e('Off (recommended): deleting the plugin keeps every workspace, note, photo, file and setting, so installing it again brings everything back. On: deleting the plugin removes all of it for good. People keep their WordPress accounts either way. Export a backup first if you might want it later.', 'family-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
                     <th scope="row"><?php esc_html_e('Offline Notice', 'family-notebook'); ?></th>
                     <td>
                         <textarea name="famnb_offline_notice" rows="3" style="width: 100%; max-width: 400px;" placeholder="<?php echo esc_attr( famnb_offline_default_notice() ); ?>"><?php echo esc_textarea( get_option( 'famnb_offline_notice', '' ) ); ?></textarea>
@@ -1171,7 +1297,7 @@ function famnb_render_admin_settings() {
         echo sprintf(esc_html__('Use these tools to backup your Family Notebook data or migrate it to a completely different WordPress website. %s', 'family-notebook'), '<em>' . esc_html__('Note: Standard WordPress migration plugins (like UpdraftPlus) will already include this data automatically.', 'family-notebook') . '</em>'); ?></p>
         
         <?php if (isset($_GET['import']) && $_GET['import'] === 'success'): // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks which notice to show. ?>
-            <div class="notice notice-success is-dismissible"><p><strong><?php esc_html_e('Success!', 'family-notebook'); ?></strong> <?php esc_html_e('App data successfully imported. You are now the Owner of all imported workspaces.', 'family-notebook'); ?></p></div>
+            <div class="notice notice-success is-dismissible"><p><strong><?php esc_html_e('Success!', 'family-notebook'); ?></strong> <?php esc_html_e('App data imported. People whose email has an account on this site keep their places; workspaces without an owner from the backup are yours.', 'family-notebook'); ?></p></div>
         <?php endif; ?>
 
         <table class="form-table">
@@ -1199,10 +1325,13 @@ function famnb_render_admin_settings() {
                         </div>
 
 
+                        <label style="display:block; margin-bottom:5px;"><input type="checkbox" name="famnb_export_files" value="1" checked> <?php esc_html_e('Include photos and files', 'family-notebook'); ?></label>
+                        <label style="display:block; margin-bottom:15px;"><input type="checkbox" name="famnb_export_settings" value="1" checked> <?php esc_html_e('Include settings (app name and icon, blocks, offline, email alerts, storage)', 'family-notebook'); ?></label>
+
                         <button type="submit" class="button button-primary" style="background: #10b981; border-color: #059669;">
                             <?php esc_html_e('Download Backup (.json)', 'family-notebook'); ?>
                         </button>
-                        <p class="description"><?php esc_html_e('Downloads a backup of the selected Workspaces, including their Folders, Notes, and Templates.', 'family-notebook'); ?></p>
+                        <p class="description"><?php esc_html_e('Downloads a backup of the selected workspaces: folders, notes, templates, comments and workspace cards, and (if ticked) private photos and files and the notebook settings. With photos and files the backup can be large. It holds your family\'s notes: keep it somewhere safe.', 'family-notebook'); ?></p>
                     </form>
                     </td>
             </tr>
@@ -1214,10 +1343,11 @@ function famnb_render_admin_settings() {
                         <?php wp_nonce_field('famnb_import_nonce'); ?>
                         
                         <input type="file" name="famnb_import_file" accept=".json" required />
+                        <label style="display:block; margin:8px 0;"><input type="checkbox" name="famnb_import_settings" value="1"> <?php esc_html_e('Also restore the settings in the backup (replaces this site\'s app name, icon, blocks, offline, email and storage settings)', 'family-notebook'); ?></label>
                         <button type="submit" class="button button-secondary"><?php esc_html_e('Upload & Import', 'family-notebook'); ?></button>
                         <p class="description"><?php
                         /* translators: %s: the word "Important:" in bold */
-                        echo sprintf(esc_html__('Select a .json file previously generated by the Export tool. %s Because user accounts cannot be safely migrated between different websites, you (the current Administrator) will be assigned as the Owner of all imported workspaces. You will need to re-invite your members.', 'family-notebook'), '<strong>' . esc_html__('Important:', 'family-notebook') . '</strong>'); ?></p>
+                        echo sprintf(esc_html__('Select a .json file previously generated by the Export tool. %s User accounts are not part of the backup. Members whose email already has an account on this site get their places back; invite the others again. Workspaces whose owner has no account here are given to you.', 'family-notebook'), '<strong>' . esc_html__('Important:', 'family-notebook') . '</strong>'); ?></p>
                     </form>
                     </td>
             </tr>
@@ -1265,18 +1395,8 @@ function famnb_capture_join_code() {
     }
     // phpcs:enable
     if ( '' !== $code ) {
-        setcookie('famnb_pending_join_code', $code, time() + 3600, COOKIEPATH, COOKIE_DOMAIN);
-    }
-}
-
-add_action('wp_login', 'famnb_process_pending_join_code', 10, 2);
-function famnb_process_pending_join_code($user_login, $user) {
-    // fn_pending_join_code: set by version 1.1.x before an upgrade.
-    $cookie = isset( $_COOKIE['famnb_pending_join_code'] ) ? 'famnb_pending_join_code' : ( isset( $_COOKIE['fn_pending_join_code'] ) ? 'fn_pending_join_code' : '' );
-    if ( '' !== $cookie ) {
-        // Joins with the role the workspace gives link joiners (Viewer unless an organizer chose User).
-        famnb_join_workspace_by_code( $user->ID, sanitize_text_field( wp_unslash( $_COOKIE[ $cookie ] ) ) );
-        setcookie( $cookie, '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN );
+        // Kept for an hour so the Join card still shows after signing in or signing up.
+        setcookie('famnb_pending_join_code', famnb_clean_join_code( $code ), time() + 3600, COOKIEPATH, COOKIE_DOMAIN);
     }
 }
 
@@ -1286,24 +1406,7 @@ function famnb_serve_pwa_assets() {
 
     if (strpos($request_uri, 'fn-manifest.json') !== false) {
         header('Content-Type: application/json');
-        $app_url = get_option('famnb_app_login_url', site_url());
-        $app_path = wp_parse_url($app_url, PHP_URL_PATH);
-        if (!$app_path) $app_path = '/';
-
-        echo wp_json_encode([
-            "id" => "family-notebook-app-v1", 
-            "name" => famnb_app_name(),
-            "short_name" => famnb_app_short_name(),
-            "start_url" => $app_url,         
-            "scope" => $app_path,            
-            "display" => "standalone",
-            "background_color" => "#f1f5f9",
-            "theme_color" => "#0f172a",
-            "icons" => array_map( function ( $size ) {
-                $icon = famnb_app_icon( $size );
-                return [ "src" => $icon[0], "sizes" => $icon[1] . "x" . $icon[2], "type" => $icon[3] ];
-            }, [ 192, 512 ] )
-        ]);
+        echo wp_json_encode( famnb_manifest() );
         exit;
     }
 
@@ -1536,16 +1639,33 @@ function famnb_render_app_shortcode() {
         return '<div class="famnb-builder-placeholder" style="padding: 32px 20px; border: 2px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; color: #475569; text-align: center; font-family: sans-serif;"><strong style="display: block; font-size: 18px; color: #1e293b; margin-bottom: 6px;">' . esc_html( famnb_app_name() ) . '</strong>' . esc_html__( 'The app shows here when you view the page.', 'family-notebook' ) . '</div>';
     }
 
+    // A delete-my-account link, or the page after a deletion (includes/privacy.php).
+    $famnb_delete_card = famnb_render_delete_card();
+    if ( '' !== $famnb_delete_card ) {
+        return $famnb_delete_card;
+    }
+
+    // An invitation link: create an account, sign in, or accept (includes/invite-signup.php).
+    $famnb_invite_card = famnb_render_invite_card();
+    if ( '' !== $famnb_invite_card ) {
+        return $famnb_invite_card;
+    }
+
     if ( ! is_user_logged_in() ) {
         ob_start();
         ?>
-        <div style="max-width: 400px; margin: 40px auto; padding: 30px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); font-family: sans-serif;">
+        <div class="fn-login-card" style="max-width: 400px; margin: 40px auto; padding: 30px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); font-family: sans-serif;">
             <h2 style="text-align: center; color: #1e293b; margin-top: 0; margin-bottom: 25px;"><?php echo esc_html( famnb_app_name() ); ?></h2>
-            
-            <?php 
+            <?php
+            // "Forgot Password?" and the reset link open in this card (includes/sign-in.php).
+            $famnb_pw_body = famnb_password_card_body();
+            if ( '' !== $famnb_pw_body ) {
+                echo $famnb_pw_body . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
+                return ob_get_clean();
+            }
             if ( shortcode_exists( 'nextend_social_login' ) ) {
                 echo '<div style="display: flex; justify-content: center; margin-bottom: 25px;">' . do_shortcode( '[nextend_social_login provider="google"]' ) . '</div>';
-                echo '<div style="display: flex; align-items: center; text-align: center; color: #94a3b8; font-size: 14px; margin-bottom: 20px;">
+                echo '<div style="display: flex; align-items: center; text-align: center; color: #64748b; font-size: 14px; margin-bottom: 20px;">
                         <div style="flex: 1; border-bottom: 1px solid #e2e8f0;"></div>
                         <span style="padding: 0 10px;">' . esc_html__('or login with email', 'family-notebook') . '</span>
                         <div style="flex: 1; border-bottom: 1px solid #e2e8f0;"></div>
@@ -1553,7 +1673,14 @@ function famnb_render_app_shortcode() {
             }
             ?>
 
+            <?php
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks the message to show.
+            if ( ! empty( $_GET['famnb_login_error'] ) ) :
+                ?>
+                <p class="fn-login-error" role="alert" style="padding: 10px 12px; margin: 0 0 15px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 6px; font-size: 14px;"><?php esc_html_e( 'That email or password is not right. Please try again, or use Forgot Password.', 'family-notebook' ); ?></p>
+            <?php endif; ?>
             <form name="loginform" id="loginform" action="<?php echo esc_url( site_url( 'wp-login.php', 'login_post' ) ); ?>" method="post">
+                <input type="hidden" name="famnb_login" value="1" />
                 <p style="margin-bottom: 15px;">
                     <label for="user_login" style="display: block; font-size: 14px; color: #475569; margin-bottom: 5px; font-weight: bold;"><?php esc_html_e('Email or Username', 'family-notebook'); ?></label>
                     <input type="text" name="log" id="user_login" value="" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 16px;" required />
@@ -1562,15 +1689,27 @@ function famnb_render_app_shortcode() {
                     <label for="user_pass" style="display: block; font-size: 14px; color: #475569; margin-bottom: 5px; font-weight: bold;"><?php esc_html_e('Password', 'family-notebook'); ?></label>
                     <input type="password" name="pwd" id="user_pass" value="" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 16px;" required />
                 </p>
+                <?php
+                /** Fields other plugins add to the sign-in form (CAPTCHA, login limits, two-factor), as on wp-login.php. */
+                do_action( 'login_form' );
+                ?>
                 <p style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                     <label style="font-size: 14px; color: #475569; cursor: pointer;">
                         <input name="rememberme" type="checkbox" id="rememberme" value="forever" style="margin-right: 5px;" /> <?php esc_html_e('Remember Me', 'family-notebook'); ?>
                     </label>
-                    <a href="<?php echo esc_url( wp_lostpassword_url() ); ?>" style="font-size: 14px; color: #0284c7; text-decoration: none;"><?php esc_html_e('Forgot Password?', 'family-notebook'); ?></a>
+                    <a href="<?php echo esc_url( add_query_arg( 'famnb_lost', '1', get_permalink() ) ); ?>" style="font-size: 14px; color: #0369a1; text-decoration: none;"><?php esc_html_e('Forgot Password?', 'family-notebook'); ?></a>
                 </p>
                 <p style="margin: 0;">
                     <input type="submit" name="wp-submit" id="wp-submit" value="<?php esc_attr_e('Log In', 'family-notebook'); ?>" style="width: 100%; background-color: #0f172a; color: white; border: none; padding: 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 16px;" />
-                    <input type="hidden" name="redirect_to" value="<?php echo esc_url( get_permalink() ); ?>" />
+                    <?php
+                    $famnb_back = get_permalink();
+                    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a join code from an invite link, kept so the Join card shows after signing in.
+                    $famnb_code = isset( $_GET['famnb_join'] ) ? famnb_clean_join_code( sanitize_text_field( wp_unslash( $_GET['famnb_join'] ) ) ) : '';
+                    if ( '' !== $famnb_code ) {
+                        $famnb_back = add_query_arg( 'famnb_join', $famnb_code, $famnb_back );
+                    }
+                    ?>
+                    <input type="hidden" name="redirect_to" value="<?php echo esc_url( $famnb_back ); ?>" />
                 </p>
             </form>
         </div>
@@ -1588,13 +1727,29 @@ function famnb_render_app_shortcode() {
 }
 
 register_activation_hook( __FILE__, 'famnb_plugin_activation' );
+
+/** Translations shipped in languages/ (a translation from translate.wordpress.org, if any, comes first). */
+add_action( 'init', 'famnb_load_textdomain', 1 );
+function famnb_load_textdomain() {
+    load_plugin_textdomain( 'family-notebook', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- The GitHub build ships its own languages folder.
+}
 register_deactivation_hook( __FILE__, 'famnb_plugin_deactivation' );
 /** Stop the daily email job; it is scheduled again on the next page load after reactivation. */
 function famnb_plugin_deactivation() {
     wp_clear_scheduled_hook( 'famnb_daily_emails' );
     wp_clear_scheduled_hook( 'famnb_media_cleanup' );
+    wp_clear_scheduled_hook( 'famnb_trash_purge' );
 }
-function famnb_plugin_activation() {
+function famnb_plugin_activation( $network_wide = false ) {
+    // Multisite: each site keeps its own notebook, so the plugin is activated on each site that
+    // needs it, never for the whole network at once.
+    if ( is_multisite() && $network_wide ) {
+        wp_die(
+            esc_html__( 'Family Notebook keeps one notebook per site. Activate it on each site that needs it (Sites > the site > Plugins), not for the whole network.', 'family-notebook' ),
+            esc_html__( 'Activate per site', 'family-notebook' ),
+            array( 'back_link' => true )
+        );
+    }
     $moved = famnb_migrate_legacy_data();
     famnb_create_custom_tables();
     if ( $moved ) {
@@ -1685,7 +1840,29 @@ function famnb_create_custom_tables() {
     $charset_collate = $wpdb->get_charset_collate();
 
     dbDelta("CREATE TABLE {$wpdb->prefix}famnb_workspaces (id bigint(20) NOT NULL AUTO_INCREMENT, workspace_name varchar(255) NOT NULL, theme_color varchar(7) NOT NULL, join_code varchar(12) NOT NULL, created_by bigint(20) NOT NULL, PRIMARY KEY (id)) $charset_collate;");
-    dbDelta("CREATE TABLE {$wpdb->prefix}famnb_workspace_members (id bigint(20) NOT NULL AUTO_INCREMENT, workspace_id bigint(20) NOT NULL, user_id bigint(20) NOT NULL, app_role varchar(50) NOT NULL, PRIMARY KEY (id)) $charset_collate;");
+    // Indexes (1.3.2): every request looks members up by workspace or by person.
+    dbDelta("CREATE TABLE {$wpdb->prefix}famnb_workspace_members (
+  id bigint(20) NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) NOT NULL,
+  user_id bigint(20) NOT NULL,
+  app_role varchar(50) NOT NULL,
+  PRIMARY KEY  (id),
+  KEY workspace_id (workspace_id),
+  KEY user_id (user_id)
+) $charset_collate;");
+    update_option( 'famnb_schema_version', FAMNB_SCHEMA_VERSION, false );
+}
+
+/** Table layout version: bump it when famnb_create_custom_tables() changes. */
+define( 'FAMNB_SCHEMA_VERSION', 2 );
+
+// Plugin updates don't run the activation hook: bring the tables up to date once.
+add_action( 'admin_init', 'famnb_maybe_update_schema' );
+add_action( 'rest_api_init', 'famnb_maybe_update_schema' );
+function famnb_maybe_update_schema() {
+    if ( (int) get_option( 'famnb_schema_version', 1 ) < FAMNB_SCHEMA_VERSION ) {
+        famnb_create_custom_tables();
+    }
 }
 
 /**
@@ -1780,7 +1957,7 @@ function famnb_export_app_data() {
 
     global $wpdb;
 
-    $selected_ws = isset($_POST['famnb_export_workspaces']) ? array_map('intval', $_POST['famnb_export_workspaces']) : [];
+    $selected_ws = famnb_backup_workspace_ids( isset($_POST['famnb_export_workspaces']) ? array_map('intval', (array) $_POST['famnb_export_workspaces']) : [] );
     
     if (empty($selected_ws)) wp_die(esc_html__('Please select at least one workspace to export.', 'family-notebook'));
 
@@ -1790,7 +1967,7 @@ function famnb_export_app_data() {
         'version' => '1.0.0',
         'export_date' => current_time('mysql'),
         // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $ws_placeholders is a list of %d placeholders.
-        'workspaces' => $wpdb->get_results($wpdb->prepare("SELECT id, workspace_name, theme_color, join_code FROM {$wpdb->prefix}famnb_workspaces WHERE id IN ($ws_placeholders)", ...$selected_ws), ARRAY_A),
+        'workspaces' => $wpdb->get_results($wpdb->prepare("SELECT id, workspace_name, theme_color FROM {$wpdb->prefix}famnb_workspaces WHERE id IN ($ws_placeholders)", ...$selected_ws), ARRAY_A),
         'members' => $wpdb->get_results($wpdb->prepare("SELECT m.workspace_id, m.app_role, u.user_email FROM {$wpdb->prefix}famnb_workspace_members m INNER JOIN {$wpdb->users} u ON m.user_id = u.ID WHERE m.workspace_id IN ($ws_placeholders)", ...$selected_ws), ARRAY_A),
         // phpcs:enable
         'cards' => [],
@@ -1829,6 +2006,10 @@ function famnb_export_app_data() {
         $data['templates'][] = ['title' => $t->post_title, 'kind' => famnb_template_kind( $t->ID ), 'info' => famnb_template_info( $t->ID ), 'content' => $t->post_content, 'workspace_id' => get_post_meta($t->ID, '_famnb_workspace_id', true)];
     }
 
+    // Version 2 (includes/backup.php): comments, private photos and files, settings.
+    $data = famnb_backup_export_extras( $data, $selected_ws, ! empty( $_POST['famnb_export_files'] ), ! empty( $_POST['famnb_export_settings'] ) );
+
+    nocache_headers();
     header('Content-Type: application/json');
     header('Content-Disposition: attachment; filename="family-notebook-backup-' . gmdate('Y-m-d') . '.json"');
     echo wp_json_encode($data);
@@ -1918,7 +2099,9 @@ function famnb_import_app_data() {
         }
     }
 
-    wp_safe_redirect(admin_url('admin.php?page=family-notebook&import=success')); exit;
+    $extras = famnb_backup_import_extras( $data, $workspace_map, $note_map, ! empty( $_POST['famnb_import_settings'] ) );
+
+    wp_safe_redirect(admin_url('admin.php?page=family-notebook&import=success&files=' . (int) $extras['media'] . '&comments=' . (int) $extras['comments'])); exit;
 }
 
 
@@ -1933,6 +2116,7 @@ function famnb_template_meta_box_html($post) {
     if ($current_ws === '') $current_ws = 0; 
     
     $workspaces = $wpdb->get_results("SELECT id, workspace_name FROM {$wpdb->prefix}famnb_workspaces ORDER BY workspace_name ASC");
+    $workspaces = array_values( array_filter( (array) $workspaces, function ( $w ) { return ! famnb_is_workspace_trashed( (int) $w->id ); } ) );
 
     echo '<label for="famnb_workspace_id" style="font-weight:bold;">' . esc_html__('Assign to Workspace:', 'family-notebook') . '</label>';
     echo '<select name="famnb_workspace_id" id="famnb_workspace_id" style="width:100%; margin-top:10px;">';
@@ -1968,7 +2152,7 @@ function famnb_template_column_content($column, $post_id) {
     if ($column === 'workspace_scope') {
         $ws_id = get_post_meta($post_id, '_famnb_workspace_id', true);
         if (!$ws_id || $ws_id == 0) {
-            echo '<span style="color:#0284c7; font-weight:bold;">🌎 ' . esc_html__('Global', 'family-notebook') . '</span>';
+            echo '<span style="color:#0369a1; font-weight:bold;">🌎 ' . esc_html__('Global', 'family-notebook') . '</span>';
         } else {
             global $wpdb;
             $name = $wpdb->get_var($wpdb->prepare("SELECT workspace_name FROM {$wpdb->prefix}famnb_workspaces WHERE id = %d", $ws_id));

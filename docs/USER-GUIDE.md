@@ -53,6 +53,12 @@ Activating the plugin creates its database tables.
 
 ### Create the app page
 
+The quick way: open **Family Notebook** in the admin menu and click **Create the notebook page**. It publishes a page with the shortcode and fills in **App Login URL** for you. Until a page shows the notebook, the Plugins screen reminds you.
+
+The same box has **Page layout**. *App screen* (the default on new sites) shows only the notebook, full width, with a small link back to your site. *Inside my theme* keeps your site's menu, page title and footer around it; sites that had a notebook page before 1.3.2 start with this one. The installed phone app always shows only the notebook.
+
+To use a page of your own instead (for example one already in your menu):
+
 1. Create a new page (for example *Notebook*).
 2. Add the shortcode `[family_notebook_app]` to the page content. In the block editor use a **Shortcode** block; in Divi use a **Code Module**; other builders have a text or shortcode module.
 3. Publish the page.
@@ -65,7 +71,7 @@ Signed-out visitors to this page see a Family Notebook login form (with a Google
 
 Open **Family Notebook** in the admin menu. (There's a screenshot of this screen under [Backups, migration and recovery](#12-backups-migration-and-recovery-administrators).)
 
-* **App Login URL:** paste the URL of your app page and save. Invitation emails link here, and the installed phone app opens here. If you skip this, links point to your site's home page instead.
+* **App Login URL:** the URL of your app page (the **Notebook page** box fills it in, or paste it yourself and save). Invitation emails link here, and the installed phone app opens here. If you skip this, links point to your site's home page instead.
 * **Starter Kit Workspace:** choose a workspace whose folders and notes are copied into every **new** workspace. This is a handy way to give each family a ready-made grocery list, chore chart and so on. Choose *None (Start Empty)* to turn it off. Existing workspaces are not changed.
 * **Offline Use:** tick *Let people use the app without a connection* to let each person keep a copy on their device (see [Using the app offline](#using-the-app-offline)). It is off until you turn it on. Turning it off later removes the copy from each device the next time the app opens there.
 * **Email Alerts:** tick *Send email alerts to members* to let people get emails about mentions, comments, date reminders and an optional weekly digest. Each person chooses which ones they want in the app. Emails are sent by your site, so it must be able to send email.
@@ -105,6 +111,13 @@ The Install App button only appears on iPhone and iPad when you are not already 
 
 Open a workspace, tap **•••** at the right of the colored bar and choose **📱 Install App**, then confirm. If you don't see the button, use your browser's menu and choose **Install app** or **Add to Home screen**.
 
+### Your data and your account
+
+Open a workspace, tap **•••** and choose **📦 Your Data** (on a phone it is also under **Me**).
+
+- **Download my data** saves a zip file with everything the notebook keeps about you: your profile and email alert settings, the workspaces you belong to, the notes of the workspaces you own, your comments, and the photos and files you uploaded to your own workspaces.
+- **Delete my account** emails you a link. Nothing happens until you open it and press **Delete my account** on the page it opens, within 24 hours. Your workspaces that others use go to the next member, your other workspaces are deleted with their notes and files, notes you added to other people's workspaces stay, and your comments stay without your name. Site administrators delete accounts under **Users** in the WordPress dashboard instead.
+
 ---
 
 ## 4. Workspaces
@@ -136,6 +149,15 @@ The top of each workspace shows its card: a logo (an emoji or a small picture), 
 ### Search and Upcoming
 
 **🔍 Search** in the colored bar finds notes in the workspace by their words, including list items, links and contacts. The **📅** button shows **Upcoming**: dates, reminders and due board cards from every note in the workspace.
+
+### Duplicate a workspace (Owners and Organizers)
+
+Tap **•••** and choose **📋 Duplicate Workspace** to start a new workspace from this one, for example next year's school folder or another camping trip. The copy gets the folders, notes, templates, photos, files, the workspace card and the colour, and you are its owner.
+
+- **Start fresh** (on at first) unticks checklists, chores and ingredients and clears due dates.
+- **Copy the people too** (off at first) gives everyone the same role in the copy. Otherwise only you are in it, and you can invite people as usual.
+
+Comments, note history and the trash are not copied.
 
 ### Edit or delete a workspace (Owners)
 

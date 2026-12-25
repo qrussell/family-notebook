@@ -5,26 +5,11 @@
 import { __ } from '@wordpress/i18n';
 import { useState, useEffect } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
-import qrcode from 'qrcode-generator';
+import { lazyComponent } from '../lazy';
 import { Sheet } from './ui';
 
-/** QR code as an SVG of dark squares. */
-export const QrCode = ({ text, size = 200, label }) => {
-    const qr = qrcode(0, 'M');
-    qr.addData(text);
-    qr.make();
-    const n = qr.getModuleCount();
-    const quiet = 4;
-    const total = n + quiet * 2;
-    let d = '';
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + quiet},${r + quiet}h1v1h-1z`;
-    return (
-        <svg className="fn-qr" width={size} height={size} viewBox={`0 0 ${total} ${total}`} role="img" aria-label={label} shapeRendering="crispEdges">
-            <rect width={total} height={total} fill="#fff" />
-            <path d={d} fill="#000" />
-        </svg>
-    );
-};
+// The QR code (and its library) loads on demand.
+const QrCode = lazyComponent(() => import(/* webpackChunkName: "qrcode" */ './QrCode'), <div className="fn-skeleton" style={{ width: '220px', height: '220px' }} aria-busy="true" />);
 
 export const InviteLink = ({ workspaceId, workspaceName }) => {
     const [data, setData] = useState(null);
@@ -75,6 +60,7 @@ export const InviteLink = ({ workspaceId, workspaceName }) => {
                     {__('People who join become', 'family-notebook')}{' '}
                     <select className="fn-input fn-invite-role" value={data.role} onChange={(e) => setRole(e.target.value)}>
                         <option value="viewer">{__('Viewers', 'family-notebook')}</option>
+                        <option value="contributor">{__('Contributors (can tick lists)', 'family-notebook')}</option>
                         <option value="user">{__('Users (can edit)', 'family-notebook')}</option>
                     </select>
                 </label>
@@ -84,8 +70,39 @@ export const InviteLink = ({ workspaceId, workspaceName }) => {
     );
 };
 
-export const JoinWithCode = ({ onJoined, onClose }) => {
-    const [code, setCode] = useState('');
+const PENDING_COOKIE = 'famnb_pending_join_code';
+
+/**
+ * The join code from an invite link: in the page address (?famnb_join=…), or kept from before
+ * signing in or signing up. '' when there is none. Nobody joins without tapping Join.
+ */
+export const joinCodeFromUrl = () => {
+    const clean = (c) => String(c || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const c = clean(params.get('famnb_join') || params.get('fn_join'));
+        if (c.length >= 6 && c.length <= 20) return c;
+    } catch (e) { /* old browser */ }
+    const pending = clean(window.famnbAppConfig && window.famnbAppConfig.pendingJoin);
+    return pending.length >= 6 && pending.length <= 20 ? pending : '';
+};
+
+/** Forgets the code (address bar and cookie), so Back and reloads don't show the card again. */
+export const clearJoinCode = () => {
+    try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('famnb_join');
+        url.searchParams.delete('fn_join');
+        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    } catch (e) { /* old browser */ }
+    const path = (window.famnbAppConfig && window.famnbAppConfig.cookiePath) || '/';
+    [PENDING_COOKIE, 'fn_pending_join_code'].forEach((name) => {
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=${path}`;
+    });
+};
+
+export const JoinWithCode = ({ onJoined, onClose, initialCode = '' }) => {
+    const [code, setCode] = useState(initialCode);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
     const submit = (e) => {
@@ -103,7 +120,9 @@ export const JoinWithCode = ({ onJoined, onClose }) => {
                     <label className="fn-label" htmlFor="fn-join-code">{__('Code', 'family-notebook')}</label>
                     <input id="fn-join-code" className="fn-input fn-invite-code" type="text" value={code} autoFocus autoCapitalize="characters" autoComplete="off" spellCheck="false"
                         onChange={(e) => { setCode(e.target.value.toUpperCase()); setError(''); }} placeholder="ABCD1234EF" maxLength={20} />
-                    <span className="fn-search-note">{__('Ask a workspace owner or organizer for the code, or open their invite link.', 'family-notebook')}</span>
+                    <span className="fn-search-note">{initialCode
+                        ? __('You opened an invite link. Tap Join to add this workspace to your notebook.', 'family-notebook')
+                        : __('Ask a workspace owner or organizer for the code, or open their invite link.', 'family-notebook')}</span>
                     {error && <span className="fn-field-error" role="alert">{error}</span>}
                 </div>
                 <div className="fn-form-actions">

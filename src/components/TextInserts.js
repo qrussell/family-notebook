@@ -250,12 +250,12 @@ export const textInsertStyles = `
 .fn-rte-content a.fn-note-link::before { content: '📝 '; }
 .fn-rte-content time.fn-date { display: inline-block; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0 6px; font-size: .95em; white-space: nowrap; }
 .fn-rte-content time.fn-date::before { content: '📅 '; }
-.fn-rte-content time.fn-date[data-rel]:not([data-rel=""])::after { content: ' · ' attr(data-rel); color: #64748b; font-size: .9em; }
+.fn-rte-content time.fn-date[data-rel]:not([data-rel=""])::after { content: ' · ' attr(data-rel); color: #475569; font-size: .9em; }
 .fn-slash { position: absolute; z-index: 45; width: 270px; max-height: 300px; overflow-y: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 16px 36px -12px rgba(15,23,42,.35); padding: 6px; }
 .fn-slash-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: none; background: none; border-radius: 8px; cursor: pointer; color: #0f172a; font: inherit; font-size: 15px; text-align: left; }
 .fn-slash-item.is-active, .fn-slash-item:hover { background: #f1f5f9; }
 .fn-slash-icon { flex: 0 0 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #e2e8f0; border-radius: 7px; background: #fff; font-size: 13px; font-weight: 700; color: #475569; }
-.fn-slash-empty { padding: 8px; color: #64748b; font-size: 14px; }
+.fn-slash-empty { padding: 8px; color: #475569; font-size: 14px; }
 .fn-rte-toolbar.is-phone ~ .fn-slash, .fn-slash.is-phone { position: fixed; left: 8px; right: 8px; width: auto; }
 @media print { .fn-rte-content details { border: none; padding: 0; } .fn-rte-content pre { background: #f1f5f9; color: #0f172a; } }
 `;

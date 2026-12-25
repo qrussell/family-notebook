@@ -397,7 +397,16 @@ export function prefetchAll(force = false) {
             const tplPath = `${NS}templates?workspace_id=${ws.id}`;
             keep.add(listPath);
             keep.add(tplPath);
-            const list = await cacheNet(listPath).catch(() => []);
+            let list;
+            try {
+                list = await cacheNet(listPath);
+            } catch (e) {
+                if (isNetErr(e)) throw e; // no connection: keep what there is, try again later
+                const st = statusOf(e);
+                // No longer a member: forget it. Any other server error: keep the copy on this device.
+                const stored = (st === 403 || st === 404) ? null : await db.get('cache', listPath);
+                list = (stored && stored.data) || [];
+            }
             await cacheNet(tplPath).catch(() => {});
             (list || []).forEach(n => { noteIds.push(n.id); keep.add(notePath(n.id)); });
         }
@@ -420,6 +429,13 @@ async function cacheShell() {
     document.querySelectorAll('script[src], link[rel~="stylesheet"][href], link[rel~="icon"][href], link[rel="apple-touch-icon"][href], link[rel="manifest"][href]').forEach(el => {
         try {
             const u = new URL(el.src || el.href, window.location.href);
+            if (u.origin === window.location.origin) urls.add(u.href);
+        } catch (e) { /* bad URL */ }
+    });
+    // The app's on-demand parts (note editor, big blocks, QR code), so they open offline too.
+    ((window.famnbAppConfig && window.famnbAppConfig.chunks) || []).forEach(src => {
+        try {
+            const u = new URL(src, window.location.href);
             if (u.origin === window.location.origin) urls.add(u.href);
         } catch (e) { /* bad URL */ }
     });

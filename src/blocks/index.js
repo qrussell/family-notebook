@@ -20,10 +20,23 @@ import ContactsBlock from './ContactsBlock';
 import DatesBlock from './DatesBlock';
 import PhotosBlock from './PhotosBlock';
 import FilesBlock from './FilesBlock';
-import TableBlock, { newColumn } from './TableBlock';
-import BoardBlock, { defaultBoardColumns } from './BoardBlock';
-import MealPlanBlock from './MealPlanBlock';
 import { BLOCK_LISTS, newId } from './lists';
+import { lazyComponent } from '../lazy';
+
+// Bigger, less used blocks load on demand (own chunks in build/). The offline copy keeps
+// every chunk, so notes using them still open offline.
+const TableBlock = lazyComponent(() => import(/* webpackChunkName: "block-table" */ './TableBlock'));
+const BoardBlock = lazyComponent(() => import(/* webpackChunkName: "block-board" */ './BoardBlock'));
+const MealPlanBlock = lazyComponent(() => import(/* webpackChunkName: "block-meal-plan" */ './MealPlanBlock'));
+
+// Same as TableBlock's newColumn() and BoardBlock's defaultBoardColumns(), kept here so a
+// new block can be created before its code has loaded.
+const newColumn = (name = '', kind = 'text') => ({ id: newId('col'), name, kind, options: [] });
+const defaultBoardColumns = () => [
+    { id: newId('col'), name: __('To do', 'family-notebook') },
+    { id: newId('col'), name: __('Doing', 'family-notebook') },
+    { id: newId('col'), name: __('Done', 'family-notebook') },
+];
 
 const itemCategories = (key) => (block) => (block[key] || []).map(i => i.category);
 

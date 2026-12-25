@@ -1,0 +1,5471 @@
+# Copyright (C) 2026 Cielo Cloud Plugins
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Family Notebook 1.3.1\n"
+"Report-Msgid-Bugs-To: https://github.com/qrussell/family-notebook/issues\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-25T00:39:50+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: family-notebook\n"
+
+#. Plugin Name of the plugin
+#: family-notebook.php
+#: family-notebook.php:1099
+#: family-notebook.php:1157
+#: family-notebook.php:1429
+#: includes/email-alerts.php:118
+#: includes/site-health.php:40
+#: build/index.js:20
+#: build/index.js:21
+msgid "Family Notebook"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: family-notebook.php
+msgid "https://family-notebook.cielocloud.org/"
+msgstr ""
+
+#. Description of the plugin
+#: family-notebook.php
+msgid "A private, shared notebook for your family: workspaces, folders, notes, checklists, chore charts and recipes in an installable app."
+msgstr ""
+
+#. Author of the plugin
+#: family-notebook.php
+msgid "Cielo Cloud Plugins"
+msgstr ""
+
+#. Author URI of the plugin
+#: family-notebook.php
+msgid "https://cielocloud.org/"
+msgstr ""
+
+#: family-notebook.php:53
+msgid "Administrators"
+msgstr ""
+
+#: family-notebook.php:54
+msgid "Editors"
+msgstr ""
+
+#: family-notebook.php:55
+msgid "Authors"
+msgstr ""
+
+#: family-notebook.php:56
+msgid "Contributors"
+msgstr ""
+
+#: family-notebook.php:62
+msgid "Show"
+msgstr ""
+
+#: family-notebook.php:63
+msgid "Show on desktop only (hidden on phones)"
+msgstr ""
+
+#: family-notebook.php:64
+msgid "Hide"
+msgstr ""
+
+#: family-notebook.php:156
+msgid "Note Pages"
+msgstr ""
+
+#: family-notebook.php:157
+msgid "Note Page"
+msgstr ""
+
+#: family-notebook.php:174
+#: build/note-editor.ce980506.js:1
+msgid "Templates"
+msgstr ""
+
+#: family-notebook.php:308
+#: family-notebook.php:601
+#: family-notebook.php:916
+#: family-notebook.php:1600
+#: family-notebook.php:1955
+#: family-notebook.php:2021
+msgid "Unauthorized"
+msgstr ""
+
+#: family-notebook.php:510
+#: includes/workspace-copy.php:52
+msgid "Give the workspace a name."
+msgstr ""
+
+#: family-notebook.php:582
+msgid "You do not have permission to remove users."
+msgstr ""
+
+#: family-notebook.php:586
+#: family-notebook.php:1046
+msgid "That user is not a member of this workspace."
+msgstr ""
+
+#: family-notebook.php:589
+msgid "Only an owner can remove an owner."
+msgstr ""
+
+#: family-notebook.php:592
+#: family-notebook.php:1052
+msgid "A workspace must keep at least one owner."
+msgstr ""
+
+#: family-notebook.php:613
+#: family-notebook.php:689
+#: family-notebook.php:715
+msgid "Invalid folder."
+msgstr ""
+
+#: family-notebook.php:668
+msgid "Another user has updated this note since you opened it."
+msgstr ""
+
+#: family-notebook.php:699
+msgid "Success"
+msgstr ""
+
+#: family-notebook.php:718
+msgid "Note not found"
+msgstr ""
+
+#: family-notebook.php:721
+#: family-notebook.php:734
+#: build/note-editor.ce980506.js:1
+msgid "(Copy)"
+msgstr ""
+
+#: family-notebook.php:814
+msgid "A text template needs a name and some text."
+msgstr ""
+
+#: family-notebook.php:823
+#: family-notebook.php:866
+msgid "Template saved."
+msgstr ""
+
+#: family-notebook.php:826
+msgid "A template needs a name."
+msgstr ""
+
+#: family-notebook.php:830
+msgid "A page template needs a page."
+msgstr ""
+
+#: family-notebook.php:873
+msgid "Template not found."
+msgstr ""
+
+#: family-notebook.php:899
+msgid "Invalid template file."
+msgstr ""
+
+#: family-notebook.php:901
+#: family-notebook.php:903
+msgid "(Imported)"
+msgstr ""
+
+#: family-notebook.php:947
+msgid "Only owners and organizers can invite people."
+msgstr ""
+
+#: family-notebook.php:951
+#: family-notebook.php:1036
+msgid "Invalid role"
+msgstr ""
+
+#: family-notebook.php:952
+msgid "Only an owner can add another owner."
+msgstr ""
+
+#: family-notebook.php:955
+msgid "Please enter a valid email address."
+msgstr ""
+
+#: family-notebook.php:959
+#: includes/workspace-copy.php:45
+msgid "Workspace not found."
+msgstr ""
+
+#. translators: %s: workspace name
+#: family-notebook.php:972
+#, php-format
+msgid "Someone has invited you to join the workspace %s."
+msgstr ""
+
+#: family-notebook.php:976
+msgid "You've been invited to Family Notebook!"
+msgstr ""
+
+#: family-notebook.php:978
+msgid "To accept this invitation, create your free account with the link below:"
+msgstr ""
+
+#: family-notebook.php:979
+msgid "Create Account & Join"
+msgstr ""
+
+#. translators: %d: number of days
+#: family-notebook.php:980
+#, php-format
+msgid "This link works once and expires in %d days. If you weren't expecting it, you can ignore this email."
+msgstr ""
+
+#. translators: %d: number of days
+#: family-notebook.php:981
+msgid "Best regards,"
+msgstr ""
+
+#. translators: %d: number of days
+#: family-notebook.php:981
+msgid "The Family Notebook Team"
+msgstr ""
+
+#. translators: %s: workspace name
+#: family-notebook.php:986
+#, php-format
+msgid "Invitation: Join %s"
+msgstr ""
+
+#. translators: %s: the person's display name
+#. translators: %s: person's name
+#: family-notebook.php:1005
+#: includes/privacy.php:207
+#, php-format
+msgid "Hi %s,"
+msgstr ""
+
+#. translators: %s: workspace name
+#: family-notebook.php:1007
+#, php-format
+msgid "You have been granted access to the workspace %s."
+msgstr ""
+
+#: family-notebook.php:1011
+msgid "You've been added to a new workspace!"
+msgstr ""
+
+#: family-notebook.php:1014
+msgid "Access Your Workspace"
+msgstr ""
+
+#. translators: %s: workspace name
+#: family-notebook.php:1019
+#, php-format
+msgid "Update: Access granted to %s"
+msgstr ""
+
+#: family-notebook.php:1042
+msgid "You do not have permission to change roles."
+msgstr ""
+
+#: family-notebook.php:1049
+msgid "Only an owner can change owner access."
+msgstr ""
+
+#: family-notebook.php:1071
+msgid "Only owners can edit workspaces."
+msgstr ""
+
+#: family-notebook.php:1089
+msgid "Only owners can delete workspaces."
+msgstr ""
+
+#: family-notebook.php:1099
+msgid "Family Notebook Settings"
+msgstr ""
+
+#: family-notebook.php:1111
+msgid "Choose app icon"
+msgstr ""
+
+#: family-notebook.php:1112
+msgid "Use this icon"
+msgstr ""
+
+#: family-notebook.php:1142
+msgid "Family Notebook Administration"
+msgstr ""
+
+#: family-notebook.php:1143
+msgid "Global settings management for the Family Notebook application."
+msgstr ""
+
+#: family-notebook.php:1155
+msgid "App Name"
+msgstr ""
+
+#: family-notebook.php:1158
+msgid "Shown at the top of the notebook, in the browser tab and under the icon when someone installs the app. Leave empty for \"Family Notebook\". A short name fits best on a phone home screen."
+msgstr ""
+
+#: family-notebook.php:1162
+msgid "App Icon"
+msgstr ""
+
+#: family-notebook.php:1168
+msgid "Choose from Media Library"
+msgstr ""
+
+#: family-notebook.php:1169
+msgid "Use the default icon"
+msgstr ""
+
+#: family-notebook.php:1171
+msgid "Shown next to the app name, in the browser tab and on the home screen when someone installs the app. Use a square PNG or JPG, at least 512 by 512 pixels. People who already installed the app may need to reinstall it to see a new icon."
+msgstr ""
+
+#: family-notebook.php:1175
+msgid "App Login URL"
+msgstr ""
+
+#. translators: %s: the [family_notebook_app] shortcode
+#: family-notebook.php:1180
+#, php-format
+msgid "The address of the page with the %s shortcode. Sign-in links, invitations and emails point here. The Notebook page box above fills it in for you."
+msgstr ""
+
+#: family-notebook.php:1184
+msgid "Starter Kit Workspace"
+msgstr ""
+
+#: family-notebook.php:1187
+msgid "-- None (Start Empty) --"
+msgstr ""
+
+#: family-notebook.php:1194
+msgid "Select a master workspace. Whenever a new workspace is created, it will automatically clone all folders and notes from this workspace as a starter kit."
+msgstr ""
+
+#: family-notebook.php:1198
+msgid "Offline Use"
+msgstr ""
+
+#: family-notebook.php:1202
+msgid "Let people use the app without a connection"
+msgstr ""
+
+#: family-notebook.php:1204
+msgid "Each person can then turn on offline use per device. The app and their notebooks are stored on that device, so it opens quickly on a weak signal and keeps working with none. Edits made offline sync when the connection returns, combined with any changes made meanwhile. The local copy is deleted when they log out or turn it off. Turning this setting off removes the local copy from each device the next time the app opens."
+msgstr ""
+
+#: family-notebook.php:1208
+#: build/index.js:1
+#: build/index.js:14
+#: build/index.js:17
+msgid "Email Alerts"
+msgstr ""
+
+#: family-notebook.php:1213
+msgid "Send email alerts to members"
+msgstr ""
+
+#: family-notebook.php:1215
+msgid "Mentions, comments on notes they take part in, date reminders and an optional weekly digest. Each person chooses which ones they get in the app (workspace menu, Email Alerts). Emails are sent by this site with wp_mail(); if your site cannot send email, install an SMTP plugin."
+msgstr ""
+
+#: family-notebook.php:1219
+msgid "Blocks"
+msgstr ""
+
+#: family-notebook.php:1222
+msgid "Blocks people can add to notes"
+msgstr ""
+
+#: family-notebook.php:1224
+#: build/block-table.677925d8.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Text"
+msgstr ""
+
+#: family-notebook.php:1224
+msgid "(always on)"
+msgstr ""
+
+#: family-notebook.php:1239
+msgid "Untick a block to take it out of the Add Block menu and the template gallery. Blocks of that type already in notes are kept and still work."
+msgstr ""
+
+#: family-notebook.php:1243
+#: includes/blocks.php:846
+#: includes/blocks.php:847
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Photos and Files"
+msgstr ""
+
+#: family-notebook.php:1245
+msgid "Storage per workspace (MB):"
+msgstr ""
+
+#: family-notebook.php:1247
+msgid "Largest file (MB):"
+msgstr ""
+
+#: family-notebook.php:1249
+msgid "Photos are shrunk on the person's device before upload. Files are stored in a private folder in uploads, never in the Media Library, and are shown only to members of their workspace. Use 0 for no storage limit. Files that no note uses any more are deleted after 30 days."
+msgstr ""
+
+#: family-notebook.php:1253
+msgid "When the plugin is deleted"
+msgstr ""
+
+#: family-notebook.php:1257
+msgid "Delete all notebook data too"
+msgstr ""
+
+#: family-notebook.php:1258
+msgid "Off (recommended): deleting the plugin keeps every workspace, note, photo, file and setting, so installing it again brings everything back. On: deleting the plugin removes all of it for good. People keep their WordPress accounts either way. Export a backup first if you might want it later."
+msgstr ""
+
+#: family-notebook.php:1262
+msgid "Offline Notice"
+msgstr ""
+
+#: family-notebook.php:1265
+msgid "Shown before someone turns on offline use, telling them their data will be stored locally on the device. Leave empty for the default text shown above."
+msgstr ""
+
+#: family-notebook.php:1269
+msgid "WordPress Toolbar"
+msgstr ""
+
+#: family-notebook.php:1272
+msgid "WordPress toolbar on the notebook page"
+msgstr ""
+
+#: family-notebook.php:1285
+msgid "How the WordPress toolbar behaves on the notebook page for each role. Subscribers and other roles never see it there. The rest of your site is not affected."
+msgstr ""
+
+#: family-notebook.php:1294
+msgid "Data Management & Backups"
+msgstr ""
+
+#. translators: %s: a note about other migration plugins
+#: family-notebook.php:1297
+#, php-format
+msgid "Use these tools to backup your Family Notebook data or migrate it to a completely different WordPress website. %s"
+msgstr ""
+
+#. translators: %s: a note about other migration plugins
+#: family-notebook.php:1297
+msgid "Note: Standard WordPress migration plugins (like UpdraftPlus) will already include this data automatically."
+msgstr ""
+
+#: family-notebook.php:1300
+msgid "Success!"
+msgstr ""
+
+#: family-notebook.php:1300
+msgid "App data imported. People whose email has an account on this site keep their places; workspaces without an owner from the backup are yours."
+msgstr ""
+
+#: family-notebook.php:1305
+msgid "Export Backup"
+msgstr ""
+
+#: family-notebook.php:1311
+msgid "Select Workspaces to Export:"
+msgstr ""
+
+#: family-notebook.php:1315
+msgid "Select All"
+msgstr ""
+
+#: family-notebook.php:1328
+msgid "Include photos and files"
+msgstr ""
+
+#: family-notebook.php:1329
+msgid "Include settings (app name and icon, blocks, offline, email alerts, storage)"
+msgstr ""
+
+#: family-notebook.php:1332
+msgid "Download Backup (.json)"
+msgstr ""
+
+#: family-notebook.php:1334
+msgid "Downloads a backup of the selected workspaces: folders, notes, templates, comments and workspace cards, and (if ticked) private photos and files and the notebook settings. With photos and files the backup can be large. It holds your family's notes: keep it somewhere safe."
+msgstr ""
+
+#: family-notebook.php:1339
+msgid "Import Data"
+msgstr ""
+
+#: family-notebook.php:1341
+msgid "WARNING: Are you sure you want to import this data? It will add new workspaces to your database."
+msgstr ""
+
+#: family-notebook.php:1346
+msgid "Also restore the settings in the backup (replaces this site's app name, icon, blocks, offline, email and storage settings)"
+msgstr ""
+
+#: family-notebook.php:1347
+msgid "Upload & Import"
+msgstr ""
+
+#. translators: %s: the word "Important:" in bold
+#: family-notebook.php:1350
+#, php-format
+msgid "Select a .json file previously generated by the Export tool. %s User accounts are not part of the backup. Members whose email already has an account on this site get their places back; invite the others again. Workspaces whose owner has no account here are given to you."
+msgstr ""
+
+#. translators: %s: the word "Important:" in bold
+#: family-notebook.php:1350
+msgid "Important:"
+msgstr ""
+
+#: family-notebook.php:1356
+msgid "Emergency Workspace Reassignment"
+msgstr ""
+
+#: family-notebook.php:1357
+msgid "If an owner is deleted from your WordPress site, use this tool to assign a workspace to a new user account."
+msgstr ""
+
+#: family-notebook.php:1364
+msgid "Select Workspace"
+msgstr ""
+
+#: family-notebook.php:1374
+msgid "New Owner Email"
+msgstr ""
+
+#: family-notebook.php:1380
+msgid "Assign New Owner"
+msgstr ""
+
+#: family-notebook.php:1435
+msgid "Notebook"
+msgstr ""
+
+#: family-notebook.php:1542
+#: build/index.js:1
+msgid "Your notebooks will be stored locally on this device so they open quickly and keep working without a connection. Changes you make offline sync when you are back online. Only turn this on for a device you trust."
+msgstr ""
+
+#: family-notebook.php:1608
+msgid "User not found with that email."
+msgstr ""
+
+#: family-notebook.php:1639
+msgid "The app shows here when you view the page."
+msgstr ""
+
+#: family-notebook.php:1670
+msgid "or login with email"
+msgstr ""
+
+#: family-notebook.php:1680
+msgid "That email or password is not right. Please try again, or use Forgot Password."
+msgstr ""
+
+#: family-notebook.php:1685
+#: includes/invite-signup.php:216
+msgid "Email or Username"
+msgstr ""
+
+#: family-notebook.php:1689
+#: includes/invite-signup.php:217
+msgid "Password"
+msgstr ""
+
+#: family-notebook.php:1698
+msgid "Remember Me"
+msgstr ""
+
+#: family-notebook.php:1700
+#: includes/invite-signup.php:222
+msgid "Forgot Password?"
+msgstr ""
+
+#: family-notebook.php:1703
+msgid "Log In"
+msgstr ""
+
+#: family-notebook.php:1725
+#: build/index.js:1
+#: build/index.js:2
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Loading..."
+msgstr ""
+
+#: family-notebook.php:1748
+msgid "Family Notebook keeps one notebook per site. Activate it on each site that needs it (Sites > the site > Plugins), not for the whole network."
+msgstr ""
+
+#: family-notebook.php:1749
+msgid "Activate per site"
+msgstr ""
+
+#: family-notebook.php:1962
+msgid "Please select at least one workspace to export."
+msgstr ""
+
+#: family-notebook.php:2026
+msgid "No file uploaded."
+msgstr ""
+
+#: family-notebook.php:2030
+msgid "Invalid Backup File."
+msgstr ""
+
+#: family-notebook.php:2110
+msgid "Template Scope"
+msgstr ""
+
+#: family-notebook.php:2121
+msgid "Assign to Workspace:"
+msgstr ""
+
+#: family-notebook.php:2123
+msgid "Global (All Workspaces)"
+msgstr ""
+
+#: family-notebook.php:2129
+msgid "Global templates are available to everyone. Workspace templates are only visible inside the selected family/group."
+msgstr ""
+
+#: family-notebook.php:2146
+msgid "Workspace Scope"
+msgstr ""
+
+#: family-notebook.php:2155
+msgid "Global"
+msgstr ""
+
+#: family-notebook.php:2159
+msgid "Unknown Workspace"
+msgstr ""
+
+#: family-notebook.php:2177
+msgid "Please enter a valid http or https URL."
+msgstr ""
+
+#: family-notebook.php:2188
+msgid "Could not reach that page."
+msgstr ""
+
+#. translators: %d: HTTP status code
+#: family-notebook.php:2193
+#, php-format
+msgid "The page returned an error (HTTP %d)."
+msgstr ""
+
+#: family-notebook.php:2210
+msgid "Imported Recipe"
+msgstr ""
+
+#: includes/app-page.php:68
+msgid "Notebook page"
+msgstr ""
+
+#: includes/app-page.php:70
+msgid "Notebook page created and App Login URL saved."
+msgstr ""
+
+#: includes/app-page.php:72
+msgid "Page layout saved."
+msgstr ""
+
+#: includes/app-page.php:74
+msgid "App Login URL saved."
+msgstr ""
+
+#. translators: %s: link to the page that shows the notebook
+#: includes/app-page.php:82
+#, php-format
+msgid "The notebook is shown on %s. Send people to this page to sign in."
+msgstr ""
+
+#: includes/app-page.php:88
+msgid "Edit page"
+msgstr ""
+
+#: includes/app-page.php:95
+msgid "App Login URL below points somewhere else, so emails and sign-in links may not reach this page."
+msgstr ""
+
+#: includes/app-page.php:96
+msgid "Use this page as App Login URL"
+msgstr ""
+
+#: includes/app-page.php:100
+msgid "The notebook needs a page on your site. Create one here, or add the shortcode below to any page and paste that page's address into App Login URL."
+msgstr ""
+
+#: includes/app-page.php:106
+#: includes/app-page.php:175
+msgid "Create the notebook page"
+msgstr ""
+
+#: includes/app-page.php:119
+#: includes/site-health.php:168
+msgid "You do not have permission to do this."
+msgstr ""
+
+#: includes/app-page.php:173
+msgid "Family Notebook is active. Add it to a page so people can open it."
+msgstr ""
+
+#: includes/app-page.php:230
+msgid "Page layout"
+msgstr ""
+
+#: includes/app-page.php:233
+msgid "App screen (recommended): only the notebook, full width, with a small link back to your site"
+msgstr ""
+
+#: includes/app-page.php:237
+msgid "Inside my theme: your site's menu, page title and footer around the notebook (the installed app still shows only the notebook)"
+msgstr ""
+
+#: includes/app-page.php:240
+msgid "Save layout"
+msgstr ""
+
+#: includes/app-screen.php:34
+#: includes/app-screen.php:35
+msgid "Website"
+msgstr ""
+
+#: includes/backup.php:368
+#: includes/media.php:293
+msgid "File"
+msgstr ""
+
+#: includes/blocks.php:739
+#: includes/blocks.php:740
+msgid "Doctor visit"
+msgstr ""
+
+#: includes/blocks.php:741
+msgid "Who:"
+msgstr ""
+
+#: includes/blocks.php:742
+msgid "Reason:"
+msgstr ""
+
+#: includes/blocks.php:743
+msgid "What the doctor said:"
+msgstr ""
+
+#: includes/blocks.php:744
+msgid "Next steps"
+msgstr ""
+
+#: includes/blocks.php:747
+#: includes/blocks.php:748
+msgid "Babysitter night"
+msgstr ""
+
+#: includes/blocks.php:749
+msgid "Allergies and medicine:"
+msgstr ""
+
+#: includes/blocks.php:750
+msgid "Dinner:"
+msgstr ""
+
+#: includes/blocks.php:751
+msgid "Bedtime:"
+msgstr ""
+
+#: includes/blocks.php:752
+msgid "We will be at:"
+msgstr ""
+
+#: includes/blocks.php:753
+msgid "Back by:"
+msgstr ""
+
+#: includes/blocks.php:756
+#: includes/blocks.php:757
+msgid "Trip day"
+msgstr ""
+
+#: includes/blocks.php:758
+msgid "Where:"
+msgstr ""
+
+#: includes/blocks.php:759
+msgid "Tickets"
+msgstr ""
+
+#: includes/blocks.php:759
+msgid "Snacks and water"
+msgstr ""
+
+#: includes/blocks.php:759
+#: includes/template-packs.php:365
+msgid "Chargers"
+msgstr ""
+
+#: includes/blocks.php:760
+msgid "Notes:"
+msgstr ""
+
+#: includes/blocks.php:763
+#: includes/blocks.php:764
+msgid "Family meeting"
+msgstr ""
+
+#: includes/blocks.php:765
+msgid "Notes by:"
+msgstr ""
+
+#: includes/blocks.php:766
+msgid "Topic"
+msgstr ""
+
+#: includes/blocks.php:767
+msgid "Who does what"
+msgstr ""
+
+#: includes/blocks.php:837
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Checklist"
+msgstr ""
+
+#: includes/blocks.php:837
+#: includes/blocks.php:838
+#: includes/blocks.php:839
+#: includes/blocks.php:840
+#: includes/blocks.php:841
+#: includes/blocks.php:842
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Lists"
+msgstr ""
+
+#: includes/blocks.php:838
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Chore Chart"
+msgstr ""
+
+#: includes/blocks.php:839
+#: build/block-meal-plan.2677c8af.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Recipe"
+msgstr ""
+
+#: includes/blocks.php:840
+#: build/block-table.677925d8.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Table"
+msgstr ""
+
+#: includes/blocks.php:841
+#: build/block-board.2d71812d.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Board"
+msgstr ""
+
+#: includes/blocks.php:842
+#: build/block-meal-plan.2677c8af.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Meal Plan"
+msgstr ""
+
+#: includes/blocks.php:843
+#: includes/template-packs.php:286
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Links"
+msgstr ""
+
+#: includes/blocks.php:843
+#: includes/blocks.php:844
+#: includes/blocks.php:845
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Organize"
+msgstr ""
+
+#: includes/blocks.php:844
+#: includes/template-packs.php:284
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Contacts"
+msgstr ""
+
+#: includes/blocks.php:845
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Dates"
+msgstr ""
+
+#: includes/blocks.php:846
+#: includes/template-packs.php:130
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Photos"
+msgstr ""
+
+#: includes/blocks.php:847
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Files"
+msgstr ""
+
+#: includes/comments.php:98
+#: includes/privacy.php:357
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Former member"
+msgstr ""
+
+#: includes/comments.php:174
+msgid "Comments belong on notes, not folders."
+msgstr ""
+
+#: includes/comments.php:179
+#: includes/comments.php:237
+msgid "Write something first."
+msgstr ""
+
+#: includes/comments.php:197
+#: build/note-editor.ce980506.js:1
+msgid "Could not save the comment."
+msgstr ""
+
+#: includes/comments.php:229
+#: includes/comments.php:262
+msgid "Comment not found."
+msgstr ""
+
+#. translators: %s: app name
+#: includes/email-alerts.php:121
+#, php-format
+msgid "You get this email because of your alert settings in %s. To change them, open the app and choose Email Alerts in the workspace menu."
+msgstr ""
+
+#: includes/email-alerts.php:197
+msgid "Someone"
+msgstr ""
+
+#. translators: 1: person's name, 2: note title
+#: includes/email-alerts.php:203
+#, php-format
+msgid "%1$s mentioned you in \"%2$s\""
+msgstr ""
+
+#. translators: 1: person's name, 2: note title
+#: includes/email-alerts.php:206
+#, php-format
+msgid "%1$s commented on \"%2$s\""
+msgstr ""
+
+#: includes/email-alerts.php:208
+msgid "Open the note"
+msgstr ""
+
+#. translators: %d: number of dates
+#: includes/email-alerts.php:284
+#, php-format
+msgid "%d date coming up"
+msgid_plural "%d dates coming up"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/email-alerts.php:287
+#: includes/email-alerts.php:292
+msgid "Open the app"
+msgstr ""
+
+#: includes/email-alerts.php:292
+msgid "Your week in the notebook"
+msgstr ""
+
+#: includes/email-alerts.php:301
+#: build/index.js:1
+msgid "today"
+msgstr ""
+
+#. translators: %d: number of days
+#: includes/email-alerts.php:304
+#: build/index.js:1
+#, php-format,js-format
+msgid "in %d day"
+msgid_plural "in %d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/email-alerts.php:363
+msgid "Updated this week"
+msgstr ""
+
+#. translators: %d: number of comments
+#: includes/email-alerts.php:370
+#, php-format
+msgid "%d new comment"
+msgid_plural "%d new comments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/email-alerts.php:374
+msgid "Coming up this week"
+msgstr ""
+
+#: includes/invite-signup.php:102
+#: includes/invite-signup.php:106
+msgid "This invitation has already been used."
+msgstr ""
+
+#: includes/invite-signup.php:102
+msgid "This invitation has expired. Ask for a new one."
+msgstr ""
+
+#: includes/invite-signup.php:177
+msgid "This invitation has already been used. Sign in to open your notebook."
+msgstr ""
+
+#: includes/invite-signup.php:178
+msgid "This invitation has expired. Ask the person who invited you for a new one."
+msgstr ""
+
+#: includes/invite-signup.php:179
+msgid "This invitation link is not valid."
+msgstr ""
+
+#: includes/invite-signup.php:182
+msgid "Open the notebook"
+msgstr ""
+
+#: includes/invite-signup.php:182
+msgid "Go to sign in"
+msgstr ""
+
+#. translators: %s: workspace name
+#: includes/invite-signup.php:187
+#, php-format
+msgid "You are invited to %s."
+msgstr ""
+
+#: includes/invite-signup.php:192
+msgid "Please enter your name."
+msgstr ""
+
+#: includes/invite-signup.php:193
+msgid "Please choose a password of at least 8 characters."
+msgstr ""
+
+#: includes/invite-signup.php:194
+msgid "Too many attempts. Please try again later."
+msgstr ""
+
+#: includes/invite-signup.php:195
+#: build/index.js:2
+msgid "That did not work. Please try again."
+msgstr ""
+
+#: includes/invite-signup.php:206
+msgid "Accept invitation"
+msgstr ""
+
+#: includes/invite-signup.php:208
+#: build/index.js:17
+msgid "Not now"
+msgstr ""
+
+#: includes/invite-signup.php:213
+msgid "You already have an account. Sign in to accept."
+msgstr ""
+
+#: includes/invite-signup.php:221
+msgid "Sign in"
+msgstr ""
+
+#: includes/invite-signup.php:231
+#: includes/sign-in.php:97
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Email"
+msgstr ""
+
+#: includes/invite-signup.php:232
+msgid "Your name"
+msgstr ""
+
+#: includes/invite-signup.php:233
+msgid "Choose a password"
+msgstr ""
+
+#: includes/invite-signup.php:234
+msgid "Create account and join"
+msgstr ""
+
+#: includes/invite-signup.php:236
+msgid "I already have an account"
+msgstr ""
+
+#: includes/invites.php:133
+msgid "Too many wrong codes. Try again in an hour."
+msgstr ""
+
+#: includes/invites.php:139
+msgid "No workspace has that code. Check it with the person who shared it."
+msgstr ""
+
+#: includes/media.php:40
+msgid "Notebook files"
+msgstr ""
+
+#: includes/media.php:162
+#: includes/media.php:240
+msgid "No file was uploaded."
+msgstr ""
+
+#. translators: %s: size such as "15 MB"
+#: includes/media.php:246
+#: includes/media.php:251
+#, php-format
+msgid "That file is too big. The limit is %s."
+msgstr ""
+
+#. translators: %s: size such as "500 MB"
+#: includes/media.php:256
+#, php-format
+msgid "This workspace has used its %s of storage. Remove some photos or files first; removed ones free their space within 30 days."
+msgstr ""
+
+#: includes/media.php:269
+msgid "That picture could not be read."
+msgstr ""
+
+#: includes/media.php:487
+#: includes/media.php:498
+msgid "Family Notebook files are private"
+msgstr ""
+
+#: includes/media.php:501
+msgid "Security"
+msgstr ""
+
+#: includes/media.php:504
+msgid "Photos and files in notebooks are served only to members of their workspace. On Apache, the folder they are stored in also refuses direct requests."
+msgstr ""
+
+#: includes/media.php:509
+msgid "Block direct access to Family Notebook files"
+msgstr ""
+
+#: includes/media.php:510
+msgid "Notebook photos and files have random names and are served to members only, but this server (for example Nginx) ignores the .htaccess file that blocks direct requests to their folder. Add this rule to the server configuration:"
+msgstr ""
+
+#: includes/privacy.php:36
+msgid "You look after this website, so your account can't be deleted from the app. Use Users in the WordPress dashboard."
+msgstr ""
+
+#: includes/privacy.php:145
+msgid "You have downloaded your data a few times already. Please try again in an hour."
+msgstr ""
+
+#: includes/privacy.php:159
+#: build/index.js:2
+msgid "Could not make the download. Please try again."
+msgstr ""
+
+#: includes/privacy.php:198
+msgid "We already sent you a few links. Please check your email, or try again in an hour."
+msgstr ""
+
+#: includes/privacy.php:205
+#: includes/privacy.php:278
+msgid "Delete your account"
+msgstr ""
+
+#. translators: %s: app name
+#: includes/privacy.php:209
+#, php-format
+msgid "You asked to delete your %s account. Open this link to see what will be deleted and confirm. Nothing happens until you press the button there."
+msgstr ""
+
+#: includes/privacy.php:210
+msgid "Review and delete my account"
+msgstr ""
+
+#. translators: %d: number of hours
+#: includes/privacy.php:212
+#, php-format
+msgid "This link works once and expires in %d hours. If you didn't ask for this, ignore this email: your account stays as it is."
+msgstr ""
+
+#. translators: %s: app name
+#: includes/privacy.php:216
+#, php-format
+msgid "Confirm deleting your %s account"
+msgstr ""
+
+#: includes/privacy.php:220
+msgid "The email could not be sent. Please try again later, or ask the person who looks after the website."
+msgstr ""
+
+#: includes/privacy.php:274
+msgid "Your account was deleted"
+msgstr ""
+
+#: includes/privacy.php:275
+msgid "Your account and your notebook data are gone. Thank you for using the notebook."
+msgstr ""
+
+#: includes/privacy.php:281
+msgid "This link has expired or was already used. Ask for a new one from Your Data in the notebook."
+msgstr ""
+
+#: includes/privacy.php:282
+msgid "Go to the notebook"
+msgstr ""
+
+#. translators: %s: email address
+#: includes/privacy.php:287
+#, php-format
+msgid "This deletes the account %s for good. It can't be undone."
+msgstr ""
+
+#. translators: %s: list of workspace names
+#: includes/privacy.php:290
+#, php-format
+msgid "Your workspaces deleted with their notes and files: %s"
+msgstr ""
+
+#. translators: %s: list of workspace names
+#: includes/privacy.php:294
+#, php-format
+msgid "Your workspaces that others use go to the next member: %s"
+msgstr ""
+
+#: includes/privacy.php:296
+msgid "You leave every workspace you were invited to. Notes you added there stay, and your comments stay without your name."
+msgstr ""
+
+#: includes/privacy.php:297
+msgid "Your email alert settings are deleted."
+msgstr ""
+
+#: includes/privacy.php:298
+msgid "Want a copy first? Use Your Data in the notebook menu."
+msgstr ""
+
+#: includes/privacy.php:303
+#: build/index.js:11
+msgid "Delete my account"
+msgstr ""
+
+#: includes/privacy.php:305
+msgid "Keep my account"
+msgstr ""
+
+#: includes/privacy.php:375
+msgid "Family notebook"
+msgstr ""
+
+#: includes/privacy.php:376
+msgid "When you use our family notebook, we store your name, email address and password (as a hash) in your account on this website, and the workspaces you belong to with your role in each."
+msgstr ""
+
+#: includes/privacy.php:377
+msgid "We store what you write and upload in the notebook: notes, checklists, comments, photos and files. Photos and files are kept in a private folder and shown only to the members of their workspace. Earlier versions of notes are kept for a while so changes can be undone, and deleted items stay in a trash for 30 days."
+msgstr ""
+
+#: includes/privacy.php:378
+msgid "Invitation, comment and reminder emails are sent through this website's email service, and you choose which ones you get under Email Alerts. The notebook sends nothing to other companies and uses no analytics or tracking."
+msgstr ""
+
+#: includes/privacy.php:379
+msgid "You can download your data or delete your account at any time under Your Data in the notebook."
+msgstr ""
+
+#: includes/sign-in.php:44
+msgid "Back to sign in"
+msgstr ""
+
+#: includes/sign-in.php:51
+#: includes/sign-in.php:150
+msgid "Choose a new password"
+msgstr ""
+
+#: includes/sign-in.php:53
+msgid "This link has expired or was already used. Ask for a new one."
+msgstr ""
+
+#: includes/sign-in.php:54
+msgid "Send me a new link"
+msgstr ""
+
+#: includes/sign-in.php:59
+msgid "The two passwords are not the same."
+msgstr ""
+
+#: includes/sign-in.php:61
+msgid "Please use at least 8 characters."
+msgstr ""
+
+#: includes/sign-in.php:63
+msgid "That password could not be used. Please try another one."
+msgstr ""
+
+#. translators: %s: account email
+#: includes/sign-in.php:71
+#: build/index.js:1
+#: build/index.js:17
+#, php-format,js-format
+msgid "For %s"
+msgstr ""
+
+#: includes/sign-in.php:72
+msgid "New password"
+msgstr ""
+
+#: includes/sign-in.php:73
+msgid "Type it again"
+msgstr ""
+
+#: includes/sign-in.php:76
+msgid "You will be signed in, and signed out everywhere else."
+msgstr ""
+
+#: includes/sign-in.php:77
+msgid "Save password and sign in"
+msgstr ""
+
+#: includes/sign-in.php:82
+msgid "Forgot your password?"
+msgstr ""
+
+#: includes/sign-in.php:84
+msgid "If there is an account with that email, a link to choose a new password is on its way. It works for 24 hours."
+msgstr ""
+
+#: includes/sign-in.php:89
+msgid "Too many requests. Please wait a while and try again."
+msgstr ""
+
+#: includes/sign-in.php:91
+msgid "Please complete the check below and try again."
+msgstr ""
+
+#: includes/sign-in.php:93
+msgid "Type the email you sign in with. We will send you a link to choose a new password."
+msgstr ""
+
+#: includes/sign-in.php:100
+msgid "Email me a link"
+msgstr ""
+
+#. translators: %s: app name
+#: includes/sign-in.php:148
+#, php-format
+msgid "Choose a new password for %s"
+msgstr ""
+
+#: includes/sign-in.php:149
+msgid "Someone asked for a new password for your account. If it was you, use this link within 24 hours:"
+msgstr ""
+
+#: includes/sign-in.php:151
+msgid "If you did not ask for this, you can ignore this email: your password stays the same."
+msgstr ""
+
+#. translators: %s: app name
+#: includes/sign-in.php:155
+#, php-format
+msgid "Choose a new password: %s"
+msgstr ""
+
+#. translators: %s: address of the notebook page
+#: includes/site-health.php:30
+#: includes/site-health.php:62
+msgid "A page shows the notebook"
+msgstr ""
+
+#: includes/site-health.php:31
+#: includes/site-health.php:74
+msgid "Family Notebook can send email"
+msgstr ""
+
+#: includes/site-health.php:32
+#: includes/site-health.php:108
+msgid "Family Notebook scheduled jobs run"
+msgstr ""
+
+#: includes/site-health.php:49
+msgid "No page shows the notebook yet"
+msgstr ""
+
+#: includes/site-health.php:49
+msgid "People open the notebook on a page of this site. Create that page in the Family Notebook settings."
+msgstr ""
+
+#. translators: 1: address of the notebook page, 2: the App Login URL setting
+#: includes/site-health.php:57
+msgid "Emails link to a different page than the notebook's"
+msgstr ""
+
+#. translators: 1: address of the notebook page, 2: the App Login URL setting
+#: includes/site-health.php:57
+#, php-format
+msgid "The notebook is on %1$s, but App Login URL is %2$s. Sign-in links and invitations may not reach the notebook."
+msgstr ""
+
+#. translators: %s: address of the notebook page
+#: includes/site-health.php:62
+#, php-format
+msgid "People open the notebook at %s."
+msgstr ""
+
+#: includes/site-health.php:74
+msgid "Invitations and email alerts are sent by email. No email has failed in the last 7 days."
+msgstr ""
+
+#: includes/site-health.php:78
+msgid "Family Notebook emails are not being sent"
+msgstr ""
+
+#. translators: 1: date and time, 2: error message from WordPress
+#: includes/site-health.php:82
+#, php-format
+msgid "An email could not be sent on %1$s (%2$s). Invitations still show their link so you can send it yourself, but nobody gets alerts. Set up an SMTP plugin or your host's mail settings, then send a test email from the Family Notebook settings."
+msgstr ""
+
+#: includes/site-health.php:84
+msgid "no reason given"
+msgstr ""
+
+#: includes/site-health.php:108
+msgid "Daily reminders and summaries, the trash and the cleanup of unused files run on time through WP-Cron."
+msgstr ""
+
+#: includes/site-health.php:113
+msgid "Family Notebook scheduled jobs are late"
+msgstr ""
+
+#. translators: %d: number of hours
+#: includes/site-health.php:117
+#, php-format
+msgid "A notebook job is %d hour late, so reminders, summaries and the trash may not run."
+msgid_plural "A notebook job is %d hours late, so reminders, summaries and the trash may not run."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/site-health.php:122
+msgid "WP-Cron is turned off (DISABLE_WP_CRON) and no server cron seems to call wp-cron.php. Ask your host to add one every 5 to 15 minutes."
+msgstr ""
+
+#: includes/site-health.php:123
+msgid "WP-Cron only runs when someone visits the site. On quiet sites, ask your host for a server cron that calls wp-cron.php every 5 to 15 minutes."
+msgstr ""
+
+#: includes/site-health.php:138
+msgid "Health check"
+msgstr ""
+
+#: includes/site-health.php:140
+msgid "Test email sent. Check your inbox (and spam folder)."
+msgstr ""
+
+#: includes/site-health.php:142
+msgid "The test email could not be sent. See Email below."
+msgstr ""
+
+#. translators: %s: the administrator's email address
+#: includes/site-health.php:157
+#, php-format
+msgid "Send a test email to %s"
+msgstr ""
+
+#: includes/site-health.php:160
+msgid "Open Site Health"
+msgstr ""
+
+#. translators: %s: app name
+#: includes/site-health.php:173
+#, php-format
+msgid "Test email from %s"
+msgstr ""
+
+#. translators: %s: app name
+#: includes/site-health.php:173
+msgid "This is a test from the Family Notebook settings. If you can read it, your site can send invitations and email alerts."
+msgstr ""
+
+#: includes/site-health.php:178
+msgid "WordPress did not send the test email."
+msgstr ""
+
+#: includes/template-packs.php:130
+msgid "Family"
+msgstr ""
+
+#: includes/template-packs.php:130
+msgid "Calendars"
+msgstr ""
+
+#: includes/template-packs.php:130
+#: includes/template-packs.php:316
+msgid "Health"
+msgstr ""
+
+#: includes/template-packs.php:131
+#: includes/template-packs.php:273
+msgid "School"
+msgstr ""
+
+#: includes/template-packs.php:131
+#: includes/template-packs.php:286
+msgid "Portals"
+msgstr ""
+
+#: includes/template-packs.php:131
+msgid "Teachers"
+msgstr ""
+
+#: includes/template-packs.php:131
+#: includes/template-packs.php:286
+msgid "Activities"
+msgstr ""
+
+#: includes/template-packs.php:132
+msgid "Money"
+msgstr ""
+
+#: includes/template-packs.php:132
+msgid "Banking"
+msgstr ""
+
+#: includes/template-packs.php:132
+msgid "Bills"
+msgstr ""
+
+#: includes/template-packs.php:132
+msgid "Insurance"
+msgstr ""
+
+#: includes/template-packs.php:133
+#: build/index.js:14
+msgid "Home"
+msgstr ""
+
+#: includes/template-packs.php:133
+#: includes/template-packs.php:192
+msgid "Utilities"
+msgstr ""
+
+#: includes/template-packs.php:133
+#: includes/template-packs.php:228
+msgid "Repairs"
+msgstr ""
+
+#: includes/template-packs.php:133
+msgid "Manuals"
+msgstr ""
+
+#: includes/template-packs.php:134
+#: includes/template-packs.php:429
+msgid "Shopping"
+msgstr ""
+
+#: includes/template-packs.php:134
+msgid "Groceries"
+msgstr ""
+
+#: includes/template-packs.php:134
+msgid "Wish lists"
+msgstr ""
+
+#: includes/template-packs.php:134
+msgid "Gift ideas"
+msgstr ""
+
+#: includes/template-packs.php:139
+msgid "Household"
+msgstr ""
+
+#: includes/template-packs.php:141
+msgid "Bookmarks, emergency info, Wi-Fi and utilities, home upkeep and chores."
+msgstr ""
+
+#: includes/template-packs.php:145
+msgid "Bookmarks"
+msgstr ""
+
+#: includes/template-packs.php:147
+msgid "One place for the family's links, with pages for Family, School, Money, Home and Shopping."
+msgstr ""
+
+#: includes/template-packs.php:152
+msgid "Emergency info"
+msgstr ""
+
+#: includes/template-packs.php:154
+msgid "Who to call, medical details and where the shut-off valves are, for sitters and guests."
+msgstr ""
+
+#: includes/template-packs.php:159
+msgid "Who to call"
+msgstr ""
+
+#: includes/template-packs.php:161
+msgid "In an emergency, call your local emergency number first."
+msgstr ""
+
+#: includes/template-packs.php:161
+msgid "Our address:"
+msgstr ""
+
+#: includes/template-packs.php:161
+msgid "Nearest hospital:"
+msgstr ""
+
+#: includes/template-packs.php:162
+msgid "Emergency contacts"
+msgstr ""
+
+#: includes/template-packs.php:167
+msgid "Medical"
+msgstr ""
+
+#: includes/template-packs.php:168
+msgid "For each person"
+msgstr ""
+
+#: includes/template-packs.php:168
+msgid "Name:"
+msgstr ""
+
+#: includes/template-packs.php:168
+#: includes/template-packs.php:328
+#: includes/template-packs.php:338
+msgid "Allergies:"
+msgstr ""
+
+#: includes/template-packs.php:168
+msgid "Medicines:"
+msgstr ""
+
+#: includes/template-packs.php:168
+msgid "Doctor:"
+msgstr ""
+
+#: includes/template-packs.php:172
+msgid "House"
+msgstr ""
+
+#: includes/template-packs.php:173
+msgid "Water shut-off:"
+msgstr ""
+
+#: includes/template-packs.php:173
+msgid "Breaker panel:"
+msgstr ""
+
+#: includes/template-packs.php:173
+msgid "Gas valve:"
+msgstr ""
+
+#: includes/template-packs.php:173
+msgid "Spare key:"
+msgstr ""
+
+#: includes/template-packs.php:173
+msgid "First aid kit:"
+msgstr ""
+
+#: includes/template-packs.php:173
+msgid "Fire extinguisher:"
+msgstr ""
+
+#: includes/template-packs.php:180
+msgid "Wi-Fi and utilities"
+msgstr ""
+
+#: includes/template-packs.php:182
+msgid "Network names and passwords, plus who provides power, water, internet and the rest."
+msgstr ""
+
+#: includes/template-packs.php:187
+msgid "Wi-Fi"
+msgstr ""
+
+#: includes/template-packs.php:188
+msgid "Home network"
+msgstr ""
+
+#: includes/template-packs.php:188
+msgid "Network:"
+msgstr ""
+
+#: includes/template-packs.php:188
+msgid "Password:"
+msgstr ""
+
+#: includes/template-packs.php:188
+msgid "Guest network"
+msgstr ""
+
+#: includes/template-packs.php:188
+msgid "The router is in:"
+msgstr ""
+
+#: includes/template-packs.php:194
+msgid "Providers"
+msgstr ""
+
+#: includes/template-packs.php:195
+msgid "Power"
+msgstr ""
+
+#: includes/template-packs.php:195
+msgid "Water"
+msgstr ""
+
+#: includes/template-packs.php:195
+msgid "Internet"
+msgstr ""
+
+#: includes/template-packs.php:195
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Phone"
+msgstr ""
+
+#: includes/template-packs.php:195
+msgid "Accounts"
+msgstr ""
+
+#: includes/template-packs.php:203
+msgid "Home maintenance"
+msgstr ""
+
+#: includes/template-packs.php:205
+msgid "A checklist of regular jobs around the house and a log of repairs."
+msgstr ""
+
+#: includes/template-packs.php:210
+msgid "Regular jobs"
+msgstr ""
+
+#: includes/template-packs.php:215
+msgid "Test smoke and CO alarms"
+msgstr ""
+
+#: includes/template-packs.php:215
+#: includes/template-packs.php:216
+msgid "Monthly"
+msgstr ""
+
+#: includes/template-packs.php:216
+msgid "Clean the dishwasher filter"
+msgstr ""
+
+#: includes/template-packs.php:217
+msgid "Replace the furnace or AC filter"
+msgstr ""
+
+#: includes/template-packs.php:217
+#: includes/template-packs.php:218
+msgid "Every season"
+msgstr ""
+
+#: includes/template-packs.php:218
+msgid "Clean the gutters"
+msgstr ""
+
+#: includes/template-packs.php:219
+msgid "Check the fire extinguisher"
+msgstr ""
+
+#: includes/template-packs.php:219
+#: includes/template-packs.php:220
+msgid "Yearly"
+msgstr ""
+
+#: includes/template-packs.php:220
+msgid "Service the heating"
+msgstr ""
+
+#: includes/template-packs.php:227
+msgid "Repairs log"
+msgstr ""
+
+#: includes/template-packs.php:228
+msgid "Date, what was fixed, who did it, cost"
+msgstr ""
+
+#: includes/template-packs.php:235
+msgid "Family dates"
+msgstr ""
+
+#: includes/template-packs.php:237
+msgid "Birthdays, anniversaries and renewals, shown in Upcoming before they come round."
+msgstr ""
+
+#: includes/template-packs.php:240
+msgid "Birthdays"
+msgstr ""
+
+#: includes/template-packs.php:240
+msgid "Birthdays and anniversaries"
+msgstr ""
+
+#: includes/template-packs.php:241
+msgid "Renewals"
+msgstr ""
+
+#: includes/template-packs.php:241
+msgid "Renewals and bills"
+msgstr ""
+
+#: includes/template-packs.php:247
+msgid "Weekly chores"
+msgstr ""
+
+#: includes/template-packs.php:249
+msgid "A chore chart to tick off through the week."
+msgstr ""
+
+#: includes/template-packs.php:254
+msgid "This week"
+msgstr ""
+
+#: includes/template-packs.php:259
+msgid "Make bed"
+msgstr ""
+
+#: includes/template-packs.php:259
+#: includes/template-packs.php:260
+msgid "Every day"
+msgstr ""
+
+#: includes/template-packs.php:260
+msgid "Set the table"
+msgstr ""
+
+#: includes/template-packs.php:261
+msgid "Take out the bins"
+msgstr ""
+
+#: includes/template-packs.php:261
+#: includes/template-packs.php:262
+msgid "Weekly"
+msgstr ""
+
+#: includes/template-packs.php:262
+msgid "Tidy room"
+msgstr ""
+
+#: includes/template-packs.php:275
+msgid "Class contacts, the weekly schedule, school links and supplies."
+msgstr ""
+
+#: includes/template-packs.php:279
+msgid "School year"
+msgstr ""
+
+#: includes/template-packs.php:281
+msgid "Everything for one child's school year: contacts, schedule, links and supplies."
+msgstr ""
+
+#: includes/template-packs.php:284
+msgid "Teachers and school office"
+msgstr ""
+
+#: includes/template-packs.php:285
+msgid "Schedule"
+msgstr ""
+
+#: includes/template-packs.php:285
+msgid "School dates"
+msgstr ""
+
+#: includes/template-packs.php:285
+#: includes/template-packs.php:428
+msgid "Monday:"
+msgstr ""
+
+#: includes/template-packs.php:285
+#: includes/template-packs.php:428
+msgid "Tuesday:"
+msgstr ""
+
+#: includes/template-packs.php:285
+#: includes/template-packs.php:428
+msgid "Wednesday:"
+msgstr ""
+
+#: includes/template-packs.php:285
+#: includes/template-packs.php:428
+msgid "Thursday:"
+msgstr ""
+
+#: includes/template-packs.php:285
+#: includes/template-packs.php:428
+msgid "Friday:"
+msgstr ""
+
+#: includes/template-packs.php:285
+msgid "Pick-up time:"
+msgstr ""
+
+#: includes/template-packs.php:286
+msgid "Homework"
+msgstr ""
+
+#: includes/template-packs.php:289
+msgid "Supplies"
+msgstr ""
+
+#: includes/template-packs.php:294
+msgid "Backpack"
+msgstr ""
+
+#: includes/template-packs.php:295
+msgid "Lunch box and water bottle"
+msgstr ""
+
+#: includes/template-packs.php:296
+msgid "Pencils and pens"
+msgstr ""
+
+#: includes/template-packs.php:297
+msgid "Notebooks"
+msgstr ""
+
+#: includes/template-packs.php:298
+msgid "Gym clothes"
+msgstr ""
+
+#: includes/template-packs.php:308
+#: includes/template-packs.php:311
+msgid "Class contacts"
+msgstr ""
+
+#: includes/template-packs.php:310
+msgid "A page for teachers, the office and other parents."
+msgstr ""
+
+#: includes/template-packs.php:318
+msgid "Doctors, medicines and a log of visits."
+msgstr ""
+
+#: includes/template-packs.php:322
+msgid "Family health"
+msgstr ""
+
+#: includes/template-packs.php:324
+msgid "Doctors and dentists, current medicines and notes from each visit."
+msgstr ""
+
+#: includes/template-packs.php:327
+msgid "Doctors"
+msgstr ""
+
+#: includes/template-packs.php:327
+msgid "Doctors, dentists and pharmacy"
+msgstr ""
+
+#: includes/template-packs.php:328
+#: includes/template-packs.php:338
+#: includes/template-packs.php:364
+msgid "Medicines"
+msgstr ""
+
+#: includes/template-packs.php:328
+msgid "Current medicines"
+msgstr ""
+
+#: includes/template-packs.php:328
+#: includes/template-packs.php:338
+msgid "Name, dose, when, for whom"
+msgstr ""
+
+#: includes/template-packs.php:329
+msgid "Visits"
+msgstr ""
+
+#: includes/template-packs.php:329
+msgid "Type / and choose \"Doctor visit\" to add notes for a visit."
+msgstr ""
+
+#: includes/template-packs.php:335
+msgid "Medicine list"
+msgstr ""
+
+#: includes/template-packs.php:337
+msgid "A page listing medicines, doses and times."
+msgstr ""
+
+#: includes/template-packs.php:343
+msgid "Travel"
+msgstr ""
+
+#: includes/template-packs.php:345
+msgid "Packing lists, the plan for each day and travel documents."
+msgstr ""
+
+#: includes/template-packs.php:349
+msgid "Trip plan"
+msgstr ""
+
+#: includes/template-packs.php:351
+msgid "Packing, a day-by-day plan, documents and contacts for one trip."
+msgstr ""
+
+#: includes/template-packs.php:356
+#: includes/template-packs.php:399
+msgid "Packing"
+msgstr ""
+
+#: includes/template-packs.php:361
+#: includes/template-packs.php:404
+msgid "Clothes for each day"
+msgstr ""
+
+#: includes/template-packs.php:361
+#: includes/template-packs.php:362
+#: includes/template-packs.php:404
+msgid "Clothes"
+msgstr ""
+
+#: includes/template-packs.php:362
+msgid "Pyjamas"
+msgstr ""
+
+#: includes/template-packs.php:363
+msgid "Toothbrushes"
+msgstr ""
+
+#: includes/template-packs.php:363
+#: includes/template-packs.php:364
+#: includes/template-packs.php:405
+msgid "Toiletries"
+msgstr ""
+
+#: includes/template-packs.php:365
+#: includes/template-packs.php:366
+#: includes/template-packs.php:406
+msgid "Gear"
+msgstr ""
+
+#: includes/template-packs.php:366
+msgid "Snacks for the journey"
+msgstr ""
+
+#: includes/template-packs.php:371
+msgid "Day by day"
+msgstr ""
+
+#: includes/template-packs.php:371
+msgid "Day 1"
+msgstr ""
+
+#: includes/template-packs.php:371
+msgid "Day 2"
+msgstr ""
+
+#: includes/template-packs.php:374
+msgid "Documents"
+msgstr ""
+
+#: includes/template-packs.php:379
+msgid "Passports or ID"
+msgstr ""
+
+#: includes/template-packs.php:380
+msgid "Tickets and bookings"
+msgstr ""
+
+#: includes/template-packs.php:381
+msgid "Travel insurance"
+msgstr ""
+
+#: includes/template-packs.php:384
+msgid "Where we stay"
+msgstr ""
+
+#: includes/template-packs.php:392
+msgid "Packing list"
+msgstr ""
+
+#: includes/template-packs.php:394
+msgid "A packing checklist for one person."
+msgstr ""
+
+#: includes/template-packs.php:405
+msgid "Toothbrush"
+msgstr ""
+
+#: includes/template-packs.php:406
+msgid "Charger"
+msgstr ""
+
+#: includes/template-packs.php:417
+msgid "Kitchen"
+msgstr ""
+
+#: includes/template-packs.php:419
+msgid "The week's meals, the grocery list and pantry staples."
+msgstr ""
+
+#: includes/template-packs.php:423
+msgid "Weekly meals"
+msgstr ""
+
+#: includes/template-packs.php:425
+msgid "Plan dinners for the week and keep the shopping list next to it."
+msgstr ""
+
+#: includes/template-packs.php:428
+msgid "Meals"
+msgstr ""
+
+#: includes/template-packs.php:428
+msgid "Saturday:"
+msgstr ""
+
+#: includes/template-packs.php:428
+msgid "Sunday:"
+msgstr ""
+
+#: includes/template-packs.php:435
+msgid "Grocery list"
+msgstr ""
+
+#: includes/template-packs.php:437
+msgid "A shopping list sorted by aisle."
+msgstr ""
+
+#: includes/template-packs.php:442
+msgid "List"
+msgstr ""
+
+#: includes/template-packs.php:447
+msgid "Apples"
+msgstr ""
+
+#: includes/template-packs.php:447
+msgid "Produce"
+msgstr ""
+
+#: includes/template-packs.php:448
+msgid "Milk"
+msgstr ""
+
+#: includes/template-packs.php:448
+msgid "Dairy"
+msgstr ""
+
+#: includes/template-packs.php:449
+msgid "Bread"
+msgstr ""
+
+#: includes/template-packs.php:449
+msgid "Bakery"
+msgstr ""
+
+#: includes/template-packs.php:450
+msgid "Pasta"
+msgstr ""
+
+#: includes/template-packs.php:450
+#: includes/template-packs.php:467
+#: includes/template-packs.php:472
+#: includes/template-packs.php:473
+msgid "Pantry"
+msgstr ""
+
+#: includes/template-packs.php:460
+msgid "Pantry staples"
+msgstr ""
+
+#: includes/template-packs.php:462
+msgid "A page of things to keep in stock; untick what runs out."
+msgstr ""
+
+#: includes/template-packs.php:472
+msgid "Rice"
+msgstr ""
+
+#: includes/template-packs.php:473
+msgid "Olive oil"
+msgstr ""
+
+#: includes/template-packs.php:474
+msgid "Eggs"
+msgstr ""
+
+#: includes/template-packs.php:474
+msgid "Fridge"
+msgstr ""
+
+#: includes/template-packs.php:475
+msgid "Frozen peas"
+msgstr ""
+
+#: includes/template-packs.php:475
+msgid "Freezer"
+msgstr ""
+
+#: includes/trash.php:135
+#: includes/trash.php:164
+msgid "That item is not in the trash."
+msgstr ""
+
+#: includes/trash.php:167
+msgid "Only the workspace owner can delete things for good."
+msgstr ""
+
+#: includes/trash.php:177
+msgid "Only the workspace owner can empty the trash."
+msgstr ""
+
+#: includes/trash.php:255
+#: includes/trash.php:273
+msgid "That workspace is not in the trash."
+msgstr ""
+
+#: includes/trash.php:377
+#: includes/trash.php:403
+msgid "That version was not found."
+msgstr ""
+
+#: includes/workspace-card.php:147
+msgid "Only owners and organizers can change the workspace card."
+msgstr ""
+
+#: includes/workspace-card.php:151
+#: build/index.js:1
+msgid "That picture could not be used. Try a PNG, JPEG or WebP image."
+msgstr ""
+
+#: includes/workspace-copy.php:40
+msgid "Only owners and organizers can duplicate a workspace."
+msgstr ""
+
+#. translators: %s: size such as "500 MB"
+#: includes/workspace-copy.php:63
+#, php-format
+msgid "The photos and files in this workspace are more than the %s a workspace can hold."
+msgstr ""
+
+#: includes/workspace-copy.php:79
+#: build/index.js:13
+msgid "Could not make the copy. Please try again."
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "To do"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Doing"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/index.js:18
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Done"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+msgid "Card"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+msgid "e.g. Paint the fence"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/block-table.677925d8.js:1
+msgid "Column"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+msgid "Who (optional)"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Anyone"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+msgid "Due (optional)"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Note (optional)"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Delete"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/block-meal-plan.2677c8af.js:1
+#: build/block-table.677925d8.js:1
+#: build/index.js:1
+#: build/index.js:11
+#: build/index.js:13
+#: build/index.js:17
+#: build/index.js:18
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Cancel"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/block-meal-plan.2677c8af.js:1
+#: build/block-table.677925d8.js:1
+#: build/index.js:1
+#: build/index.js:17
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Save"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+msgid "Add Card"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#, js-format
+msgid "Delete the card \"%s\"?"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/block-meal-plan.2677c8af.js:1
+#: build/block-table.677925d8.js:1
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Block title"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+msgid "Rename Column"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/block-table.677925d8.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Move Left"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/block-table.677925d8.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Move Right"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/block-table.677925d8.js:1
+msgid "Delete Column"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#, js-format
+msgid "Delete this column? Its %d cards move to the first column."
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/block-table.677925d8.js:1
+msgid "Column name"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/block-table.677925d8.js:1
+#, js-format
+msgid "Column %s actions"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Edit"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#, js-format
+msgid "Move to %s"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Move Up"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Move Down"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+msgid "Card actions"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+#, js-format
+msgid "%s →"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+msgid "New column"
+msgstr ""
+
+#: build/block-board.2d71812d.js:1
+msgid "Edit Card"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Breakfast"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Lunch"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Dinner"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Snack"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+#, js-format
+msgid "%1$s, %2$s"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Meal"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "e.g. Tacos, Leftovers, Eat out"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Recipe note (optional)"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "No recipe"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Loading notes…"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Clear"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Page 1"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Meals to plan"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+#: build/index.js:1
+msgid "Today"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Open recipe"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Plan"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Add ingredients to a list"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Clear the whole week?"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Clear week"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Edit Meal"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Plan a Meal"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Add Ingredients to a List"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+#, js-format
+msgid "Ingredients not yet ticked in %d linked recipes go to the first checklist of the note you pick."
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Shopping list note"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Pick a note"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Collecting ingredients…"
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "The linked recipes have no ingredients left to buy."
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+#, js-format
+msgid "Added %d ingredients to the list."
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Could not add the ingredients."
+msgstr ""
+
+#: build/block-meal-plan.2677c8af.js:1
+msgid "Add Ingredients"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "Number"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "Checkbox"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+#: build/index.js:1
+msgid "Date"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "Choice"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "e.g. Size, Expires, Paid"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "Kind"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "Choices, one per line"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid ""
+"e.g.\n"
+"To buy\n"
+"Ordered\n"
+"Have it"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "Add Column"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+#, js-format
+msgid "Delete the column \"%s\" and everything in it?"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "Filter rows…"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "Filter rows"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "Edit Column"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "Sort"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "Delete this row?"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "Delete row"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "Total"
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "Add a column to start."
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "No rows yet."
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "Nothing here yet."
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "No rows match."
+msgstr ""
+
+#: build/block-table.677925d8.js:1
+msgid "Add Row"
+msgstr ""
+
+#: build/index.js:1
+msgid "Every week"
+msgstr ""
+
+#: build/index.js:1
+msgid "Every month"
+msgstr ""
+
+#: build/index.js:1
+msgid "Every year"
+msgstr ""
+
+#: build/index.js:1
+msgid "Pick a date."
+msgstr ""
+
+#: build/index.js:1
+msgid "Give the date a name."
+msgstr ""
+
+#: build/index.js:1
+msgid "What"
+msgstr ""
+
+#: build/index.js:1
+msgid "e.g. Grandma's birthday, Car insurance renewal"
+msgstr ""
+
+#: build/index.js:1
+msgid "Time (optional)"
+msgstr ""
+
+#: build/index.js:1
+msgid "Repeats"
+msgstr ""
+
+#: build/index.js:1
+msgid "Does not repeat"
+msgstr ""
+
+#: build/index.js:1
+msgid "Mark as soon"
+msgstr ""
+
+#: build/index.js:1
+msgid "On the day"
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "%d day before"
+msgid_plural "%d days before"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:1
+msgid "e.g. Bring the blue folder"
+msgstr ""
+
+#: build/index.js:1
+msgid "Add Date"
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "Delete \"%s\"?"
+msgstr ""
+
+#: build/index.js:1
+msgid "Soon"
+msgstr ""
+
+#: build/index.js:1
+msgid "Date actions"
+msgstr ""
+
+#: build/index.js:1
+msgid "No dates yet. Add birthdays, appointments, renewals or bin days. They also show in Upcoming."
+msgstr ""
+
+#: build/index.js:1
+msgid "No dates yet."
+msgstr ""
+
+#: build/index.js:1
+msgid "Hide past dates"
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "Show %d past date"
+msgid_plural "Show %d past dates"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:1
+msgid "Edit Date"
+msgstr ""
+
+#: build/index.js:1
+msgid "You are offline. Photos and files can be added when you are back online."
+msgstr ""
+
+#: build/index.js:1
+msgid "Photos and files"
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "%1$s of %2$s used"
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "%s used"
+msgstr ""
+
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Blank Note"
+msgstr ""
+
+#: build/index.js:1
+msgid "Browse templates"
+msgstr ""
+
+#: build/index.js:1
+msgid "Use a blank note instead"
+msgstr ""
+
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Heading 1"
+msgstr ""
+
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Heading 2"
+msgstr ""
+
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Heading 3"
+msgstr ""
+
+#: build/index.js:1
+msgid "Bulleted list"
+msgstr ""
+
+#: build/index.js:1
+msgid "Numbered list"
+msgstr ""
+
+#: build/index.js:1
+msgid "To-do list"
+msgstr ""
+
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Quote"
+msgstr ""
+
+#: build/index.js:1
+msgid "Divider"
+msgstr ""
+
+#: build/index.js:1
+msgid "Callout: note"
+msgstr ""
+
+#: build/index.js:1
+msgid "Callout: warning"
+msgstr ""
+
+#: build/index.js:1
+msgid "Callout: tip"
+msgstr ""
+
+#: build/index.js:1
+msgid "Collapsible section"
+msgstr ""
+
+#: build/index.js:1
+msgid "Code / monospace"
+msgstr ""
+
+#: build/index.js:1
+msgid "Link to note"
+msgstr ""
+
+#: build/index.js:1
+msgid "Section title"
+msgstr ""
+
+#: build/index.js:1
+msgid "Untitled note"
+msgstr ""
+
+#: build/index.js:1
+msgid "tomorrow"
+msgstr ""
+
+#: build/index.js:1
+msgid "yesterday"
+msgstr ""
+
+#. translators: %d: days
+#: build/index.js:1
+#: build/index.js:17
+#: build/note-editor.ce980506.js:1
+#, js-format
+msgid "%d day ago"
+msgid_plural "%d days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:1
+msgid "Find a note"
+msgstr ""
+
+#: build/index.js:1
+msgid "Loading notes..."
+msgstr ""
+
+#: build/index.js:1
+msgid "No notes match."
+msgstr ""
+
+#: build/index.js:1
+msgid "Insert date"
+msgstr ""
+
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Insert"
+msgstr ""
+
+#: build/index.js:1
+msgid "Close"
+msgstr ""
+
+#: build/index.js:1
+msgid "More actions"
+msgstr ""
+
+#: build/index.js:1
+msgid "This part of the app could not be loaded."
+msgstr ""
+
+#: build/index.js:1
+msgid "Check your connection, then reload the page."
+msgstr ""
+
+#: build/index.js:1
+msgid "You are offline. This needs a connection, so try again when you are back online."
+msgstr ""
+
+#: build/index.js:1
+msgid "Could not load the invite link."
+msgstr ""
+
+#: build/index.js:1
+msgid "Invite link"
+msgstr ""
+
+#: build/index.js:1
+msgid "Anyone with an account on this site who opens this link joins the workspace."
+msgstr ""
+
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Copy this link:"
+msgstr ""
+
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Copied"
+msgstr ""
+
+#: build/index.js:1
+msgid "Copy"
+msgstr ""
+
+#: build/index.js:1
+msgid "Join our notebook"
+msgstr ""
+
+#: build/index.js:1
+msgid "Share"
+msgstr ""
+
+#: build/index.js:1
+msgid "QR Code"
+msgstr ""
+
+#: build/index.js:1
+msgid "QR code for the invite link"
+msgstr ""
+
+#: build/index.js:1
+msgid "Scan with a phone camera to open the link."
+msgstr ""
+
+#: build/index.js:1
+msgid "Code:"
+msgstr ""
+
+#: build/index.js:1
+msgid "People who join become"
+msgstr ""
+
+#: build/index.js:1
+msgid "Could not save."
+msgstr ""
+
+#: build/index.js:1
+msgid "Viewers"
+msgstr ""
+
+#: build/index.js:1
+msgid "Contributors (can tick lists)"
+msgstr ""
+
+#: build/index.js:1
+msgid "Users (can edit)"
+msgstr ""
+
+#: build/index.js:1
+msgid "Make a new link? The current link, its QR code and its code stop working, including in invitation emails already sent."
+msgstr ""
+
+#: build/index.js:1
+msgid "Could not reset the link."
+msgstr ""
+
+#: build/index.js:1
+msgid "Reset link"
+msgstr ""
+
+#: build/index.js:1
+msgid "Join a Workspace"
+msgstr ""
+
+#: build/index.js:1
+msgid "Could not join."
+msgstr ""
+
+#: build/index.js:1
+msgid "Code"
+msgstr ""
+
+#: build/index.js:1
+msgid "You opened an invite link. Tap Join to add this workspace to your notebook."
+msgstr ""
+
+#: build/index.js:1
+msgid "Ask a workspace owner or organizer for the code, or open their invite link."
+msgstr ""
+
+#: build/index.js:1
+msgid "Joining..."
+msgstr ""
+
+#: build/index.js:1
+msgid "Join"
+msgstr ""
+
+#: build/index.js:1
+msgid "Could not open the trash."
+msgstr ""
+
+#: build/index.js:1
+#: build/index.js:17
+msgid "Trash"
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "Deleted notes and folders stay here for %d day, then they are deleted for good."
+msgid_plural "Deleted notes and folders stay here for %d days, then they are deleted for good."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:1
+msgid "This site deletes things at once, so nothing is kept here."
+msgstr ""
+
+#: build/index.js:1
+msgid "The trash is empty."
+msgstr ""
+
+#: build/index.js:1
+msgid "(untitled)"
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "with %d note"
+msgid_plural "with %d notes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:1
+#, js-format
+msgid "Deleted by %1$s, %2$s"
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "Deleted %s"
+msgstr ""
+
+#: build/index.js:1
+msgid "Could not restore it."
+msgstr ""
+
+#: build/index.js:1
+msgid "Restore"
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "Delete \"%s\" for good? This cannot be undone."
+msgstr ""
+
+#: build/index.js:1
+msgid "Could not delete it."
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "Delete \"%s\" for good"
+msgstr ""
+
+#: build/index.js:1
+msgid "Empty the trash? Everything in it is deleted for good."
+msgstr ""
+
+#: build/index.js:1
+msgid "Could not empty the trash."
+msgstr ""
+
+#: build/index.js:1
+msgid "Empty trash"
+msgstr ""
+
+#: build/index.js:1
+msgid "Could not load the history."
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "History: %s"
+msgstr ""
+
+#: build/index.js:1
+msgid "No earlier versions yet. A version is kept each time someone changes the note (at most one every 10 minutes while they type)."
+msgstr ""
+
+#: build/index.js:1
+msgid "Could not open that version."
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "Saved by %s"
+msgstr ""
+
+#: build/index.js:1
+msgid "someone"
+msgstr ""
+
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Page %d"
+msgstr ""
+
+#: build/index.js:1
+msgid "(empty)"
+msgstr ""
+
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Back"
+msgstr ""
+
+#: build/index.js:1
+msgid "Restore this version? The note as it is now is kept in the history."
+msgstr ""
+
+#: build/index.js:1
+msgid "Restore this version"
+msgstr ""
+
+#: build/index.js:1
+msgid "Recently deleted"
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "Deleted for good on %s"
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "Delete the workspace \"%s\" and all its notes for good? This cannot be undone."
+msgstr ""
+
+#: build/index.js:1
+msgid "Edit Workspace Card"
+msgstr ""
+
+#: build/index.js:1
+msgid "Could not save the card."
+msgstr ""
+
+#: build/index.js:1
+msgid "Logo"
+msgstr ""
+
+#: build/index.js:1
+msgid "Upload picture"
+msgstr ""
+
+#: build/index.js:1
+#: build/index.js:17
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Remove"
+msgstr ""
+
+#: build/index.js:1
+msgid "Pick an emoji"
+msgstr ""
+
+#: build/index.js:1
+msgid "Or type any emoji"
+msgstr ""
+
+#: build/index.js:1
+msgid "Emoji logo"
+msgstr ""
+
+#: build/index.js:1
+msgid "Pictures are shrunk to 256 px on this device and only members can see them."
+msgstr ""
+
+#: build/index.js:1
+msgid "About"
+msgstr ""
+
+#: build/index.js:1
+msgid "e.g. The Smiths at 12 Oak Lane. Emergency info is pinned below."
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "Pinned notes (%1$d of %2$d)"
+msgstr ""
+
+#: build/index.js:1
+msgid "Add some notes first, then pin the ones everyone needs."
+msgstr ""
+
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Saving..."
+msgstr ""
+
+#: build/index.js:1
+msgid "Save Card"
+msgstr ""
+
+#: build/index.js:1
+msgid "Workspace card"
+msgstr ""
+
+#: build/index.js:1
+msgid "Members"
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "+%d more"
+msgstr ""
+
+#: build/index.js:1
+msgid "Set up card"
+msgstr ""
+
+#: build/index.js:1
+msgid "Pinned notes"
+msgstr ""
+
+#: build/index.js:1
+#: build/index.js:17
+msgid "Owner"
+msgstr ""
+
+#: build/index.js:1
+#: build/index.js:17
+msgid "Organizer"
+msgstr ""
+
+#: build/index.js:1
+#: build/index.js:17
+msgid "User"
+msgstr ""
+
+#: build/index.js:1
+#: build/index.js:17
+msgid "Contributor"
+msgstr ""
+
+#: build/index.js:1
+#: build/index.js:17
+msgid "Viewer"
+msgstr ""
+
+#: build/index.js:1
+msgid "Your Workspaces"
+msgstr ""
+
+#: build/index.js:1
+msgid "New Workspace"
+msgstr ""
+
+#: build/index.js:1
+msgid "Have a code? Join a workspace"
+msgstr ""
+
+#: build/index.js:1
+msgid "Use guided setup"
+msgstr ""
+
+#: build/index.js:1
+msgid "Create New Workspace"
+msgstr ""
+
+#: build/index.js:1
+#: build/index.js:17
+msgid "Workspace Name"
+msgstr ""
+
+#: build/index.js:1
+msgid "e.g. The Smith Family"
+msgstr ""
+
+#: build/index.js:1
+#: build/index.js:17
+msgid "Theme Color"
+msgstr ""
+
+#: build/index.js:1
+msgid "Create Workspace"
+msgstr ""
+
+#: build/index.js:1
+msgid "Steps"
+msgstr ""
+
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Name"
+msgstr ""
+
+#: build/index.js:1
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Notes"
+msgstr ""
+
+#: build/index.js:1
+#: build/index.js:17
+msgid "Invite"
+msgstr ""
+
+#: build/index.js:1
+msgid "Skip setup"
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "Welcome to %s"
+msgstr ""
+
+#: build/index.js:1
+msgid "A workspace is a shared notebook for your family or a group of friends: lists, chores, recipes, dates and links, all in one place."
+msgstr ""
+
+#: build/index.js:1
+msgid "Start a workspace"
+msgstr ""
+
+#: build/index.js:1
+msgid "I have an invite code"
+msgstr ""
+
+#: build/index.js:1
+msgid "Could not create the workspace."
+msgstr ""
+
+#: build/index.js:1
+msgid "Name your workspace"
+msgstr ""
+
+#: build/index.js:1
+msgid "The Smith Family"
+msgstr ""
+
+#: build/index.js:1
+msgid "Colour"
+msgstr ""
+
+#: build/index.js:1
+msgid "Other colour"
+msgstr ""
+
+#: build/index.js:1
+msgid "You can upload a picture later from the workspace card."
+msgstr ""
+
+#: build/index.js:1
+msgid "Creating..."
+msgstr ""
+
+#: build/index.js:1
+msgid "Next"
+msgstr ""
+
+#: build/index.js:1
+msgid "Add some ready-made notes"
+msgstr ""
+
+#: build/index.js:1
+msgid "Pick a few to start with. They go into folders by topic and are pinned to the workspace card. You can add more later from the template gallery."
+msgstr ""
+
+#: build/index.js:1
+msgid "Skip"
+msgstr ""
+
+#: build/index.js:1
+msgid "Some notes could not be added."
+msgstr ""
+
+#: build/index.js:1
+msgid "Adding..."
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "Add %d notes"
+msgstr ""
+
+#: build/index.js:1
+msgid "Invite your people"
+msgstr ""
+
+#: build/index.js:1
+msgid "Share this link or let them scan the QR code. You can also invite by email from Manage Access."
+msgstr ""
+
+#: build/index.js:1
+msgid "Open my workspace"
+msgstr ""
+
+#: build/index.js:1
+#: build/index.js:14
+msgid "Search"
+msgstr ""
+
+#: build/index.js:1
+msgid "Search this workspace"
+msgstr ""
+
+#: build/index.js:1
+msgid "Search needs a connection. Try again when you are back online."
+msgstr ""
+
+#: build/index.js:1
+msgid "Search failed."
+msgstr ""
+
+#: build/index.js:1
+msgid "Search notes, lists, links and contacts"
+msgstr ""
+
+#: build/index.js:1
+msgid "Type at least two letters."
+msgstr ""
+
+#: build/index.js:1
+msgid "Searching..."
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "%d note found"
+msgid_plural "%d notes found"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:1
+msgid "Nothing found."
+msgstr ""
+
+#: build/index.js:1
+#: build/index.js:14
+#, js-format
+msgid "Upcoming, %d soon"
+msgid_plural "Upcoming, %d soon"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:1
+#: build/index.js:14
+msgid "Upcoming"
+msgstr ""
+
+#: build/index.js:1
+msgid "Could not load upcoming dates."
+msgstr ""
+
+#: build/index.js:1
+msgid "Next 7 days"
+msgstr ""
+
+#: build/index.js:1
+msgid "Later"
+msgstr ""
+
+#: build/index.js:1
+#, js-format
+msgid "Nothing in the next %d days. Add a Dates block to a note, a due date to a checklist item, or a date in any text, and it shows here."
+msgstr ""
+
+#: build/index.js:1
+#: build/index.js:17
+msgid "For you"
+msgstr ""
+
+#: build/index.js:1
+msgid "Could not load your email settings."
+msgstr ""
+
+#: build/index.js:1
+msgid "The site owner has turned email alerts off for this site."
+msgstr ""
+
+#: build/index.js:1
+msgid "When someone mentions me"
+msgstr ""
+
+#: build/index.js:1
+msgid "Someone types @ and your name in a comment."
+msgstr ""
+
+#: build/index.js:1
+msgid "Comments on my notes"
+msgstr ""
+
+#: build/index.js:1
+msgid "New comments on notes you created or commented on."
+msgstr ""
+
+#: build/index.js:1
+msgid "Date reminders"
+msgstr ""
+
+#: build/index.js:1
+msgid "An email on the day a date is marked as soon, from Dates blocks in your workspaces."
+msgstr ""
+
+#: build/index.js:1
+msgid "Weekly summary"
+msgstr ""
+
+#: build/index.js:1
+msgid "Once a week: notes that changed, new comments and the week's dates."
+msgstr ""
+
+#: build/index.js:1
+msgid "These settings apply to all your workspaces. Emails go to the address on your account."
+msgstr ""
+
+#: build/index.js:1
+msgid "Could not load your devices."
+msgstr ""
+
+#: build/index.js:1
+#: build/index.js:14
+#: build/index.js:17
+msgid "Signed-in Devices"
+msgstr ""
+
+#: build/index.js:2
+#, js-format
+msgid "You are also signed in on %d other device or browser."
+msgid_plural "You are also signed in on %d other devices or browsers."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:2
+msgid "You are not signed in anywhere else."
+msgstr ""
+
+#: build/index.js:2
+msgid "Signed out on your other devices."
+msgstr ""
+
+#: build/index.js:2
+msgid "Sign out on other devices"
+msgstr ""
+
+#: build/index.js:2
+msgid "Use this if you lost a phone or signed in on a shared computer. Changing your password does it too."
+msgstr ""
+
+#: build/index.js:2
+msgid "Could not load this. Please try again."
+msgstr ""
+
+#: build/index.js:2
+#: build/index.js:14
+#: build/index.js:17
+msgid "Your Data"
+msgstr ""
+
+#: build/index.js:2
+msgid "Download everything the notebook keeps about you: your workspaces and their notes, your comments and settings, with the photos and files you uploaded to your own workspaces."
+msgstr ""
+
+#: build/index.js:2
+msgid "Preparing..."
+msgstr ""
+
+#: build/index.js:2
+msgid "Download my data"
+msgstr ""
+
+#. translators: 1: email address, 2: number of hours
+#: build/index.js:5
+#, js-format
+msgid "We sent a link to %1$s. Open it within %2$d hours to confirm deleting your account."
+msgstr ""
+
+#: build/index.js:5
+msgid "We'll email you a link. Your account is deleted only after you open it and confirm."
+msgstr ""
+
+#. translators: %s: list of workspace names
+#: build/index.js:8
+#, js-format
+msgid "These workspaces of yours would be deleted: %s"
+msgstr ""
+
+#. translators: %s: list of workspace names
+#: build/index.js:11
+#, js-format
+msgid "These workspaces of yours would go to the next member: %s"
+msgstr ""
+
+#: build/index.js:11
+msgid "Could not send the email. Please try again."
+msgstr ""
+
+#: build/index.js:11
+msgid "Email me the link"
+msgstr ""
+
+#. translators: %s: workspace name
+#: build/index.js:13
+#, js-format
+msgid "%s (copy)"
+msgstr ""
+
+#: build/index.js:13
+#: build/index.js:17
+msgid "Duplicate Workspace"
+msgstr ""
+
+#: build/index.js:13
+msgid "Name of the copy"
+msgstr ""
+
+#: build/index.js:13
+msgid "Copies the folders, notes, templates, photos, files and the workspace card. Comments, note history and the trash stay with this workspace."
+msgstr ""
+
+#: build/index.js:13
+msgid "Start fresh"
+msgstr ""
+
+#: build/index.js:13
+msgid "Untick checklists, chores and ingredients, and clear due dates."
+msgstr ""
+
+#: build/index.js:13
+msgid "Copy the people too"
+msgstr ""
+
+#: build/index.js:13
+msgid "Everyone in this workspace gets the same role in the copy. Otherwise only you are in it."
+msgstr ""
+
+#: build/index.js:13
+msgid "Copying..."
+msgstr ""
+
+#: build/index.js:13
+msgid "Duplicate"
+msgstr ""
+
+#: build/index.js:14
+msgid "Main"
+msgstr ""
+
+#: build/index.js:14
+msgid "Me"
+msgstr ""
+
+#: build/index.js:14
+#: build/index.js:17
+msgid "All workspaces"
+msgstr ""
+
+#: build/index.js:14
+#: build/index.js:17
+#: build/index.js:20
+msgid "Install App"
+msgstr ""
+
+#: build/index.js:14
+msgid "In Safari, tap the Share button, then Add to Home Screen."
+msgstr ""
+
+#: build/index.js:14
+msgid "Sign out"
+msgstr ""
+
+#. translators: %d: minutes
+#: build/index.js:15
+msgid "Just now"
+msgstr ""
+
+#: build/index.js:15
+#: build/note-editor.ce980506.js:1
+#, js-format
+msgid "%d minute ago"
+msgid_plural "%d minutes ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: hours
+#: build/index.js:16
+#: build/note-editor.ce980506.js:1
+#, js-format
+msgid "%d hour ago"
+msgid_plural "%d hours ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:17
+msgid "Coming up"
+msgstr ""
+
+#: build/index.js:17
+msgid "See all"
+msgstr ""
+
+#: build/index.js:17
+msgid "Recently changed"
+msgstr ""
+
+#: build/index.js:17
+msgid "Switch Workspace"
+msgstr ""
+
+#: build/index.js:17
+#, js-format
+msgid "%d note"
+msgid_plural "%d notes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:17
+msgid "Manage Access"
+msgstr ""
+
+#: build/index.js:17
+msgid "New Folder"
+msgstr ""
+
+#: build/index.js:17
+msgid "Importing..."
+msgstr ""
+
+#: build/index.js:17
+msgid "Upload Template"
+msgstr ""
+
+#: build/index.js:17
+msgid "Note history"
+msgstr ""
+
+#: build/index.js:17
+msgid "Workspace Card"
+msgstr ""
+
+#: build/index.js:17
+msgid "Edit Workspace"
+msgstr ""
+
+#: build/index.js:17
+msgid "Delete Workspace"
+msgstr ""
+
+#: build/index.js:17
+msgid "Delete this workspace and all its notes? Everyone loses access at once. You can restore it from Recently deleted under your workspaces until it is deleted for good."
+msgstr ""
+
+#: build/index.js:17
+msgid "Failed to delete workspace."
+msgstr ""
+
+#: build/index.js:17
+msgid "Rename Folder"
+msgstr ""
+
+#: build/index.js:17
+msgid "Export Template"
+msgstr ""
+
+#: build/index.js:17
+msgid "Failed to export template."
+msgstr ""
+
+#: build/index.js:17
+msgid "Delete Folder"
+msgstr ""
+
+#: build/index.js:17
+#, js-format
+msgid "Move the folder \"%s\" and all notes inside it to the trash? You can restore them from Trash in the workspace menu."
+msgstr ""
+
+#: build/index.js:17
+msgid "Server rejected deletion."
+msgstr ""
+
+#: build/index.js:17
+msgid "Copy Note"
+msgstr ""
+
+#: build/index.js:17
+msgid "Move Note"
+msgstr ""
+
+#: build/index.js:17
+msgid "History"
+msgstr ""
+
+#: build/index.js:17
+msgid "Delete Note"
+msgstr ""
+
+#: build/index.js:17
+#, js-format
+msgid "Move the note \"%s\" to the trash? You can restore it from Trash in the workspace menu."
+msgstr ""
+
+#: build/index.js:17
+msgid "Workspaces"
+msgstr ""
+
+#: build/index.js:17
+msgid "No folders yet"
+msgstr ""
+
+#: build/index.js:17
+msgid "Folders keep related notes together, like Meals or Chores."
+msgstr ""
+
+#: build/index.js:17
+msgid "Create Your First Folder"
+msgstr ""
+
+#: build/index.js:17
+msgid "Folders"
+msgstr ""
+
+#: build/index.js:17
+msgid "Select a Folder"
+msgstr ""
+
+#: build/index.js:17
+#, js-format
+msgid "%d folder in this workspace"
+msgid_plural "%d folders in this workspace"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:17
+msgid "New Note"
+msgstr ""
+
+#: build/index.js:17
+msgid "Folder actions"
+msgstr ""
+
+#: build/index.js:17
+msgid "Create a New Note"
+msgstr ""
+
+#: build/index.js:17
+msgid "Note Title (e.g. Costco Trip)"
+msgstr ""
+
+#: build/index.js:17
+msgid "Start From Template"
+msgstr ""
+
+#: build/index.js:17
+msgid "Create Note"
+msgstr ""
+
+#: build/index.js:17
+#: build/note-editor.ce980506.js:1
+#, js-format
+msgid "%d comment"
+msgid_plural "%d comments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:17
+msgid "Note actions"
+msgstr ""
+
+#: build/index.js:17
+msgid "This folder is empty."
+msgstr ""
+
+#: build/index.js:17
+msgid "Add a note for a list, a recipe or a chore chart."
+msgstr ""
+
+#: build/index.js:17
+msgid "Template imported successfully!"
+msgstr ""
+
+#: build/index.js:17
+msgid "Failed to import template to the database."
+msgstr ""
+
+#: build/index.js:17
+msgid "This file is not a valid Family Notebook template."
+msgstr ""
+
+#: build/index.js:17
+#, js-format
+msgid "Back to %s"
+msgstr ""
+
+#: build/index.js:17
+msgid "Breadcrumb"
+msgstr ""
+
+#: build/index.js:17
+msgid "Workspace actions"
+msgstr ""
+
+#: build/index.js:17
+msgid "Folder name..."
+msgstr ""
+
+#: build/index.js:17
+msgid "No folders yet."
+msgstr ""
+
+#: build/index.js:17
+msgid "↑ Upload Template"
+msgstr ""
+
+#: build/index.js:17
+msgid "Quick Add"
+msgstr ""
+
+#: build/index.js:17
+msgid "Please provide a title and select a folder."
+msgstr ""
+
+#: build/index.js:17
+msgid "Folder Name..."
+msgstr ""
+
+#: build/index.js:17
+msgid "Note Title..."
+msgstr ""
+
+#: build/index.js:17
+msgid "-- Select Destination Folder --"
+msgstr ""
+
+#: build/index.js:17
+msgid "Create Folder"
+msgstr ""
+
+#: build/index.js:17
+msgid "Failed to rename folder."
+msgstr ""
+
+#: build/index.js:17
+msgid "Enter new folder name:"
+msgstr ""
+
+#: build/index.js:17
+msgid "Workspace Access"
+msgstr ""
+
+#: build/index.js:17
+msgid "Invite by email"
+msgstr ""
+
+#: build/index.js:17
+msgid "This site could not send the invitation email. Copy this link and send it yourself:"
+msgstr ""
+
+#: build/index.js:17
+msgid "Invitation sent!"
+msgstr ""
+
+#: build/index.js:17
+msgid "User added successfully!"
+msgstr ""
+
+#: build/index.js:17
+msgid "Failed to add user."
+msgstr ""
+
+#: build/index.js:17
+msgid "Enter user's WordPress email..."
+msgstr ""
+
+#: build/index.js:17
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Sending..."
+msgstr ""
+
+#: build/index.js:17
+msgid "Current Members"
+msgstr ""
+
+#: build/index.js:17
+msgid "Failed to update role."
+msgstr ""
+
+#: build/index.js:17
+#, js-format
+msgid "Remove %s from this workspace?"
+msgstr ""
+
+#: build/index.js:17
+msgid "Failed to remove user."
+msgstr ""
+
+#: build/index.js:17
+msgid "Select destination folder:"
+msgstr ""
+
+#: build/index.js:17
+msgid "Failed to move note."
+msgstr ""
+
+#: build/index.js:17
+msgid "Failed to copy note."
+msgstr ""
+
+#: build/index.js:17
+msgid "No other folders available."
+msgstr ""
+
+#: build/index.js:17
+msgid "Failed to update workspace."
+msgstr ""
+
+#: build/index.js:17
+#: build/note-editor.ce980506.js:1
+msgid "Save Changes"
+msgstr ""
+
+#: build/index.js:17
+msgid "Offline use on this device"
+msgstr ""
+
+#: build/index.js:17
+msgid "Available offline"
+msgstr ""
+
+#: build/index.js:17
+msgid "Use offline"
+msgstr ""
+
+#: build/index.js:17
+msgid "Use Family Notebook without a connection?"
+msgstr ""
+
+#: build/index.js:17
+msgid "Keep your notebooks on this device so lists still open in the back of the store or anywhere the signal drops."
+msgstr ""
+
+#: build/index.js:17
+msgid "Set up offline use"
+msgstr ""
+
+#: build/index.js:17
+msgid "The local copy is deleted when you log out or turn this off. Changes that have not synced yet are lost if you log out while offline."
+msgstr ""
+
+#. translators: %d: number of notes with changes not yet synced
+#: build/index.js:18
+#, js-format
+msgid "%d note has changes that have not synced yet. Turning offline use off deletes them from this device. Continue?"
+msgid_plural "%d notes have changes that have not synced yet. Turning offline use off deletes them from this device. Continue?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:18
+msgid "Turn off and delete local copy"
+msgstr ""
+
+#: build/index.js:18
+msgid "Saving a copy…"
+msgstr ""
+
+#: build/index.js:18
+msgid "Store data on this device"
+msgstr ""
+
+#. translators: %s: note title
+#: build/index.js:19
+#, js-format
+msgid "Changes to \"%s\" could not be synced: the note was deleted or you no longer have access."
+msgstr ""
+
+#: build/index.js:19
+#, js-format
+msgid "Your sign-in has expired. Reload and sign in to sync %d note."
+msgid_plural "Your sign-in has expired. Reload and sign in to sync %d notes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:19
+msgid "Your sign-in has expired. Showing the copy saved on this device."
+msgstr ""
+
+#: build/index.js:19
+msgid "Syncing changes…"
+msgstr ""
+
+#: build/index.js:19
+#, js-format
+msgid "%d note is waiting to sync."
+msgid_plural "%d notes are waiting to sync."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:19
+#, js-format
+msgid "Offline. %d note will sync when you are back online."
+msgid_plural "Offline. %d notes will sync when you are back online."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:19
+msgid "Offline. Showing the copy saved on this device."
+msgstr ""
+
+#. translators: %s: comma-separated note titles
+#: build/index.js:20
+#, js-format
+msgid "Offline changes conflict with someone else's edits in: %s. Open the note to choose what to keep."
+msgstr ""
+
+#: build/index.js:20
+msgid "Dismiss"
+msgstr ""
+
+#: build/index.js:20
+msgid "Loading workspaces..."
+msgstr ""
+
+#: build/index.js:20
+msgid "Error creating workspace. Check console."
+msgstr ""
+
+#. translators: %s: the app's name
+#: build/index.js:21
+#, js-format
+msgid "Install %s"
+msgstr ""
+
+#: build/index.js:21
+msgid "Install this application on your home screen for a full-screen, native app experience."
+msgstr ""
+
+#: build/index.js:21
+msgid "Tap the "
+msgstr ""
+
+#: build/index.js:21
+msgid "Share button at the bottom of Safari."
+msgstr ""
+
+#: build/index.js:21
+msgid "Scroll down and tap "
+msgstr ""
+
+#: build/index.js:21
+msgid "Add to Home Screen"
+msgstr ""
+
+#: build/index.js:21
+msgid "Got it"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Category order"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Move up"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Move down"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Overdue, was due %s"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Due %s"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Enter a web address that starts with http:// or https://, like example.com."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Web address"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Title"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Defaults to the site name"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "e.g. Login is on the fridge list"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Category (optional)"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Add Link"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "That file is too big. Bookmark exports are usually well under 5 MB."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "No web links found in that file. Choose the HTML file your browser exported."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Could not read that file."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "In Chrome, Edge, Firefox or Safari, export your bookmarks to an HTML file (look for \"Export bookmarks\" in the bookmarks manager), then choose that file here. It is read on this device; only the links you import are saved."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Bookmarks file"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Or paste web addresses, one per line"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "No web addresses found. Put one address on each line."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Read Addresses"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Found %d link."
+msgid_plural "Found %d links."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "They are in %d folders; untick any you want to leave out."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Folders to import"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Not in a folder"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Use folder names as categories"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "%d link is already in this block and will be skipped."
+msgid_plural "%d links are already in this block and will be skipped."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Only the first %d links will be imported. Split big collections across several Links blocks."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Import %d Link"
+msgid_plural "Import %d Links"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "That email address does not look right."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Add at least a name, a phone number or an email address."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "e.g. Dr. Patel"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Who they are (optional)"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "e.g. Pediatrician, Neighbour, Grandma"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Address (optional)"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "e.g. Call after 6 pm, gate code 1234"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Add Contact"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Photo %1$d of %2$d"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Previous photo"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Next photo"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Add a caption"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Caption"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Download"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Paste the album's web address, starting with https://"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Big collections can stay where they are: paste the share link of a Google Photos, iCloud or OneDrive album. Only the link is stored here."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Album link"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Name (optional)"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "e.g. Summer trip 2026"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Add Album"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "e.g. Renews every March"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Empty item"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Task description..."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "+ Add Category (optional)"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "New category..."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Who"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Due"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Add Item"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "+ Add Category"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Untitled Task"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Chore"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Add Task"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Recipe Prep"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Servings:"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Add to List"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "No compatible recipe data found on this page."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Failed to fetch URL."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Paste a recipe URL to auto-fill..."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Scanning..."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Import Recipe"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Multiple recipes found! Select which one to import:"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Send to:"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "-- Select Shopping List --"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Please select a destination list."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "No pending ingredients to push."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Ingredients successfully added to your shopping list!"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Failed to push ingredients."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Send Ingredients 🚀"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Ingredients"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Ingredient"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Add Ingredient"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Instructions"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Delete the link \"%s\"?"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "No links yet. Add sites you visit often, like the school portal or a bill account."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "No links yet."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Copy Link"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Unpin"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Pin to Top"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Pinned"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Link actions"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Import Bookmarks"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Edit Link"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Imported %d link."
+msgid_plural "Imported %d links."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Delete the contact \"%s\"?"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "No contacts yet. Add the people your family calls: doctors, school, sitters, neighbours."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "No contacts yet."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Contact actions"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Call"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Map"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Edit Contact"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "No photos yet. Add kids' art, receipts or house projects. Photos are shrunk on this device and only members can see them."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "No photos yet."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Photo %d"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Remove this album link?"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Remove album link"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Add Photos"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Album Link"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Adding photo %1$d of %2$d…"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "\"%s\" could not be read on this device. Try a JPEG or PNG."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Remove this photo from the note?"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Add Album Link"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "No files yet. Add manuals, insurance papers or permission slips. Only members of this workspace can open them."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "No files yet."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Rename"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Remove \"%s\" from the note?"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "File actions"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Add Files"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Uploading %1$d of %2$d: %3$s"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Upload failed."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Rename File"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Write"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "This block needs a newer version of Family Notebook."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "It is kept as it is. Reload the page, or ask the site owner to update the plugin, to see it."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Press and hold for page options"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Untitled"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#, js-format
+msgid "Options for %s"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Pages"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Add Page"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "All pages"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Rename Page"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Reorder Pages"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Duplicate Page"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Save Page as Template"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Add Page from Template"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Delete Page"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#, js-format
+msgid "Move %s up"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#, js-format
+msgid "Move %s down"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Reorder"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "From Template"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "just now"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Mention someone"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Could not load comments."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Could not post the comment."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Comments"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Comments need an internet connection."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "edited"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Go to this page"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Delete this comment?"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Could not delete the comment."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Add a comment"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Add a comment. Type @ to mention someone."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Posting..."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Post"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "You have unsaved layout changes. Leave without saving them?"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Someone else changed this at the same time, so their version is shown. Check your last change."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "An error occurred while saving."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Loading note..."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "⚠️ Edit Conflict Detected!"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Someone else made complex changes to this note while you were editing, and the app could not automatically combine them safely. Please review the server version below."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Currently on Server (Other User)"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Your Version"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Discard My Changes & Reload"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Force Save (Overwrite Server)"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Cancel (Keep Editing)"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Editing layout"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Discard your layout changes?"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Save as Template"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Print"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Edit Layout"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Untitled Note"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "You must have at least one page."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Delete this entire page and all its blocks?"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Page"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Delete Block"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Add Block"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+msgid "Page from template"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Delete the text template \"%s\"?"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Could not delete the template."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Delete %s"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Text templates"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "This workspace"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Built-in"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Could not save the template."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Give the template a name."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Save the selected text as a template"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Template name, e.g. School pickup"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Save Template"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Tip: select some text before opening this to save it as a new template. Use {{date}}, {{time}}, {{me}}, {{note}} or {{workspace}} to fill them in when it is inserted."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Yellow"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Green"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Blue"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Pink"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Orange"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Red"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Purple"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Gray"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Normal text"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Text template…"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Text style"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Text formatting"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Undo"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Redo"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Bold"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Italic"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Underline"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Strikethrough"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Highlight"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Highlight colours"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "No highlight"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Text colour"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Automatic"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Bullets"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Numbering"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "To-do checkbox"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Decrease indent"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Increase indent"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Link"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Paste or type a link"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Link address"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Apply link"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Alignment"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Align left"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Center"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Align right"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Clear formatting"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Click here and start typing…"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Nothing matches. Keep typing, or press Esc."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "%d page"
+msgid_plural "%d pages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Could not load templates."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Saved in this workspace"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Add a page from a template"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Choose a template"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "All templates"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Saved in this workspace."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Built-in · %s"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Saved template"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Empty page"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Using a template makes a copy. Changing it later never changes the template."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Delete the template \"%s\"?"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Delete Template"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Use This Template"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Search templates"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Template categories"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "All"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Saved"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Start with an empty page."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "No templates match."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Save Note as Template"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Description (optional)"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "What is it for?"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "e.g. School"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Icon"
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Everyone who can edit this workspace can add this page to their notes. Ticked items are saved unticked."
+msgstr ""
+
+#: build/note-editor.ce980506.js:1
+#: build/template-gallery.102c5a46.js:1
+msgid "Everyone who can edit this workspace can start a note from it. Ticked items are saved unticked."
+msgstr ""

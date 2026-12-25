@@ -2,6 +2,38 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## 1.3.1 (2026-12-24)
+
+Fixes and security hardening, many of them found while building Professional Notebook from the same code.
+
+### Fixes
+
+- **The notebook page works on WordPress 6.2 to 6.5.** It came up blank there because the app needed a script that WordPress only added in 6.6.
+- **A note no longer saves as empty** when a number field holds a value too large to store.
+- **Checklist and Chore Chart categories keep the order you wrote them in** (Morning, Afternoon, Evening), and Edit Layout has a **Category order** list to change it.
+- **Two people editing at once** no longer reorders a note's pages, blocks or items.
+- **Date chips stay** in text when someone who isn't an administrator saves a note or a text template.
+- **Search:** results from an earlier search no longer appear, and a hit in the note that is already open switches to the right page.
+- **Viewers no longer see tick boxes they can't use**; the boxes are labelled for screen readers.
+- **In a narrow theme column** (like WordPress's default theme), the app bar buttons shrink to icons so the workspace ⋯ menu stays reachable, and the + button stays inside the column.
+- **No zooming on iPhone** when tapping a field.
+- **Offline use:** a server error while refreshing no longer removes the copy already on the device.
+- **Uninstall on SQLite** now removes note and comment details too.
+- Notes from a newer version keep their text exactly; a workspace created without a color gets the default one.
+
+### Security
+
+- **Invite links wait for a tap.** Opening an invite link shows a Join card with the code filled in instead of adding a signed-in person straight away, so a link preview or hidden image can't add someone to a workspace. People who sign up or sign in first see the card afterwards.
+- **The notebook page can't be shown inside another site** (clickjacking protection). Page builders on your own site still work.
+- **Private photos and files are no longer cached for a week**, so someone removed from a workspace stops seeing them at once.
+- **Deleted accounts leave every workspace.** A workspace they owned passes to the next member (organizers first), or is deleted when nobody is left.
+- **If an invitation email can't be sent**, the person inviting is told and given the link to share themselves.
+- **The sign-in card works with CAPTCHA, login-limit and two-factor plugins**, and a wrong password brings you back to the card with a message.
+
+### Upgrading
+
+- No action needed.
+
 ## 1.3.0 (2026-12-11)
 
 The biggest Family Notebook update yet: new blocks for organizing a household, templates, comments and email alerts, easier invitations, and private photos and files.

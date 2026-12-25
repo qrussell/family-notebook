@@ -1,13 +1,23 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
-import NoteEditor from './NoteEditor';
+import { lazyComponent } from '../lazy';
 import { useNav, navigate, goBack, getDirection, level as navLevel, setPendingPage } from '../nav';
 import SearchSheet, { SearchButton } from './SearchSheet';
 import UpcomingSheet, { UpcomingButton, useSoonCount } from './UpcomingSheet';
-import { Sheet, ActionMenu, Icon, useIsMobile } from './ui';
-import { TemplateGallery, TemplateField } from './TemplateGallery';
+import { Sheet, ActionMenu, Icon, useIsMobile, contrastText, accentInk } from './ui';
+import { TemplateField } from './TemplateField';
+
+// The note editor (with every block type) and the template gallery load on demand: their own
+// chunks in build/, kept in the offline copy too.
+const NoteEditor = lazyComponent(() => import(/* webpackChunkName: "note-editor" */ './NoteEditor'));
+const TemplateGallery = lazyComponent(() => import(/* webpackChunkName: "template-gallery" */ './TemplateGallery').then(m => ({ default: m.TemplateGallery })), null);
 import EmailPrefs from './EmailPrefs';
+import OtherDevices from './OtherDevices';
+import YourData from './YourData';
+import DuplicateWorkspace from './DuplicateWorkspace';
+import { PhoneTabs, MeSheet, HomeSummary, WorkspaceSwitcher, phoneStyles } from './PhoneShell';
+import { TrashSheet, HistorySheet } from './Trash';
 import { InviteLink } from './Invite';
 import { WorkspaceCard } from './WorkspaceCard';
 import { StorageUsage } from '../blocks/media';
@@ -22,16 +32,9 @@ const formatColorForPicker = (hexColor) => {
 };
 
 // Helper function to calculate accessibility contrast dynamically
-const getContrastTextColor = (hexColor) => {
-    const safeHex = formatColorForPicker(hexColor);
-    const r = parseInt(safeHex.slice(1, 3), 16);
-    const g = parseInt(safeHex.slice(3, 5), 16);
-    const b = parseInt(safeHex.slice(5, 7), 16);
-    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    return luminance > 0.5 ? '#0f172a' : '#ffffff';
-};
+const getContrastTextColor = (hexColor) => contrastText(formatColorForPicker(hexColor));
 
-const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
+const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange, onDuplicated = null }) => {
     const [items, setItems] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     
@@ -55,6 +58,9 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
     const [isSearching, setIsSearching] = useState(false);
     
     const isMobile = useIsMobile();
+    // Phones get the bottom tab bar (Home, Search, Upcoming, Me).
+    const showTabs = useIsMobile(600);
+    const [isMeOpen, setIsMeOpen] = useState(false);
     const [renameFolderValue, setRenameFolderValue] = useState(null);
     const [installPrompt, setInstallPrompt] = useState(null);
     
@@ -73,6 +79,8 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
     const isOwner = role === 'owner';
     const canManageUsers = ['owner', 'organizer'].includes(role);
     const canEdit = ['owner', 'organizer', 'user'].includes(role);
+    // Contributors read, tick checklists, chore charts and ingredients, and comment.
+    const canTick = canEdit || role === 'contributor';
     
     // EDIT WORKSPACE STATE
     const [isEditingWorkspace, setIsEditingWorkspace] = useState(false);
@@ -91,6 +99,12 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
     // Upcoming dates; the badge counts dates inside their reminder window and refreshes on navigation.
     const [isUpcomingOpen, setIsUpcomingOpen] = useState(false);
     const [isEmailPrefsOpen, setIsEmailPrefsOpen] = useState(false);
+    const [isDevicesOpen, setIsDevicesOpen] = useState(false);
+    const [isYourDataOpen, setIsYourDataOpen] = useState(false);
+    const [isDuplicating, setIsDuplicating] = useState(false);
+    const [isTrashOpen, setIsTrashOpen] = useState(false);
+    const [historyNote, setHistoryNote] = useState(null);
+    const [noteReload, setNoteReload] = useState(0);
     const [cardEditRequest, setCardEditRequest] = useState(0);
     const soonCount = useSoonCount(workspace.id, `${activeNoteId}-${isUpcomingOpen}`);
     const activeNotes = selectedFolder ? items.filter(item => item.parent_id === selectedFolder.id) : [];
@@ -180,13 +194,20 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
             path: `/family-notebook/v1/workspaces/${workspace.id}/users`,
             method: 'POST',
             data: { email: inviteEmail }
-        }).then(() => {
-            return apiFetch({ path: `/family-notebook/v1/workspaces/${workspace.id}/users` });
-        }).then((updatedUsers) => {
+        }).then((res) => {
+            return apiFetch({ path: `/family-notebook/v1/workspaces/${workspace.id}/users` }).then((updatedUsers) => [res, updatedUsers]);
+        }).then(([res, updatedUsers]) => {
             setWorkspaceUsers(updatedUsers);
             setInviteEmail('');
             setIsInviting(false);
-            alert(__("User added successfully!", 'family-notebook'));
+            if (res && res.status === 'invite_not_sent' && res.link) {
+                // The site could not send the email: give the link to pass on.
+                window.prompt(__("This site could not send the invitation email. Copy this link and send it yourself:", 'family-notebook'), res.link);
+                return;
+            }
+            alert(res && res.status === 'invite_sent_to_new_user'
+                ? __("Invitation sent!", 'family-notebook')
+                : __("User added successfully!", 'family-notebook'));
         }).catch((err) => {
             setIsInviting(false);
             alert(err.message || __("Failed to add user.", 'family-notebook'));
@@ -332,7 +353,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
     
     const handleDeleteFolder = () => {
         if (!selectedFolder) return;
-        if (!window.confirm(sprintf(__('Are you sure you want to delete the folder "%s" and ALL notes inside it?', 'family-notebook'), selectedFolder.title))) return;
+        if (!window.confirm(sprintf(__('Move the folder "%s" and all notes inside it to the trash? You can restore them from Trash in the workspace menu.', 'family-notebook'), selectedFolder.title))) return;
 
         apiFetch({ path: `/family-notebook/v1/notes/${selectedFolder.id}`, method: 'DELETE' })
             .then(() => {
@@ -359,7 +380,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
 
     const handleDeleteNote = (e, noteId, noteTitle) => {
         if (e) e.stopPropagation();
-        if (!window.confirm(sprintf(__('Delete the note "%s"?', 'family-notebook'), noteTitle))) return;
+        if (!window.confirm(sprintf(__('Move the note "%s" to the trash? You can restore it from Trash in the workspace menu.', 'family-notebook'), noteTitle))) return;
 
         apiFetch({ path: `/family-notebook/v1/notes/${noteId}`, method: 'DELETE' })
             .then(() => setItems(items.filter(item => Number(item.id) !== Number(noteId))))
@@ -424,7 +445,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
     
     // --- DERIVED UI BITS ---
     const isLightHeader = headerTextColor !== '#ffffff';
-    const themeVars = { '--fn-accent': displayColor, '--fn-accent-text': headerTextColor };
+    const themeVars = { '--fn-accent': displayColor, '--fn-accent-text': headerTextColor, '--fn-accent-ink': accentInk(formatColorForPicker(displayColor)) };
     const noteCount = (folderId) => items.filter(i => i.parent_id === folderId).length;
     const countLabel = (n) => sprintf(_n('%d note', '%d notes', n, 'family-notebook'), n);
     const activeNote = activeNoteId ? items.find(i => Number(i.id) === activeNoteId) : null;
@@ -432,7 +453,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
     const viewAnim = `fn-view-${isMobile ? getDirection() : 'fade'}`;
 
     const deleteWorkspace = () => {
-        if (window.confirm(__("Are you sure you want to delete this workspace and ALL notes? This cannot be undone.", 'family-notebook'))) {
+        if (window.confirm(__("Delete this workspace and all its notes? Everyone loses access at once. You can restore it from Recently deleted under your workspaces until it is deleted for good.", 'family-notebook'))) {
             apiFetch({ path: `/family-notebook/v1/workspaces/${workspace.id}`, method: 'DELETE' })
                 .then(() => { navigate({}, { replace: true }); window.location.reload(); })
                 .catch(() => alert(__('Failed to delete workspace.', 'family-notebook')));
@@ -444,9 +465,14 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
         { label: __('Manage Access', 'family-notebook'), icon: '👥', onClick: () => setIsManagingUsers(true), hidden: !canManageUsers || !isMobile },
         { label: __('New Folder', 'family-notebook'), icon: '📁', onClick: () => { setQuickAddType('folder'); setIsQuickAddOpen(true); }, hidden: !canEdit || !isMobile },
         { label: isImporting ? __('Importing...', 'family-notebook') : __('Upload Template', 'family-notebook'), icon: '⬆️', onClick: () => fileInputRef.current && fileInputRef.current.click(), hidden: !canEdit },
+        { label: __('Note history', 'family-notebook'), icon: '🕘', onClick: () => activeNote && setHistoryNote({ id: activeNote.id, title: activeNote.title }), hidden: !canEdit || !activeNote },
+        { label: __('Trash', 'family-notebook'), icon: '♻️', onClick: () => setIsTrashOpen(true), hidden: !canEdit },
         { label: __('Workspace Card', 'family-notebook'), icon: '🪪', onClick: () => { if (nav.folder) toWorkspace(); setCardEditRequest(n => n + 1); }, hidden: !canManageUsers },
         { label: __('Email Alerts', 'family-notebook'), icon: '✉️', onClick: () => setIsEmailPrefsOpen(true), hidden: !(window.famnbAppConfig && window.famnbAppConfig.emailAlerts) },
+        { label: __('Signed-in Devices', 'family-notebook'), icon: '🔐', onClick: () => setIsDevicesOpen(true) },
+        { label: __('Your Data', 'family-notebook'), icon: '📦', onClick: () => setIsYourDataOpen(true) },
         { label: __('Edit Workspace', 'family-notebook'), icon: '✏️', onClick: () => setIsEditingWorkspace(true), hidden: !isOwner },
+        { label: __('Duplicate Workspace', 'family-notebook'), icon: '📋', onClick: () => setIsDuplicating(true), hidden: !canManageUsers || !onDuplicated },
         { label: __('Delete Workspace', 'family-notebook'), icon: '🗑️', onClick: deleteWorkspace, danger: true, hidden: !isOwner },
     ];
 
@@ -459,6 +485,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
     const noteActions = (note) => [
         { label: __('Copy Note', 'family-notebook'), icon: '⎘', onClick: () => setActionNote({ id: note.id, type: 'copy' }) },
         { label: __('Move Note', 'family-notebook'), icon: '➡️', onClick: () => setActionNote({ id: note.id, type: 'move' }) },
+        { label: __('History', 'family-notebook'), icon: '🕘', onClick: () => setHistoryNote({ id: note.id, title: note.title }) },
         { label: __('Delete Note', 'family-notebook'), icon: '🗑️', onClick: () => handleDeleteNote(null, note.id, note.title), danger: true },
     ];
 
@@ -594,7 +621,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
 
     const noteView = activeNoteId && (
         <NoteEditor
-            key={activeNoteId}
+            key={`${activeNoteId}-${noteReload}`}
             noteId={activeNoteId}
             workspaceId={workspace.id}
             workspaceName={workspace.name}
@@ -602,6 +629,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
             workspaceColor={displayColor}
             onClose={() => goBack()}
             canEdit={canEdit}
+            canTick={canTick}
             canManage={canManageUsers}
             onNoteCreated={(newNote) => {
                 setItems([...items, newNote]);
@@ -618,10 +646,16 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
             onOpenNote={(id, folderId) => openNote(id, folderId)}
             onLogoChange={(logo) => onWorkspaceChange && onWorkspaceChange({ id: workspace.id, logo })} />
     );
-    const content = activeNoteId ? noteView : selectedFolder ? folderView : <>{workspaceCard}{workspaceHome}</>;
+    const homeSummary = !isLoading && folders.length > 0 && (
+        <HomeSummary workspaceId={workspace.id} items={items} folders={folders} refreshKey={soonCount}
+            onAllDates={() => setIsUpcomingOpen(true)}
+            onOpenDate={(d) => { setPendingPage(d.note_id, d.page_id); openNote(d.note_id, d.parent_id); }}
+            onOpenNote={(n) => openNote(n.id, n.parent_id)} />
+    );
+    const content = activeNoteId ? noteView : selectedFolder ? folderView : <>{workspaceCard}{homeSummary}{workspaceHome}</>;
 
     return (
-        <div ref={rootRef} className={`fn-ws ${isMobile ? 'is-mobile' : ''}`} style={{ ...themeVars, position: 'relative', overflowX: 'clip', width: '100%' }}>
+        <div ref={rootRef} className={`fn-ws ${isMobile ? 'is-mobile' : ''} ${showTabs ? 'has-tabs' : ''}`} style={{ ...themeVars, position: 'relative', overflowX: 'clip', width: '100%' }}>
             <style>{`
                 @media (max-width: 767px) {
                     html, body, #page-container, #et-main-area, #main-content,
@@ -635,9 +669,34 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
                 .fn-icon-btn-outline { border: 1px solid #cbd5e1; color: #475569; }
                 .fn-inline-form { background: var(--fn-soft); border: 1px solid var(--fn-line); border-radius: var(--fn-radius); padding: 18px; margin-bottom: 18px; }
                 .fn-ws .fn-main .fn-print-zone h2 { letter-spacing: -.01em; }
+                ${phoneStyles}
             `}</style>
 
             {isEmailPrefsOpen && <EmailPrefs onClose={() => setIsEmailPrefsOpen(false)} />}
+            {isDevicesOpen && <OtherDevices onClose={() => setIsDevicesOpen(false)} />}
+            {isYourDataOpen && <YourData onClose={() => setIsYourDataOpen(false)} />}
+            {isDuplicating && <DuplicateWorkspace workspace={workspace} onClose={() => setIsDuplicating(false)} onDone={(ws) => { setIsDuplicating(false); onDuplicated(ws); }} />}
+            {isMeOpen && (
+                <MeSheet onClose={() => setIsMeOpen(false)} installPrompt={installPrompt}
+                    onInstall={() => { setIsMeOpen(false); handleInstallApp(); }}
+                    onEmailAlerts={() => { setIsMeOpen(false); setIsEmailPrefsOpen(true); }}
+                    onDevices={() => { setIsMeOpen(false); setIsDevicesOpen(true); }}
+                    onYourData={() => { setIsMeOpen(false); setIsYourDataOpen(true); }}
+                    onAllWorkspaces={() => { setIsMeOpen(false); navigate({}); }} />
+            )}
+
+            {isTrashOpen && (
+                <TrashSheet workspaceId={workspace.id} onClose={() => setIsTrashOpen(false)}
+                    onRestored={() => apiFetch({ path: `/family-notebook/v1/notes?workspace_id=${workspace.id}` }).then(setItems).catch(console.error)} />
+            )}
+
+            {historyNote && (
+                <HistorySheet noteId={historyNote.id} title={historyNote.title} onClose={() => setHistoryNote(null)}
+                    onRestored={(r) => {
+                        setItems(list => list.map(item => Number(item.id) === Number(historyNote.id) ? { ...item, title: r.title } : item));
+                        if (Number(historyNote.id) === activeNoteId) setNoteReload(n => n + 1);
+                    }} />
+            )}
 
             {isUpcomingOpen && (
                 <UpcomingSheet workspaceId={workspace.id} folders={folders} onClose={() => setIsUpcomingOpen(false)}
@@ -652,7 +711,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
                 <SearchSheet workspaceId={workspace.id} folders={folders} onClose={() => setIsSearching(false)}
                     onOpen={(hit) => {
                         setIsSearching(false);
-                        setPendingPage(hit.id, Number(hit.id) === activeNoteId ? null : hit.page_id);
+                        setPendingPage(hit.id, hit.page_id);
                         openNote(hit.id, hit.parent_id);
                     }} />
             )}
@@ -679,13 +738,17 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
                     )}
                 </div>
                 <div className="fn-appbar-actions">
-                    <UpcomingButton isMobile={isMobile} count={soonCount} onClick={() => setIsUpcomingOpen(true)} />
-                    <SearchButton isMobile={isMobile} onClick={() => setIsSearching(true)} />
+                    {!showTabs && <UpcomingButton isMobile={isMobile} count={soonCount} onClick={() => setIsUpcomingOpen(true)} />}
+                    {!showTabs && <SearchButton isMobile={isMobile} onClick={() => setIsSearching(true)} />}
                     {!isMobile && canManageUsers && (
-                        <button type="button" className="fn-appbar-btn" onClick={() => setIsManagingUsers(true)}>{Icon.users(18)} {__('Manage Access', 'family-notebook')}</button>
+                        <button type="button" className="fn-appbar-btn" onClick={() => setIsManagingUsers(true)} title={__('Manage Access', 'family-notebook')} aria-label={__('Manage Access', 'family-notebook')}>{Icon.users(18)} <span className="fn-appbar-btn-label">{__('Manage Access', 'family-notebook')}</span></button>
                     )}
                     {!isMobile && (
-                        <button type="button" className="fn-appbar-btn" onClick={() => navigate({})} title={__('Switch Workspace', 'family-notebook')}>{Icon.grid(18)} {__('Switch Workspace', 'family-notebook')}</button>
+                        workspaces.length > 1 ? (
+                            <WorkspaceSwitcher workspaces={workspaces} current={workspace.id} onPick={(w) => navigate({ ws: String(w.id) })} onAll={() => navigate({})} />
+                        ) : (
+                            <button type="button" className="fn-appbar-btn" onClick={() => navigate({})} title={__('Switch Workspace', 'family-notebook')} aria-label={__('Switch Workspace', 'family-notebook')}>{Icon.grid(18)} <span className="fn-appbar-btn-label">{__('Switch Workspace', 'family-notebook')}</span></button>
+                        )
                     )}
                     {isMobile && selectedFolder && !activeNote && <ActionMenu items={folderActions} isMobile label={__('Folder actions', 'family-notebook')} title={selectedFolder.title} />}
                     {!(isMobile && selectedFolder) && <ActionMenu items={workspaceActions} isMobile={isMobile} label={__('Workspace actions', 'family-notebook')} title={workspace.name} />}
@@ -838,7 +901,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
                                         {user.name}
                                         {user.is_owner && <span style={{ fontSize: '11px', backgroundColor: '#e2e8f0', padding: '2px 8px', borderRadius: '10px', marginLeft: '8px' }}>{__('Owner', 'family-notebook')}</span>}
                                     </div>
-                                    <div style={{ fontSize: '13px', color: '#64748b', wordBreak: 'break-all' }}>{user.email}</div>
+                                    <div style={{ fontSize: '13px', color: '#475569', wordBreak: 'break-all' }}>{user.email}</div>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     {canManageUsers ? (
@@ -849,10 +912,11 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
                                             {(isOwner || user.is_owner) && <option value="owner">{__('Owner', 'family-notebook')}</option>}
                                             <option value="organizer">{__('Organizer', 'family-notebook')}</option>
                                             <option value="user">{__('User', 'family-notebook')}</option>
+                                            <option value="contributor">{__('Contributor', 'family-notebook')}</option>
                                             <option value="viewer">{__('Viewer', 'family-notebook')}</option>
                                         </select>
                                     ) : (
-                                        <span style={{ fontSize: '12px', backgroundColor: '#e2e8f0', padding: '4px 10px', borderRadius: '999px', textTransform: 'capitalize', color: '#64748b' }}>{user.role}</span>
+                                        <span style={{ fontSize: '12px', backgroundColor: '#e2e8f0', padding: '4px 10px', borderRadius: '999px', textTransform: 'capitalize', color: '#475569' }}>{user.role}</span>
                                     )}
                                     {canManageUsers && !user.is_owner && (
                                         <button onClick={() => handleRemoveUser(user.id, user.name)} className="fn-btn fn-btn-danger" style={{ minHeight: '38px', padding: '6px 12px' }}>{__('Remove', 'family-notebook')}</button>
@@ -868,7 +932,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
             {/* MOVE / COPY NOTE */}
             {actionNote && (
                 <Sheet title={actionNote.type === 'copy' ? __('Copy Note', 'family-notebook') : __('Move Note', 'family-notebook')} onClose={() => setActionNote(null)}>
-                    <p style={{ margin: '0 0 12px', color: '#64748b', fontSize: '14px' }}>{__('Select destination folder:', 'family-notebook')}</p>
+                    <p style={{ margin: '0 0 12px', color: '#475569', fontSize: '14px' }}>{__('Select destination folder:', 'family-notebook')}</p>
                     <div className="fn-list" style={{ maxHeight: '50vh', overflowY: 'auto', gap: '8px' }}>
                         {folders.filter(f => actionNote.type === 'copy' || f.id !== selectedFolder?.id).map(f => (
                             <button type="button" key={f.id} className="fn-row" style={{ minHeight: '54px' }} onClick={() => submitNoteAction(f.id)}>
@@ -901,6 +965,13 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
                         </div>
                     </form>
                 </Sheet>
+            )}
+
+            {showTabs && (
+                <PhoneTabs soonCount={soonCount}
+                    active={isMeOpen ? 'me' : isSearching ? 'search' : isUpcomingOpen ? 'upcoming' : (!selectedFolder ? 'home' : '')}
+                    onHome={() => toWorkspace()} onSearch={() => setIsSearching(true)}
+                    onUpcoming={() => setIsUpcomingOpen(true)} onMe={() => setIsMeOpen(true)} />
             )}
         </div>
     );

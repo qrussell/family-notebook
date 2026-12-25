@@ -19,6 +19,14 @@ async function fnRefresh(name, key, res) {
     if (await caches.has(name)) await (await caches.open(name)).put(key, res);
 }
 
+// The installed app opens the page with ?famnb_app=1, a browser tab without it. Either stored copy will do.
+function fnOtherAddress(address) {
+    const url = new URL(address);
+    if (url.searchParams.has('famnb_app')) url.searchParams.delete('famnb_app');
+    else url.searchParams.set('famnb_app', '1');
+    return url.href;
+}
+
 async function fnFromShell(request) {
     for (const name of await fnShellCaches()) {
         const hit = await (await caches.open(name)).match(request, { ignoreVary: true });
@@ -42,7 +50,7 @@ self.addEventListener('fetch', (e) => {
     if (req.mode === 'navigate') {
         e.respondWith((async () => {
             const network = fetch(req);
-            const stored = await fnFromShell(req);
+            const stored = await fnFromShell(req) || await fnFromShell(fnOtherAddress(req.url));
             if (!stored) return network;
             // Network first; a missing or slow network gets the stored copy.
             const timeout = new Promise((resolve) => setTimeout(() => resolve(null), NAV_WAIT_MS));

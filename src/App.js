@@ -7,6 +7,7 @@ import WorkspaceView from './components/WorkspaceView';
 import { OfflineToggleButton, OfflinePrompt, OfflineDialog, OfflineStatusBar, offlineStyles } from './components/OfflineBar';
 import * as offline from './offline';
 import { useNav, navigate } from './nav';
+import { JoinWithCode, joinCodeFromUrl, clearJoinCode } from './components/Invite';
 import { uiStyles, noteToolbarStyles } from './components/ui';
 
 // Register the REST nonce once at module load (calling apiFetch.use inside the
@@ -31,8 +32,10 @@ const isIos = () => {
 const isInStandaloneMode = () => ('standalone' in window.navigator) && (window.navigator.standalone);
 
 const App = () => {
-    const [workspaces, setWorkspaces] = useState([]);
-    const [loading, setLoading] = useState(true);
+    // The page carries the workspace list (includes/app-data.php), so the first screen needs no wait.
+    const preloaded = window.famnbPreload && Array.isArray(window.famnbPreload.workspaces) ? window.famnbPreload.workspaces : null;
+    const [workspaces, setWorkspaces] = useState(preloaded || []);
+    const [loading, setLoading] = useState(!preloaded);
     const nav = useNav();
     const activeWorkspace = nav.ws ? (workspaces.find(w => String(w.id) === nav.ws) || null) : null;
     const containerRef = useRef(null);
@@ -42,7 +45,12 @@ const App = () => {
     const [needsIosInstallPrompt, setNeedsIosInstallPrompt] = useState(false);
     const [showOfflineDialog, setShowOfflineDialog] = useState(false);
     // First-run wizard: someone with no workspaces who has not skipped it.
-    const [showWizard, setShowWizard] = useState(false);
+    const [showWizard, setShowWizard] = useState(() => {
+        if (!preloaded || preloaded.length) return false;
+        try { return window.localStorage.getItem(WIZARD_SKIP_KEY) !== '1'; } catch (e) { return true; }
+    });
+    // Join code from an invite link (?famnb_join=…): the Join card opens prefilled; nobody joins without a tap.
+    const [joinCode, setJoinCode] = useState(joinCodeFromUrl);
 
     // Fetch existing data on load
     useEffect(() => {
@@ -104,6 +112,10 @@ const App = () => {
             // Square the app bar's corners when the app runs edge to edge (phones, installed app).
             const r = el.getBoundingClientRect();
             el.classList.toggle('fn-edge', r.left < 2 && r.right > window.innerWidth - 2);
+            // Keep the floating + button inside the app, not at the window's edge, when a theme
+            // shows the app in a narrower column.
+            const outside = Math.max(0, window.innerWidth - r.right);
+            el.style.setProperty('--fn-fab-right', `${Math.round(outside)}px`);
         };
         let frame = 0; let settle = 0;
         const onScroll = () => {
@@ -233,8 +245,10 @@ const App = () => {
                     <WorkspaceView 
                         key={activeWorkspace.id}
                         workspace={activeWorkspace} 
+                        workspaces={workspaces}
                         onBack={() => navigate({})} 
                         onWorkspaceChange={(patch) => setWorkspaces(list => list.map(w => String(w.id) === String(patch.id) ? { ...w, ...patch } : w))}
+                        onDuplicated={(ws) => apiFetch({ path: '/family-notebook/v1/workspaces' }).catch(() => null).then((data) => { setWorkspaces(data || (list => [...list, ws])); navigate({ ws: String(ws.id) }); })}
                     />
                 ) : (
                     <div className="fn-app-list-padding">
@@ -248,6 +262,12 @@ const App = () => {
                         />
                     </div>
                 )
+            )}
+
+            {joinCode && (
+                <JoinWithCode initialCode={joinCode}
+                    onClose={() => { clearJoinCode(); setJoinCode(''); }}
+                    onJoined={(r) => { clearJoinCode(); setJoinCode(''); apiFetch({ path: '/family-notebook/v1/workspaces' }).then((data) => { setWorkspaces(data); setShowWizard(false); navigate({ ws: String(r.workspace_id) }); }); }} />
             )}
 
             {showOfflineDialog && <OfflineDialog onClose={() => setShowOfflineDialog(false)} />}

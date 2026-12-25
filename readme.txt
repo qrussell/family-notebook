@@ -2,9 +2,9 @@
 Contributors: qrussell
 Tags: family, notes, checklist, chores, recipes
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,11 +73,22 @@ The app's JavaScript in the `build/` folder is compiled from the React source in
 == Installation ==
 
 1. In WordPress, go to **Plugins > Add New**, search for "Family Notebook", then click **Install Now** and **Activate**.
-2. Create a page with the `[family_notebook_app]` shortcode in its content and publish it.
-3. Go to **Family Notebook** in the admin menu, paste the page's address into **App Login URL** and click **Save Changes**.
-4. To invite family members who don't have an account yet, allow registration (**Settings > General > Anyone can register**) or use a social login plugin, and make sure your site can send email.
+2. Go to **Family Notebook** in the admin menu and click **Create the notebook page**. This publishes a page with the `[family_notebook_app]` shortcode and saves its address as **App Login URL**. (To use a page of your own instead, add the shortcode to it, publish it and paste its address into **App Login URL**.)
+3. Make sure your site can send email. Family members you invite by email get a link to create their account, even when your site's registration is closed.
 
 == Frequently Asked Questions ==
+
+= Can people download their data or delete their account? =
+
+Yes. Your Data, in the workspace menu, downloads a zip of the person's notebook data and deletes their account after they confirm through an emailed link. Suggested text for your privacy policy is under Settings > Privacy > Policy Guide.
+
+= Can it be translated? =
+
+Yes. The translation template is languages/family-notebook.pot. Put family-notebook-LOCALE.mo, and the JSON files that WP-CLI's `wp i18n make-json` writes for the app's texts, in wp-content/languages/plugins/.
+
+= Does it work on WordPress Multisite? =
+
+Yes, one notebook per site. Activate Family Notebook on each site that needs it (network activation is refused). Each site gets its own workspaces, settings and data.
 
 = Where is my family's data stored? =
 
@@ -120,6 +131,18 @@ Deactivating keeps your data. Deleting the plugin from the Plugins screen perman
 9. The settings page in the WordPress admin.
 
 == Changelog ==
+
+= 1.3.1 =
+* Fix: The notebook page works on WordPress 6.2 to 6.5 (it was blank).
+* Fix: A note with a very large number no longer saves as empty; date chips stay when non-administrators save.
+* Fix: Checklist and Chore Chart categories keep their written order, with a Category order list in Edit Layout.
+* Fix: Simultaneous edits keep page, block and item order; search shows only current results.
+* Fix: Narrow theme columns keep the app bar menu and + button reachable; no zoom on iPhone fields; Viewers no longer see usable tick boxes.
+* Fix: Offline copies survive a server error; uninstall on SQLite removes all note data.
+* Security: Invite links show a Join card instead of joining on open.
+* Security: The notebook page can't be framed by other sites; private files are no longer cached for a week.
+* Security: Deleted accounts leave every workspace; failed invitation emails give the inviter the link.
+* Security: The sign-in card works with CAPTCHA, login-limit and two-factor plugins.
 
 = 1.3.0 =
 * Feature: Links (with bookmark import), Contacts, Dates with reminders and Upcoming, Table, Board and Meal plan blocks.

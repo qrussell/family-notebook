@@ -29,6 +29,10 @@ You need a WordPress site (6.2 or newer, PHP 7.4 or newer) and an administrator 
 
 ### 2. Create the app page
 
+The quick way: go to **Family Notebook** in the WordPress admin menu and click **Create the notebook page**. It publishes a page with the shortcode and fills in **App Login URL**, so you can skip to step 4.
+
+To use a page of your own instead:
+
 1. Go to **Pages → Add New** and give the page a title such as *Notebook*.
 2. Add the shortcode below to the page content (a Shortcode block, or a Code/Text module in Divi and other page builders):
 

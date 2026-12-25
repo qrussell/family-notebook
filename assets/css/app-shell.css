@@ -45,3 +45,17 @@ body.fn-is-standalone .fn-native-app-header {
 .fn-native-app-icon {
     width: 28px; height: 28px; border-radius: 7px; object-fit: cover; margin-right: 10px; flex: none;
 }
+
+/* The installed app (html.fn-standalone, set by includes/installed-app.php). */
+html.fn-standalone { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; margin-top: 0 !important; scroll-padding-top: 0 !important; }
+html.fn-standalone body { -webkit-tap-highlight-color: transparent; }
+html.fn-standalone button, html.fn-standalone [role="button"], html.fn-standalone .fn-appbar {
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+}
+html.fn-standalone #wpadminbar { display: none !important; }
+html.fn-standalone .fn-native-app-header {
+    display: flex !important; align-items: center; justify-content: center; background-color: #0f172a; color: #ffffff;
+    padding: 15px 20px; padding-top: max(15px, env(safe-area-inset-top)); box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    position: sticky; top: 0; z-index: 999999;
+}
+html.fn-standalone body.famnb-app-screen .famnb-screen-main { padding-bottom: 0; }

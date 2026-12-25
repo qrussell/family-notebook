@@ -17,7 +17,7 @@ const storedTabs = (res, sent) => {
     return stored.length ? stored : sent;
 };
 
-const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspaceColor, onClose, onNoteCreated, onNoteUpdated, onTemplateSaved, canEdit = true, canManage = false }) => {
+const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspaceColor, onClose, onNoteCreated, onNoteUpdated, onTemplateSaved, canEdit = true, canTick = canEdit, canManage = false }) => {
     const [title, setTitle] = useState('');
     const [tabs, setTabs] = useState([]);
     
@@ -112,6 +112,17 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
             window.removeEventListener('fn-offline-conflict', onConflict);
         };
     }, [noteId, isEditMode, isMergeMode]);
+
+    // A search result for this note, while it is already open: switch to the page that matched.
+    useEffect(() => {
+        const onOpenPage = (e) => {
+            if (!e.detail || e.detail.noteId !== Number(noteId)) return;
+            const page = takePendingPage(Number(noteId));
+            if (page && tabsRef.current.some(t => t.id === page)) setActiveTabId(page);
+        };
+        window.addEventListener('famnb-open-page', onOpenPage);
+        return () => window.removeEventListener('famnb-open-page', onOpenPage);
+    }, [noteId]);
 
     // --- SMART POLLING SYNC ---
     // Other people's changes are shown quietly while this note is being viewed.
@@ -233,7 +244,8 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
     // Saves made while viewing (ticking items, renaming a page) run one at a time, so
     // quick taps never conflict with each other.
     const silentAutoSave = (currentTabs) => {
-        if (!canEdit) return;
+        // Contributors save too: the server keeps only their ticks.
+        if (!canEdit && !canTick) return;
         const editBase = baseRef.current;
         const viewing = !isEditMode;
         pendingSaves.current += 1;
@@ -441,7 +453,7 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
     const allBlocks = tabs.reduce((acc, tab) => acc.concat(tab.blocks || []), []);
     const availableCategories = categoriesIn(allBlocks);
 
-    if (isLoading) return <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>{__('Loading note...', 'family-notebook')}</div>;
+    if (isLoading) return <div style={{ padding: '40px', textAlign: 'center', color: '#475569' }}>{__('Loading note...', 'family-notebook')}</div>;
 
     // --- HARD CONFLICT UI ---
     if (isMergeMode) {
@@ -579,7 +591,7 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                                 const def = getBlockType(block.type);
                                 if (!def) return <UnknownBlock block={block} />;
                                 const BlockComponent = def.Component;
-                                return <BlockComponent block={block} updateBlock={updateBlock} isEditMode={isEditMode} canEdit={canEdit} workspaceId={workspaceId} noteId={noteId} workspaceName={workspaceName} noteTitle={title} availableCategories={availableCategories} />;
+                                return <BlockComponent block={block} updateBlock={updateBlock} isEditMode={isEditMode} canEdit={canEdit} canTick={canEdit || canTick} workspaceId={workspaceId} noteId={noteId} workspaceName={workspaceName} noteTitle={title} availableCategories={availableCategories} />;
                             })()}
 
                             {isEditMode && canEdit && (
@@ -598,8 +610,8 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                                         zIndex: 10 
                                     }}
                                 >
-                                    <button onClick={() => moveBlock(index, 'up')} disabled={index === 0} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === 0 ? 'not-allowed' : 'pointer', opacity: index === 0 ? 0.3 : 1, color: '#64748b' }} title={__("Move Up", 'family-notebook')}>↑</button>
-                                    <button onClick={() => moveBlock(index, 'down')} disabled={index === activeBlocks.length - 1} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === activeBlocks.length - 1 ? 'not-allowed' : 'pointer', opacity: index === activeBlocks.length - 1 ? 0.3 : 1, color: '#64748b' }} title={__("Move Down", 'family-notebook')}>↓</button>
+                                    <button onClick={() => moveBlock(index, 'up')} disabled={index === 0} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === 0 ? 'not-allowed' : 'pointer', opacity: index === 0 ? 0.3 : 1, color: '#475569' }} title={__("Move Up", 'family-notebook')}>↑</button>
+                                    <button onClick={() => moveBlock(index, 'down')} disabled={index === activeBlocks.length - 1} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === activeBlocks.length - 1 ? 'not-allowed' : 'pointer', opacity: index === activeBlocks.length - 1 ? 0.3 : 1, color: '#475569' }} title={__("Move Down", 'family-notebook')}>↓</button>
                                     <button onClick={() => removeBlock(block.id)} style={{ background: 'transparent', border: 'none', padding: '4px 10px', cursor: 'pointer', color: '#ef4444', fontWeight: 'bold' }} title={__("Delete Block", 'family-notebook')}>&times;</button>
                                 </div>
                             )}
