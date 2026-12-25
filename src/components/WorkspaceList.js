@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
+import { StartFromTemplate } from './WorkspaceTemplates';
 import { Sheet, Icon, contrastText } from './ui';
 import { JoinWithCode } from './Invite';
 import { RecentlyDeleted } from './Trash';
@@ -23,17 +24,19 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, onSt
     const [newName, setNewName] = useState('');
     const [newColor, setNewColor] = useState('#0284c7');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [template, setTemplate] = useState(null);
 
     const handleSubmit = (e) => {
         e.preventDefault();
         if (!newName.trim()) return;
         
         setIsSubmitting(true);
-        onCreateWorkspace(newName, newColor).then(() => {
+        onCreateWorkspace(newName, newColor, template ? template.id : 0).then(() => {
             setIsSubmitting(false);
             setIsCreating(false);
             setNewName('');
             setNewColor('#0284c7');
+            setTemplate(null);
         });
     };
 
@@ -86,6 +89,7 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, onSt
                             <input id="fn-new-ws-name" className="fn-input" type="text" value={newName} onChange={(e) => setNewName(e.target.value)}
                                 placeholder={__("e.g. The Smith Family", 'family-notebook')} required autoFocus />
                         </div>
+                        <StartFromTemplate value={template} onChange={(t) => { setTemplate(t); if (t && /^#[0-9a-f]{6}$/i.test(t.color)) setNewColor(t.color); }} />
                         <div className="fn-field">
                             <label className="fn-label" htmlFor="fn-new-ws-color">{__('Theme Color', 'family-notebook')}</label>
                             <input id="fn-new-ws-color" type="color" value={newColor} onChange={(e) => setNewColor(e.target.value)}

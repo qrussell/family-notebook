@@ -330,6 +330,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/privacy.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/workspace-copy.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/calendar-feed.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/changes.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/workspace-templates.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -525,6 +526,13 @@ function famnb_api_create_workspace($request) {
         'user_id'      => $user_id, 
         'app_role'     => 'owner'
     ]);
+
+    // Started from a saved workspace template (includes/workspace-templates.php)?
+    $template_id = absint( $params['template_id'] ?? 0 );
+    if ( $template_id && famnb_can_use_workspace_template( $template_id ) ) {
+        famnb_apply_workspace_template( $template_id, $workspace_id );
+        return rest_ensure_response([ 'id' => $workspace_id, 'name' => $params['name'], 'color' => $params['color'], 'role' => 'owner' ]);
+    }
 
     $starter_id = intval(get_option('famnb_starter_workspace_id', 0));
     
@@ -2006,6 +2014,8 @@ function famnb_export_app_data() {
     ]);
     
     foreach($templates as $t) {
+        // Workspace templates (includes/workspace-templates.php) belong to a person, not a workspace.
+        if ( 'workspace' === famnb_template_kind( $t->ID ) ) continue;
         $data['templates'][] = ['title' => $t->post_title, 'kind' => famnb_template_kind( $t->ID ), 'info' => famnb_template_info( $t->ID ), 'content' => $t->post_content, 'workspace_id' => get_post_meta($t->ID, '_famnb_workspace_id', true)];
     }
 
