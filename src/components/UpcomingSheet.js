@@ -60,7 +60,7 @@ const UpcomingSheet = ({ workspaceId, folders = [], onOpen, onClose }) => {
             {list === null && <p className="fn-search-note">{__('Loading...', 'family-notebook')}</p>}
             {error && <p className="fn-field-error" role="alert">{error}</p>}
             {list !== null && !error && list.length === 0 && (
-                <p className="fn-search-note">{sprintf(__('Nothing in the next %d days. Add a Dates block to a note, or a date in any text, and it shows here.', 'family-notebook'), DAYS)}</p>
+                <p className="fn-search-note">{sprintf(__('Nothing in the next %d days. Add a Dates block to a note, a due date to a checklist item, or a date in any text, and it shows here.', 'family-notebook'), DAYS)}</p>
             )}
             {groups.map(g => (
                 <div key={g.id} className="fn-upcoming-group">
@@ -72,7 +72,7 @@ const UpcomingSheet = ({ workspaceId, folders = [], onOpen, onClose }) => {
                                     <DateBadge date={d.date} />
                                     <span className="fn-org-main">
                                         <span className="fn-org-name">{d.title || d.note_title}</span>
-                                        <span className="fn-org-meta">{[relativeDay(d.date), formatTime(d.time), repeatLabel(d.repeat)].filter(Boolean).join(' · ')}</span>
+                                        <span className="fn-org-meta">{[relativeDay(d.date), formatTime(d.time), repeatLabel(d.repeat), d.mine ? __('For you', 'family-notebook') : (d.who ? sprintf(__('For %s', 'family-notebook'), d.who) : '')].filter(Boolean).join(' · ')}</span>
                                         <span className="fn-org-meta">{[folderName(d.parent_id), d.note_title, d.page_title].filter(Boolean).join(' › ')}</span>
                                     </span>
                                     {d.soon && <span className="fn-soon-pill">{d.in_days === 0 ? __('Today', 'family-notebook') : __('Soon', 'family-notebook')}</span>}
