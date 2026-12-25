@@ -32,8 +32,10 @@ const isIos = () => {
 const isInStandaloneMode = () => ('standalone' in window.navigator) && (window.navigator.standalone);
 
 const App = () => {
-    const [workspaces, setWorkspaces] = useState([]);
-    const [loading, setLoading] = useState(true);
+    // The page carries the workspace list (includes/app-data.php), so the first screen needs no wait.
+    const preloaded = window.famnbPreload && Array.isArray(window.famnbPreload.workspaces) ? window.famnbPreload.workspaces : null;
+    const [workspaces, setWorkspaces] = useState(preloaded || []);
+    const [loading, setLoading] = useState(!preloaded);
     const nav = useNav();
     const activeWorkspace = nav.ws ? (workspaces.find(w => String(w.id) === nav.ws) || null) : null;
     const containerRef = useRef(null);
@@ -43,7 +45,10 @@ const App = () => {
     const [needsIosInstallPrompt, setNeedsIosInstallPrompt] = useState(false);
     const [showOfflineDialog, setShowOfflineDialog] = useState(false);
     // First-run wizard: someone with no workspaces who has not skipped it.
-    const [showWizard, setShowWizard] = useState(false);
+    const [showWizard, setShowWizard] = useState(() => {
+        if (!preloaded || preloaded.length) return false;
+        try { return window.localStorage.getItem(WIZARD_SKIP_KEY) !== '1'; } catch (e) { return true; }
+    });
     // Join code from an invite link (?famnb_join=…): the Join card opens prefilled; nobody joins without a tap.
     const [joinCode, setJoinCode] = useState(joinCodeFromUrl);
 
