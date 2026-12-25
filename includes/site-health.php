@@ -177,6 +177,6 @@ function famnb_handle_test_mail() {
 		// Refused before sending (a plugin on pre_wp_mail), so wp_mail_failed did not run.
 		famnb_remember_mail_failure( new WP_Error( 'famnb_test_mail', __( 'WordPress did not send the test email.', 'family-notebook' ) ) );
 	}
-	wp_safe_redirect( add_query_arg( 'famnb_test_mail', $ok ? 'sent' : 'failed', admin_url( 'admin.php?page=family-notebook' ) ) . '#famnb-health-box' );
+	wp_safe_redirect( add_query_arg( 'famnb_test_mail', $ok ? 'sent' : 'failed', famnb_settings_url( 'overview' ) ) . '#famnb-health-box' );
 	exit;
 }
