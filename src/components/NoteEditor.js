@@ -10,6 +10,7 @@ import { isTextEditing } from './RichTextEditor';
 import PageTabs, { pageTabStyles, pageChipStyles } from './PageTabs';
 import { TemplateGallery, SaveTemplateSheet, pageFromTemplate } from './TemplateGallery';
 import Comments from './Comments';
+import { subscribeChanges } from '../changes';
 import { markPrintPath, clearPrintPath, whenPrintReady, printStyles } from '../print';
 
 // What the server stored after cleaning the HTML; the base for later merges.
@@ -128,10 +129,11 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
         return () => window.removeEventListener('famnb-open-page', onOpenPage);
     }, [noteId]);
 
-    // --- SMART POLLING SYNC ---
-    // Other people's changes are shown quietly while this note is being viewed.
+    // --- LIGHT CHANGE CHECK ---
+    // Other people's changes are shown quietly while this note is being viewed. A small check
+    // every 15 seconds (src/changes.js) says whether this note changed; only then is it downloaded.
     useEffect(() => {
-        if (isEditMode || isMergeMode) return;
+        if (isEditMode || isMergeMode) return undefined;
 
         const fetchUpdates = () => {
             if (document.visibilityState !== 'visible' || pendingSaves.current > 0 || isTextEditing()) return;
@@ -152,14 +154,11 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                 .catch(err => console.error("Sync failed:", err));
         };
 
-        const syncInterval = setInterval(fetchUpdates, 15000); 
-        document.addEventListener("visibilitychange", fetchUpdates);
-
-        return () => {
-            clearInterval(syncInterval);
-            document.removeEventListener("visibilitychange", fetchUpdates);
-        };
-    }, [noteId, isEditMode, isMergeMode]);
+        return subscribeChanges(workspaceId, ({ notes }) => {
+            const mine = notes.find(n => Number(n.id) === Number(noteId));
+            if (mine && mine.version !== lastModRef.current) fetchUpdates();
+        });
+    }, [noteId, workspaceId, isEditMode, isMergeMode]);
 
     // Printing (the Print button, Ctrl+P or the browser's menu) prints only the note.
     useEffect(() => {

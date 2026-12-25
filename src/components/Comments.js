@@ -5,6 +5,7 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState, useEffect, useRef, Fragment } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
+import { subscribeChanges } from '../changes';
 
 const me = () => (window.famnbAppConfig && window.famnbAppConfig.currentUser) || {};
 
@@ -109,6 +110,13 @@ const Comments = ({ noteId, workspaceId, tabs = [], activeTabId, onSelectTab, ca
         return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
     }, []);
     useEffect(() => { if (online) load(); }, [noteId, online]);
+    // New comments from others show up without reopening the note (light change check).
+    const countRef = useRef(null);
+    countRef.current = data && Array.isArray(data.comments) ? data.comments.length : (Array.isArray(data) ? data.length : null);
+    useEffect(() => subscribeChanges(workspaceId, ({ notes }) => {
+        const mine = notes.find(n => Number(n.id) === Number(noteId));
+        if (mine && mine.comments !== countRef.current) load();
+    }), [noteId, workspaceId]);
     useEffect(() => {
         if (!online) return;
         apiFetch({ path: `/family-notebook/v1/workspaces/${workspaceId}/users` })
