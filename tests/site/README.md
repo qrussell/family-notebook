@@ -29,6 +29,8 @@ every merge request and on `main`.
 | `site_health_test.py` | Site Health (1.3.2): the notebook page, email (failures remembered 7 days; Send test email clears or records them; admins only) and late scheduled jobs. Puts everything back. |
 | `i18n_test.py` | Translations and Multisite (1.3.2): the .pot is shipped and up to date (bin/make-pot.sh --check), PHP uses a translation in languages/, network activation is refused, uninstall runs per site. |
 | `i18n_ui.js` | Browser check: with French JSON translations, the main app file and the note editor chunk both show French. |
+| `privacy_test.py` | Download my data and Delete my account (1.3.2): the zip holds the person's data and own files, 5 an hour; the emailed link is single use and stored as a hash; deleting hands shared workspaces on, deletes the rest, keeps notes made elsewhere and removes the name from comments; administrators can't delete themselves here; privacy policy text. |
+| `privacy_ui.js` | Browser check: Your Data from the workspace menu and the phone's Me tab, the download is a zip, Delete my account asks first and emails the link. |
 | `uninstall_test.py` | Deleting the plugin (1.4.0), on a throwaway copy of the site: with *Delete all notebook data too* off (default) workspaces, notes, files and settings stay and only the scheduled jobs stop (one-off comment alerts too); with it on, everything goes. |
 | `install.php`, `setup.php`, `wp-config.php`, `router.php`, `mail-log.php` | Pieces of the site. `mail-log.php` writes emails to `wp-content/mail.log` instead of sending them. |
 

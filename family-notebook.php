@@ -308,6 +308,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/app-page.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/installed-app.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/app-data.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/site-health.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/privacy.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -1624,6 +1625,12 @@ add_shortcode( 'family_notebook_app', 'famnb_render_app_shortcode' );
 function famnb_render_app_shortcode() {
     if ( famnb_in_page_builder() ) {
         return '<div class="famnb-builder-placeholder" style="padding: 32px 20px; border: 2px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; color: #475569; text-align: center; font-family: sans-serif;"><strong style="display: block; font-size: 18px; color: #1e293b; margin-bottom: 6px;">' . esc_html( famnb_app_name() ) . '</strong>' . esc_html__( 'The app shows here when you view the page.', 'family-notebook' ) . '</div>';
+    }
+
+    // A delete-my-account link, or the page after a deletion (includes/privacy.php).
+    $famnb_delete_card = famnb_render_delete_card();
+    if ( '' !== $famnb_delete_card ) {
+        return $famnb_delete_card;
     }
 
     // An invitation link: create an account, sign in, or accept (includes/invite-signup.php).

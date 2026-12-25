@@ -76,6 +76,10 @@ The app's JavaScript in the `build/` folder is compiled from the React source in
 
 == Frequently Asked Questions ==
 
+= Can people download their data or delete their account? =
+
+Yes. Your Data, in the workspace menu, downloads a zip of the person's notebook data and deletes their account after they confirm through an emailed link. Suggested text for your privacy policy is under Settings > Privacy > Policy Guide.
+
 = Can it be translated? =
 
 Yes. The translation template is languages/family-notebook.pot. Put family-notebook-LOCALE.mo, and the JSON files that WP-CLI's `wp i18n make-json` writes for the app's texts, in wp-content/languages/plugins/.

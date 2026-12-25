@@ -100,7 +100,7 @@ function famnb_uninstall_site() {
 	/**
 	 * 4. EMAIL ALERT SETTINGS (the scheduled jobs went in step 0)
 	 */
-	foreach ( array( 'famnb_email_prefs', 'famnb_reminders_sent', 'famnb_digest_sent' ) as $famnb_meta_key ) {
+	foreach ( array( 'famnb_email_prefs', 'famnb_reminders_sent', 'famnb_digest_sent', 'famnb_delete_token' ) as $famnb_meta_key ) {
 		delete_metadata( 'user', 0, $famnb_meta_key, '', true );
 	}
 

@@ -111,6 +111,13 @@ The Install App button only appears on iPhone and iPad when you are not already 
 
 Open a workspace, tap **•••** at the right of the colored bar and choose **📱 Install App**, then confirm. If you don't see the button, use your browser's menu and choose **Install app** or **Add to Home screen**.
 
+### Your data and your account
+
+Open a workspace, tap **•••** and choose **📦 Your Data** (on a phone it is also under **Me**).
+
+- **Download my data** saves a zip file with everything the notebook keeps about you: your profile and email alert settings, the workspaces you belong to, the notes of the workspaces you own, your comments, and the photos and files you uploaded to your own workspaces.
+- **Delete my account** emails you a link. Nothing happens until you open it and press **Delete my account** on the page it opens, within 24 hours. Your workspaces that others use go to the next member, your other workspaces are deleted with their notes and files, notes you added to other people's workspaces stay, and your comments stay without your name. Site administrators delete accounts under **Users** in the WordPress dashboard instead.
+
 ---
 
 ## 4. Workspaces

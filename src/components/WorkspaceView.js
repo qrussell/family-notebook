@@ -14,6 +14,7 @@ const NoteEditor = lazyComponent(() => import(/* webpackChunkName: "note-editor"
 const TemplateGallery = lazyComponent(() => import(/* webpackChunkName: "template-gallery" */ './TemplateGallery').then(m => ({ default: m.TemplateGallery })), null);
 import EmailPrefs from './EmailPrefs';
 import OtherDevices from './OtherDevices';
+import YourData from './YourData';
 import { PhoneTabs, MeSheet, HomeSummary, WorkspaceSwitcher, phoneStyles } from './PhoneShell';
 import { TrashSheet, HistorySheet } from './Trash';
 import { InviteLink } from './Invite';
@@ -105,6 +106,7 @@ const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange }
     const [isUpcomingOpen, setIsUpcomingOpen] = useState(false);
     const [isEmailPrefsOpen, setIsEmailPrefsOpen] = useState(false);
     const [isDevicesOpen, setIsDevicesOpen] = useState(false);
+    const [isYourDataOpen, setIsYourDataOpen] = useState(false);
     const [isTrashOpen, setIsTrashOpen] = useState(false);
     const [historyNote, setHistoryNote] = useState(null);
     const [noteReload, setNoteReload] = useState(0);
@@ -473,6 +475,7 @@ const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange }
         { label: __('Workspace Card', 'family-notebook'), icon: '🪪', onClick: () => { if (nav.folder) toWorkspace(); setCardEditRequest(n => n + 1); }, hidden: !canManageUsers },
         { label: __('Email Alerts', 'family-notebook'), icon: '✉️', onClick: () => setIsEmailPrefsOpen(true), hidden: !(window.famnbAppConfig && window.famnbAppConfig.emailAlerts) },
         { label: __('Signed-in Devices', 'family-notebook'), icon: '🔐', onClick: () => setIsDevicesOpen(true) },
+        { label: __('Your Data', 'family-notebook'), icon: '📦', onClick: () => setIsYourDataOpen(true) },
         { label: __('Edit Workspace', 'family-notebook'), icon: '✏️', onClick: () => setIsEditingWorkspace(true), hidden: !isOwner },
         { label: __('Delete Workspace', 'family-notebook'), icon: '🗑️', onClick: deleteWorkspace, danger: true, hidden: !isOwner },
     ];
@@ -675,11 +678,13 @@ const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange }
 
             {isEmailPrefsOpen && <EmailPrefs onClose={() => setIsEmailPrefsOpen(false)} />}
             {isDevicesOpen && <OtherDevices onClose={() => setIsDevicesOpen(false)} />}
+            {isYourDataOpen && <YourData onClose={() => setIsYourDataOpen(false)} />}
             {isMeOpen && (
                 <MeSheet onClose={() => setIsMeOpen(false)} installPrompt={installPrompt}
                     onInstall={() => { setIsMeOpen(false); handleInstallApp(); }}
                     onEmailAlerts={() => { setIsMeOpen(false); setIsEmailPrefsOpen(true); }}
                     onDevices={() => { setIsMeOpen(false); setIsDevicesOpen(true); }}
+                    onYourData={() => { setIsMeOpen(false); setIsYourDataOpen(true); }}
                     onAllWorkspaces={() => { setIsMeOpen(false); navigate({}); }} />
             )}
 
