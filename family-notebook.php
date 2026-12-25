@@ -1643,7 +1643,7 @@ function famnb_render_app_shortcode() {
     if ( ! is_user_logged_in() ) {
         ob_start();
         ?>
-        <div style="max-width: 400px; margin: 40px auto; padding: 30px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); font-family: sans-serif;">
+        <div class="fn-login-card" style="max-width: 400px; margin: 40px auto; padding: 30px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); font-family: sans-serif;">
             <h2 style="text-align: center; color: #1e293b; margin-top: 0; margin-bottom: 25px;"><?php echo esc_html( famnb_app_name() ); ?></h2>
             <?php
             // "Forgot Password?" and the reset link open in this card (includes/sign-in.php).
@@ -1654,7 +1654,7 @@ function famnb_render_app_shortcode() {
             }
             if ( shortcode_exists( 'nextend_social_login' ) ) {
                 echo '<div style="display: flex; justify-content: center; margin-bottom: 25px;">' . do_shortcode( '[nextend_social_login provider="google"]' ) . '</div>';
-                echo '<div style="display: flex; align-items: center; text-align: center; color: #94a3b8; font-size: 14px; margin-bottom: 20px;">
+                echo '<div style="display: flex; align-items: center; text-align: center; color: #64748b; font-size: 14px; margin-bottom: 20px;">
                         <div style="flex: 1; border-bottom: 1px solid #e2e8f0;"></div>
                         <span style="padding: 0 10px;">' . esc_html__('or login with email', 'family-notebook') . '</span>
                         <div style="flex: 1; border-bottom: 1px solid #e2e8f0;"></div>
@@ -1686,7 +1686,7 @@ function famnb_render_app_shortcode() {
                     <label style="font-size: 14px; color: #475569; cursor: pointer;">
                         <input name="rememberme" type="checkbox" id="rememberme" value="forever" style="margin-right: 5px;" /> <?php esc_html_e('Remember Me', 'family-notebook'); ?>
                     </label>
-                    <a href="<?php echo esc_url( add_query_arg( 'famnb_lost', '1', get_permalink() ) ); ?>" style="font-size: 14px; color: #0284c7; text-decoration: none;"><?php esc_html_e('Forgot Password?', 'family-notebook'); ?></a>
+                    <a href="<?php echo esc_url( add_query_arg( 'famnb_lost', '1', get_permalink() ) ); ?>" style="font-size: 14px; color: #0369a1; text-decoration: none;"><?php esc_html_e('Forgot Password?', 'family-notebook'); ?></a>
                 </p>
                 <p style="margin: 0;">
                     <input type="submit" name="wp-submit" id="wp-submit" value="<?php esc_attr_e('Log In', 'family-notebook'); ?>" style="width: 100%; background-color: #0f172a; color: white; border: none; padding: 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 16px;" />
@@ -2141,7 +2141,7 @@ function famnb_template_column_content($column, $post_id) {
     if ($column === 'workspace_scope') {
         $ws_id = get_post_meta($post_id, '_famnb_workspace_id', true);
         if (!$ws_id || $ws_id == 0) {
-            echo '<span style="color:#0284c7; font-weight:bold;">🌎 ' . esc_html__('Global', 'family-notebook') . '</span>';
+            echo '<span style="color:#0369a1; font-weight:bold;">🌎 ' . esc_html__('Global', 'family-notebook') . '</span>';
         } else {
             global $wpdb;
             $name = $wpdb->get_var($wpdb->prepare("SELECT workspace_name FROM {$wpdb->prefix}famnb_workspaces WHERE id = %d", $ws_id));

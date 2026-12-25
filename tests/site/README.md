@@ -33,6 +33,7 @@ every merge request and on `main`.
 | `privacy_ui.js` | Browser check: Your Data from the workspace menu and the phone's Me tab, the download is a zip, Delete my account asks first and emails the link. |
 | `workspace_copy_test.py` | Duplicate a workspace (1.3.2): owners and organizers only; folders, notes, templates, photos, card and colour copied; Start fresh unticks and clears due dates; people copied only when asked; note links and meal plan recipes point at the copies; no comments or trash. |
 | `workspace_copy_ui.js` | Browser check: Duplicate Workspace in the owner's menu (not a user's), the sheet's defaults, and the copy opens. |
+| `a11y_ui.js` | axe-core (WCAG 2.1 A and AA) on 15 screens: sign-in and forgot-password cards, workspace list and home, workspace menu, Email Alerts, Your Data, Trash and Duplicate sheets, a note with its blocks, Edit Layout, Add Block, and the phone home, Me sheet and note. Fails on serious or critical issues. |
 | `uninstall_test.py` | Deleting the plugin (1.4.0), on a throwaway copy of the site: with *Delete all notebook data too* off (default) workspaces, notes, files and settings stay and only the scheduled jobs stop (one-off comment alerts too); with it on, everything goes. |
 | `install.php`, `setup.php`, `wp-config.php`, `router.php`, `mail-log.php` | Pieces of the site. `mail-log.php` writes emails to `wp-content/mail.log` instead of sending them. |
 
