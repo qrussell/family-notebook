@@ -44,8 +44,8 @@ Use `X.Y.Z-beta.N` or `X.Y.Z-rc.N` in every version place, give it its own CHANG
 
 Family Notebook is published in two ways from the same code:
 
-- **GitHub and GitLab releases** (`dist/family-notebook.zip`): include `includes/github-updater.php`, so those sites update from GitHub Releases.
-- **WordPress.org** (`dist/wporg/family-notebook.zip`, built by `bin/build-zip.sh --wporg`, also a CI job artifact): the same files without the GitHub updater and `readme.md`. WordPress.org does not allow plugins to update from anywhere else.
+- **GitHub and GitLab releases** (`dist/family-notebook.zip`): include the Cielo License SDK (`cielo-license/`) and `cielo-license.json`, so those sites get updates from GitHub Releases through Cielo Cloud's license store. The zip must be the **first asset** of a public GitHub release, and the `family-notebook` product must exist on the store before a release goes out.
+- **WordPress.org** (`dist/wporg/family-notebook.zip`, built by `bin/build-zip.sh --wporg`, also a CI job artifact): the same files without the license SDK, `cielo-license.json`, the `Update URI:` header, the store text in `readme.txt`, and `readme.md`. WordPress.org does not allow plugins to update from anywhere else.
 
 Keep `readme.txt` within the directory rules: `Tested up to` is the latest major WordPress version tested (for example `7.1`), `Stable tag` equals `Version:`, short description under 150 characters, at most 5 tags, and the **External services** section lists every outside request the plugin makes.
 

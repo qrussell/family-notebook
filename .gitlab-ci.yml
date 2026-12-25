@@ -26,7 +26,7 @@ build:
     paths:
       - .npm/
   before_script:
-    - apt-get update -qq && apt-get install -y -qq zip > /dev/null
+    - apt-get update -qq && apt-get install -y -qq zip unzip > /dev/null
     - npm config set cache .npm
   script:
     - RELEASE_TAG="${CI_COMMIT_TAG:-}" bin/build-zip.sh
@@ -34,6 +34,7 @@ build:
     - git ls-files build | sort > /tmp/committed.txt; ls -1 build | sed 's|^|build/|' | sort > /tmp/built.txt
     - diff /tmp/committed.txt /tmp/built.txt || { echo "build/ is out of date. Run npm run build and commit build/, new and deleted chunk files too." >&2; exit 1; }
     - bin/build-zip.sh --no-npm --wporg   # dist/wporg/family-notebook.zip, for WordPress.org (job artifact only)
+    - bin/check-license-json.sh --github dist/family-notebook.zip --wporg dist/wporg/family-notebook.zip   # license SDK + file in the GitHub zip, none of it in the WordPress.org zip
     - |
       if [ -n "${CI_COMMIT_TAG:-}" ]; then
         curl --fail --show-error --silent \
@@ -141,6 +142,27 @@ theme-compat:
     paths:
       - theme-reports/
     expire_in: 14 days
+
+# Cielo License integration: the license server's conformance test kit, at the
+# SDK version this plugin ships (1.2.6 = server v1.4.9 and v1.4.10). check-files.php reads the
+# plugin folder; play-store.php runs it on a throwaway WordPress against a pretend
+# store (no request leaves the job) and ends by running uninstall.php.
+license-kit:
+  stage: test
+  image: node:22-bookworm
+  needs: []
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables:
+    CIELO_KIT_TAG: "v1.4.10"
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq php-cli php-sqlite3 php-gd php-zip php-xml php-mbstring php-curl php-intl unzip zip git curl > /dev/null
+  script:
+    - git -c advice.detachedHead=false clone -q --depth 1 --branch "$CIELO_KIT_TAG" https://github.com/qrussell/cielo-license-server.git /tmp/cielo
+    - tests/site/setup-site.sh
+    - php /tmp/cielo/test-kit/check-files.php /tmp/famnb-site/site/wp-content/plugins/family-notebook
+    - php /tmp/cielo/test-kit/play-store.php --wp=/tmp/famnb-site/site --plugin=family-notebook --test-site
 
 release:
   stage: release

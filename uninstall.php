@@ -12,6 +12,13 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
+// Frees this site's license on Cielo Cloud's license store and removes the saved
+// license. Only in the GitHub/GitLab builds; the WordPress.org build has no SDK.
+if ( file_exists( __DIR__ . '/cielo-license/cielo-license.php' ) ) {
+	require_once __DIR__ . '/cielo-license/cielo-license.php';
+	cielo_license_uninstall( 'family-notebook' );
+}
+
 /**
  * Multisite: each site has its own notebook (tables with the site's prefix, options), so the
  * steps below run for every site of the network.

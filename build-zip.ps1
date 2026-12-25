@@ -19,6 +19,8 @@ Copy-Item -Path ".\uninstall.php" -Destination $PluginFolder
 Copy-Item -Path ".\readme.txt" -Destination $PluginFolder
 Copy-Item -Path ".\LICENSE" -Destination $PluginFolder
 Copy-Item -Path ".\starter-kit.json" -Destination $PluginFolder
+Copy-Item -Path ".\cielo-license.json" -Destination $PluginFolder
+Copy-Item -Path ".\cielo-license" -Destination $PluginFolder -Recurse
 Copy-Item -Path ".\readme.md" -Destination $PluginFolder -ErrorAction SilentlyContinue
 Copy-Item -Path ".\build" -Destination $PluginFolder -Recurse
 Copy-Item -Path ".\assets" -Destination $PluginFolder -Recurse -ErrorAction SilentlyContinue
