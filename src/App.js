@@ -129,11 +129,11 @@ const App = () => {
         return () => { window.removeEventListener('resize', update); window.removeEventListener('scroll', onScroll); window.clearTimeout(settle); if (frame) window.cancelAnimationFrame(frame); };
     }, []);
 
-    const handleCreateWorkspace = (name, color) => {
+    const handleCreateWorkspace = (name, color, templateId = 0) => {
         return apiFetch({
             path: '/family-notebook/v1/workspaces/create',
             method: 'POST',
-            data: { name: name, color: color }
+            data: { name: name, color: color, template_id: templateId }
         }).then((newWorkspace) => {
             setWorkspaces([...workspaces, newWorkspace]);
         }).catch((error) => {

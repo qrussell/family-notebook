@@ -707,7 +707,8 @@ function famnb_clean_template_info( $params ) {
 /** note, page or snippet. Templates saved before kinds existed are note templates. */
 function famnb_template_kind( $template_id ) {
 	$kind = get_post_meta( $template_id, '_famnb_template_kind', true );
-	return in_array( $kind, array( 'page', 'snippet' ), true ) ? $kind : 'note';
+	// "workspace": a whole workspace saved as a template (includes/workspace-templates.php).
+	return in_array( $kind, array( 'page', 'snippet', 'workspace' ), true ) ? $kind : 'note';
 }
 
 /** A text template as stored JSON (see famnb_encode_note_content for the flags). */

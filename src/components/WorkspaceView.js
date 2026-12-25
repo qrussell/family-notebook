@@ -17,6 +17,7 @@ import EmailPrefs from './EmailPrefs';
 import OtherDevices from './OtherDevices';
 import YourData from './YourData';
 import DuplicateWorkspace from './DuplicateWorkspace';
+import { SaveWorkspaceTemplate } from './WorkspaceTemplates';
 import { PhoneTabs, MeSheet, HomeSummary, WorkspaceSwitcher, phoneStyles } from './PhoneShell';
 import { TrashSheet, HistorySheet } from './Trash';
 import { InviteLink } from './Invite';
@@ -103,6 +104,7 @@ const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange, 
     const [isDevicesOpen, setIsDevicesOpen] = useState(false);
     const [isYourDataOpen, setIsYourDataOpen] = useState(false);
     const [isDuplicating, setIsDuplicating] = useState(false);
+    const [isSavingTemplate, setIsSavingTemplate] = useState(false);
     const [isTrashOpen, setIsTrashOpen] = useState(false);
     const [historyNote, setHistoryNote] = useState(null);
     const [noteReload, setNoteReload] = useState(0);
@@ -491,6 +493,7 @@ const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange, 
         { label: __('Your Data', 'family-notebook'), icon: '📦', onClick: () => setIsYourDataOpen(true) },
         { label: __('Edit Workspace', 'family-notebook'), icon: '✏️', onClick: () => setIsEditingWorkspace(true), hidden: !isOwner },
         { label: __('Duplicate Workspace', 'family-notebook'), icon: '📋', onClick: () => setIsDuplicating(true), hidden: !canManageUsers || !onDuplicated },
+        { label: __('Save as Template', 'family-notebook'), icon: '🧩', onClick: () => setIsSavingTemplate(true), hidden: !canManageUsers },
         { label: __('Delete Workspace', 'family-notebook'), icon: '🗑️', onClick: deleteWorkspace, danger: true, hidden: !isOwner },
     ];
 
@@ -693,6 +696,7 @@ const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange, 
             {isEmailPrefsOpen && <EmailPrefs onClose={() => setIsEmailPrefsOpen(false)} />}
             {isDevicesOpen && <OtherDevices onClose={() => setIsDevicesOpen(false)} />}
             {isYourDataOpen && <YourData onClose={() => setIsYourDataOpen(false)} />}
+            {isSavingTemplate && <SaveWorkspaceTemplate workspace={workspace} onClose={() => setIsSavingTemplate(false)} />}
             {isDuplicating && <DuplicateWorkspace workspace={workspace} onClose={() => setIsDuplicating(false)} onDone={(ws) => { setIsDuplicating(false); onDuplicated(ws); }} />}
             {isMeOpen && (
                 <MeSheet onClose={() => setIsMeOpen(false)} installPrompt={installPrompt}
