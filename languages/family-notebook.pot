@@ -9,17 +9,17 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T05:40:40+00:00\n"
+"POT-Creation-Date: 2026-12-25T14:33:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: family-notebook\n"
 
 #. Plugin Name of the plugin
 #: family-notebook.php
-#: family-notebook.php:1100
-#: family-notebook.php:1145
-#: family-notebook.php:1166
-#: family-notebook.php:1455
+#: family-notebook.php:1102
+#: family-notebook.php:1147
+#: family-notebook.php:1168
+#: family-notebook.php:1457
 #: includes/email-alerts.php:118
 #: includes/site-health.php:40
 #: build/index.js:20
@@ -89,315 +89,315 @@ msgid "Templates"
 msgstr ""
 
 #: family-notebook.php:308
-#: family-notebook.php:602
-#: family-notebook.php:917
-#: family-notebook.php:1626
-#: family-notebook.php:1981
-#: family-notebook.php:2047
+#: family-notebook.php:604
+#: family-notebook.php:919
+#: family-notebook.php:1628
+#: family-notebook.php:1983
+#: family-notebook.php:2049
 msgid "Unauthorized"
 msgstr ""
 
-#: family-notebook.php:511
+#: family-notebook.php:513
 #: includes/workspace-copy.php:52
 msgid "Give the workspace a name."
 msgstr ""
 
-#: family-notebook.php:583
+#: family-notebook.php:585
 msgid "You do not have permission to remove users."
 msgstr ""
 
-#: family-notebook.php:587
-#: family-notebook.php:1047
+#: family-notebook.php:589
+#: family-notebook.php:1049
 msgid "That user is not a member of this workspace."
 msgstr ""
 
-#: family-notebook.php:590
+#: family-notebook.php:592
 msgid "Only an owner can remove an owner."
 msgstr ""
 
-#: family-notebook.php:593
-#: family-notebook.php:1053
+#: family-notebook.php:595
+#: family-notebook.php:1055
 msgid "A workspace must keep at least one owner."
 msgstr ""
 
-#: family-notebook.php:614
-#: family-notebook.php:690
-#: family-notebook.php:716
+#: family-notebook.php:616
+#: family-notebook.php:692
+#: family-notebook.php:718
 msgid "Invalid folder."
 msgstr ""
 
-#: family-notebook.php:669
+#: family-notebook.php:671
 msgid "Another user has updated this note since you opened it."
 msgstr ""
 
-#: family-notebook.php:700
+#: family-notebook.php:702
 msgid "Success"
 msgstr ""
 
-#: family-notebook.php:719
+#: family-notebook.php:721
 msgid "Note not found"
 msgstr ""
 
-#: family-notebook.php:722
-#: family-notebook.php:735
+#: family-notebook.php:724
+#: family-notebook.php:737
 #: build/note-editor.ce980506.js:1
 msgid "(Copy)"
 msgstr ""
 
-#: family-notebook.php:815
+#: family-notebook.php:817
 msgid "A text template needs a name and some text."
 msgstr ""
 
-#: family-notebook.php:824
-#: family-notebook.php:867
+#: family-notebook.php:826
+#: family-notebook.php:869
 msgid "Template saved."
 msgstr ""
 
-#: family-notebook.php:827
+#: family-notebook.php:829
 msgid "A template needs a name."
 msgstr ""
 
-#: family-notebook.php:831
+#: family-notebook.php:833
 msgid "A page template needs a page."
 msgstr ""
 
-#: family-notebook.php:874
+#: family-notebook.php:876
 msgid "Template not found."
 msgstr ""
 
-#: family-notebook.php:900
+#: family-notebook.php:902
 msgid "Invalid template file."
 msgstr ""
 
-#: family-notebook.php:902
 #: family-notebook.php:904
+#: family-notebook.php:906
 msgid "(Imported)"
 msgstr ""
 
-#: family-notebook.php:948
+#: family-notebook.php:950
 msgid "Only owners and organizers can invite people."
 msgstr ""
 
-#: family-notebook.php:952
-#: family-notebook.php:1037
+#: family-notebook.php:954
+#: family-notebook.php:1039
 msgid "Invalid role"
 msgstr ""
 
-#: family-notebook.php:953
+#: family-notebook.php:955
 msgid "Only an owner can add another owner."
 msgstr ""
 
-#: family-notebook.php:956
+#: family-notebook.php:958
 msgid "Please enter a valid email address."
 msgstr ""
 
-#: family-notebook.php:960
+#: family-notebook.php:962
 #: includes/workspace-copy.php:45
 msgid "Workspace not found."
 msgstr ""
 
 #. translators: %s: workspace name
-#: family-notebook.php:973
+#: family-notebook.php:975
 #, php-format
 msgid "Someone has invited you to join the workspace %s."
 msgstr ""
 
-#: family-notebook.php:977
+#: family-notebook.php:979
 msgid "You've been invited to Family Notebook!"
 msgstr ""
 
-#: family-notebook.php:979
+#: family-notebook.php:981
 msgid "To accept this invitation, create your free account with the link below:"
 msgstr ""
 
-#: family-notebook.php:980
+#: family-notebook.php:982
 msgid "Create Account & Join"
 msgstr ""
 
 #. translators: %d: number of days
-#: family-notebook.php:981
+#: family-notebook.php:983
 #, php-format
 msgid "This link works once and expires in %d days. If you weren't expecting it, you can ignore this email."
 msgstr ""
 
 #. translators: %d: number of days
-#: family-notebook.php:982
+#: family-notebook.php:984
 msgid "Best regards,"
 msgstr ""
 
 #. translators: %d: number of days
-#: family-notebook.php:982
+#: family-notebook.php:984
 msgid "The Family Notebook Team"
 msgstr ""
 
 #. translators: %s: workspace name
-#: family-notebook.php:987
+#: family-notebook.php:989
 #, php-format
 msgid "Invitation: Join %s"
 msgstr ""
 
 #. translators: %s: the person's display name
 #. translators: %s: person's name
-#: family-notebook.php:1006
+#: family-notebook.php:1008
 #: includes/privacy.php:207
 #, php-format
 msgid "Hi %s,"
 msgstr ""
 
 #. translators: %s: workspace name
-#: family-notebook.php:1008
+#: family-notebook.php:1010
 #, php-format
 msgid "You have been granted access to the workspace %s."
 msgstr ""
 
-#: family-notebook.php:1012
+#: family-notebook.php:1014
 msgid "You've been added to a new workspace!"
 msgstr ""
 
-#: family-notebook.php:1015
+#: family-notebook.php:1017
 msgid "Access Your Workspace"
 msgstr ""
 
 #. translators: %s: workspace name
-#: family-notebook.php:1020
+#: family-notebook.php:1022
 #, php-format
 msgid "Update: Access granted to %s"
 msgstr ""
 
-#: family-notebook.php:1043
+#: family-notebook.php:1045
 msgid "You do not have permission to change roles."
 msgstr ""
 
-#: family-notebook.php:1050
+#: family-notebook.php:1052
 msgid "Only an owner can change owner access."
 msgstr ""
 
-#: family-notebook.php:1072
+#: family-notebook.php:1074
 msgid "Only owners can edit workspaces."
 msgstr ""
 
-#: family-notebook.php:1090
+#: family-notebook.php:1092
 msgid "Only owners can delete workspaces."
 msgstr ""
 
-#: family-notebook.php:1100
+#: family-notebook.php:1102
 msgid "Family Notebook Settings"
 msgstr ""
 
-#: family-notebook.php:1112
+#: family-notebook.php:1114
 msgid "Choose app icon"
 msgstr ""
 
-#: family-notebook.php:1113
+#: family-notebook.php:1115
 msgid "Use this icon"
 msgstr ""
 
-#: family-notebook.php:1147
+#: family-notebook.php:1149
 msgid "Settings sections"
 msgstr ""
 
-#: family-notebook.php:1164
+#: family-notebook.php:1166
 msgid "App Name"
 msgstr ""
 
-#: family-notebook.php:1167
+#: family-notebook.php:1169
 msgid "Shown at the top of the notebook, in the browser tab and under the icon when someone installs the app. Leave empty for \"Family Notebook\". A short name fits best on a phone home screen."
 msgstr ""
 
-#: family-notebook.php:1171
+#: family-notebook.php:1173
 msgid "App Icon"
 msgstr ""
 
-#: family-notebook.php:1177
+#: family-notebook.php:1179
 msgid "Choose from Media Library"
 msgstr ""
 
-#: family-notebook.php:1178
+#: family-notebook.php:1180
 msgid "Use the default icon"
 msgstr ""
 
-#: family-notebook.php:1180
+#: family-notebook.php:1182
 msgid "Shown next to the app name, in the browser tab and on the home screen when someone installs the app. Use a square PNG or JPG, at least 512 by 512 pixels. People who already installed the app may need to reinstall it to see a new icon."
 msgstr ""
 
-#: family-notebook.php:1184
+#: family-notebook.php:1186
 msgid "App Login URL"
 msgstr ""
 
 #. translators: %s: the [family_notebook_app] shortcode
-#: family-notebook.php:1189
+#: family-notebook.php:1191
 #, php-format
 msgid "The address of the page with the %s shortcode. Sign-in links, invitations and emails point here. The Notebook page box on the Overview tab fills it in for you."
 msgstr ""
 
-#: family-notebook.php:1193
+#: family-notebook.php:1195
 msgid "Starter Kit Workspace"
 msgstr ""
 
-#: family-notebook.php:1196
+#: family-notebook.php:1198
 msgid "-- None (Start Empty) --"
 msgstr ""
 
-#: family-notebook.php:1203
+#: family-notebook.php:1205
 msgid "Select a master workspace. Whenever a new workspace is created, it will automatically clone all folders and notes from this workspace as a starter kit."
 msgstr ""
 
-#: family-notebook.php:1207
+#: family-notebook.php:1209
 msgid "WordPress Toolbar"
 msgstr ""
 
-#: family-notebook.php:1210
+#: family-notebook.php:1212
 msgid "WordPress toolbar on the notebook page"
 msgstr ""
 
-#: family-notebook.php:1223
+#: family-notebook.php:1225
 msgid "How the WordPress toolbar behaves on the notebook page for each role. Subscribers and other roles never see it there. The rest of your site is not affected."
 msgstr ""
 
-#: family-notebook.php:1227
+#: family-notebook.php:1229
 msgid "Offline Use"
 msgstr ""
 
-#: family-notebook.php:1231
+#: family-notebook.php:1233
 msgid "Let people use the app without a connection"
 msgstr ""
 
-#: family-notebook.php:1233
+#: family-notebook.php:1235
 msgid "Each person can then turn on offline use per device. The app and their notebooks are stored on that device, so it opens quickly on a weak signal and keeps working with none. Edits made offline sync when the connection returns, combined with any changes made meanwhile. The local copy is deleted when they log out or turn it off. Turning this setting off removes the local copy from each device the next time the app opens."
 msgstr ""
 
-#: family-notebook.php:1237
+#: family-notebook.php:1239
 msgid "Offline Notice"
 msgstr ""
 
-#: family-notebook.php:1240
+#: family-notebook.php:1242
 msgid "Shown before someone turns on offline use, telling them their data will be stored locally on the device. Leave empty for the default text shown above."
 msgstr ""
 
-#: family-notebook.php:1248
+#: family-notebook.php:1250
 msgid "Blocks"
 msgstr ""
 
-#: family-notebook.php:1251
+#: family-notebook.php:1253
 msgid "Blocks people can add to notes"
 msgstr ""
 
-#: family-notebook.php:1253
+#: family-notebook.php:1255
 #: build/block-table.677925d8.js:1
 #: build/note-editor.ce980506.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Text"
 msgstr ""
 
-#: family-notebook.php:1253
+#: family-notebook.php:1255
 msgid "(always on)"
 msgstr ""
 
-#: family-notebook.php:1268
+#: family-notebook.php:1270
 msgid "Untick a block to take it out of the Add Block menu and the template gallery. Blocks of that type already in notes are kept and still work."
 msgstr ""
 
-#: family-notebook.php:1272
+#: family-notebook.php:1274
 #: includes/blocks.php:846
 #: includes/blocks.php:847
 #: build/note-editor.ce980506.js:1
@@ -405,196 +405,196 @@ msgstr ""
 msgid "Photos and Files"
 msgstr ""
 
-#: family-notebook.php:1274
+#: family-notebook.php:1276
 msgid "Storage per workspace (MB):"
 msgstr ""
 
-#: family-notebook.php:1276
+#: family-notebook.php:1278
 msgid "Largest file (MB):"
 msgstr ""
 
-#: family-notebook.php:1278
+#: family-notebook.php:1280
 msgid "Photos are shrunk on the person's device before upload. Files are stored in a private folder in uploads, never in the Media Library, and are shown only to members of their workspace. Use 0 for no storage limit. Files that no note uses any more are deleted after 30 days."
 msgstr ""
 
-#: family-notebook.php:1282
+#: family-notebook.php:1284
 #: build/index.js:1
 #: build/index.js:14
 #: build/index.js:17
 msgid "Email Alerts"
 msgstr ""
 
-#: family-notebook.php:1287
+#: family-notebook.php:1289
 msgid "Send email alerts to members"
 msgstr ""
 
-#: family-notebook.php:1289
+#: family-notebook.php:1291
 msgid "Mentions, comments on notes they take part in, date reminders and an optional weekly digest. Each person chooses which ones they get in the app (workspace menu, Email Alerts). Emails are sent by this site with wp_mail(); if your site cannot send email, install an SMTP plugin."
 msgstr ""
 
-#: family-notebook.php:1297
+#: family-notebook.php:1299
 msgid "When the plugin is deleted"
 msgstr ""
 
-#: family-notebook.php:1301
+#: family-notebook.php:1303
 msgid "Delete all notebook data too"
 msgstr ""
 
-#: family-notebook.php:1302
+#: family-notebook.php:1304
 msgid "Off (recommended): deleting the plugin keeps every workspace, note, photo, file and setting, so installing it again brings everything back. On: deleting the plugin removes all of it for good. People keep their WordPress accounts either way. Export a backup first if you might want it later."
 msgstr ""
 
-#: family-notebook.php:1313
+#: family-notebook.php:1315
 msgid "Data Management & Backups"
 msgstr ""
 
 #. translators: %s: a note about other migration plugins
-#: family-notebook.php:1316
+#: family-notebook.php:1318
 #, php-format
 msgid "Use these tools to backup your Family Notebook data or migrate it to a completely different WordPress website. %s"
 msgstr ""
 
 #. translators: %s: a note about other migration plugins
-#: family-notebook.php:1316
+#: family-notebook.php:1318
 msgid "Note: Standard WordPress migration plugins (like UpdraftPlus) will already include this data automatically."
 msgstr ""
 
-#: family-notebook.php:1319
+#: family-notebook.php:1321
 msgid "Success!"
 msgstr ""
 
-#: family-notebook.php:1319
+#: family-notebook.php:1321
 msgid "App data imported. People whose email has an account on this site keep their places; workspaces without an owner from the backup are yours."
 msgstr ""
 
-#: family-notebook.php:1324
+#: family-notebook.php:1326
 msgid "Export Backup"
 msgstr ""
 
-#: family-notebook.php:1330
+#: family-notebook.php:1332
 msgid "Select Workspaces to Export:"
 msgstr ""
 
-#: family-notebook.php:1334
+#: family-notebook.php:1336
 msgid "Select All"
 msgstr ""
 
-#: family-notebook.php:1347
+#: family-notebook.php:1349
 msgid "Include photos and files"
 msgstr ""
 
-#: family-notebook.php:1348
+#: family-notebook.php:1350
 msgid "Include settings (app name and icon, blocks, offline, email alerts, storage)"
 msgstr ""
 
-#: family-notebook.php:1351
+#: family-notebook.php:1353
 msgid "Download Backup (.json)"
 msgstr ""
 
-#: family-notebook.php:1353
+#: family-notebook.php:1355
 msgid "Downloads a backup of the selected workspaces: folders, notes, templates, comments and workspace cards, and (if ticked) private photos and files and the notebook settings. With photos and files the backup can be large. It holds your family's notes: keep it somewhere safe."
 msgstr ""
 
-#: family-notebook.php:1358
+#: family-notebook.php:1360
 msgid "Import Data"
 msgstr ""
 
-#: family-notebook.php:1360
+#: family-notebook.php:1362
 msgid "WARNING: Are you sure you want to import this data? It will add new workspaces to your database."
 msgstr ""
 
-#: family-notebook.php:1365
+#: family-notebook.php:1367
 msgid "Also restore the settings in the backup (replaces this site's app name, icon, blocks, offline, email and storage settings)"
 msgstr ""
 
-#: family-notebook.php:1366
+#: family-notebook.php:1368
 msgid "Upload & Import"
 msgstr ""
 
 #. translators: %s: the word "Important:" in bold
-#: family-notebook.php:1369
+#: family-notebook.php:1371
 #, php-format
 msgid "Select a .json file previously generated by the Export tool. %s User accounts are not part of the backup. Members whose email already has an account on this site get their places back; invite the others again. Workspaces whose owner has no account here are given to you."
 msgstr ""
 
 #. translators: %s: the word "Important:" in bold
-#: family-notebook.php:1369
+#: family-notebook.php:1371
 msgid "Important:"
 msgstr ""
 
-#: family-notebook.php:1379
+#: family-notebook.php:1381
 msgid "The workspace has its new owner."
 msgstr ""
 
-#: family-notebook.php:1381
+#: family-notebook.php:1383
 msgid "Emergency Workspace Reassignment"
 msgstr ""
 
-#: family-notebook.php:1382
+#: family-notebook.php:1384
 msgid "If an owner is deleted from your WordPress site, use this tool to assign a workspace to a new user account."
 msgstr ""
 
-#: family-notebook.php:1389
+#: family-notebook.php:1391
 msgid "Select Workspace"
 msgstr ""
 
-#: family-notebook.php:1399
+#: family-notebook.php:1401
 msgid "New Owner Email"
 msgstr ""
 
-#: family-notebook.php:1405
+#: family-notebook.php:1407
 msgid "Assign New Owner"
 msgstr ""
 
-#: family-notebook.php:1461
+#: family-notebook.php:1463
 msgid "Notebook"
 msgstr ""
 
-#: family-notebook.php:1568
+#: family-notebook.php:1570
 #: build/index.js:1
 msgid "Your notebooks will be stored locally on this device so they open quickly and keep working without a connection. Changes you make offline sync when you are back online. Only turn this on for a device you trust."
 msgstr ""
 
-#: family-notebook.php:1634
+#: family-notebook.php:1636
 msgid "User not found with that email."
 msgstr ""
 
-#: family-notebook.php:1665
+#: family-notebook.php:1667
 msgid "The app shows here when you view the page."
 msgstr ""
 
-#: family-notebook.php:1696
+#: family-notebook.php:1698
 msgid "or login with email"
 msgstr ""
 
-#: family-notebook.php:1706
+#: family-notebook.php:1708
 msgid "That email or password is not right. Please try again, or use Forgot Password."
 msgstr ""
 
-#: family-notebook.php:1711
+#: family-notebook.php:1713
 #: includes/invite-signup.php:216
 msgid "Email or Username"
 msgstr ""
 
-#: family-notebook.php:1715
+#: family-notebook.php:1717
 #: includes/invite-signup.php:217
 msgid "Password"
 msgstr ""
 
-#: family-notebook.php:1724
+#: family-notebook.php:1726
 msgid "Remember Me"
 msgstr ""
 
-#: family-notebook.php:1726
+#: family-notebook.php:1728
 #: includes/invite-signup.php:222
 msgid "Forgot Password?"
 msgstr ""
 
-#: family-notebook.php:1729
+#: family-notebook.php:1731
 msgid "Log In"
 msgstr ""
 
-#: family-notebook.php:1751
+#: family-notebook.php:1753
 #: build/index.js:1
 #: build/index.js:2
 #: build/note-editor.ce980506.js:1
@@ -602,69 +602,69 @@ msgstr ""
 msgid "Loading..."
 msgstr ""
 
-#: family-notebook.php:1774
+#: family-notebook.php:1776
 msgid "Family Notebook keeps one notebook per site. Activate it on each site that needs it (Sites > the site > Plugins), not for the whole network."
 msgstr ""
 
-#: family-notebook.php:1775
+#: family-notebook.php:1777
 msgid "Activate per site"
 msgstr ""
 
-#: family-notebook.php:1988
+#: family-notebook.php:1990
 msgid "Please select at least one workspace to export."
 msgstr ""
 
-#: family-notebook.php:2052
+#: family-notebook.php:2054
 msgid "No file uploaded."
 msgstr ""
 
-#: family-notebook.php:2056
+#: family-notebook.php:2058
 msgid "Invalid Backup File."
 msgstr ""
 
-#: family-notebook.php:2136
+#: family-notebook.php:2138
 msgid "Template Scope"
 msgstr ""
 
-#: family-notebook.php:2147
+#: family-notebook.php:2149
 msgid "Assign to Workspace:"
 msgstr ""
 
-#: family-notebook.php:2149
+#: family-notebook.php:2151
 msgid "Global (All Workspaces)"
 msgstr ""
 
-#: family-notebook.php:2155
+#: family-notebook.php:2157
 msgid "Global templates are available to everyone. Workspace templates are only visible inside the selected family/group."
 msgstr ""
 
-#: family-notebook.php:2172
+#: family-notebook.php:2174
 msgid "Workspace Scope"
 msgstr ""
 
-#: family-notebook.php:2181
+#: family-notebook.php:2183
 msgid "Global"
 msgstr ""
 
-#: family-notebook.php:2185
+#: family-notebook.php:2187
 msgid "Unknown Workspace"
 msgstr ""
 
-#: family-notebook.php:2203
+#: family-notebook.php:2205
 msgid "Please enter a valid http or https URL."
 msgstr ""
 
-#: family-notebook.php:2214
+#: family-notebook.php:2216
 msgid "Could not reach that page."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: family-notebook.php:2219
+#: family-notebook.php:2221
 #, php-format
 msgid "The page returned an error (HTTP %d)."
 msgstr ""
 
-#: family-notebook.php:2236
+#: family-notebook.php:2238
 msgid "Imported Recipe"
 msgstr ""
 
@@ -926,6 +926,25 @@ msgstr ""
 #: build/note-editor.ce980506.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Files"
+msgstr ""
+
+#: includes/calendar-feed.php:123
+#: build/index.js:1
+msgid "Calendar subscriptions are turned off on this site."
+msgstr ""
+
+#: includes/calendar-feed.php:164
+msgid "This calendar address is not in use. Open the notebook and copy the address again from Upcoming."
+msgstr ""
+
+#: includes/calendar-feed.php:286
+msgid "Dates from your notebook"
+msgstr ""
+
+#. translators: 1: to-do, 2: person's name
+#: includes/calendar-feed.php:344
+#, php-format
+msgid "%1$s (for %2$s)"
 msgstr ""
 
 #: includes/comments.php:98
@@ -1294,6 +1313,10 @@ msgid "Invitation, comment and reminder emails are sent through this website's e
 msgstr ""
 
 #: includes/privacy.php:379
+msgid "If you add the notebook's dates to your calendar, your calendar app fetches them from a private address that only you have. You can make a new address or turn it off under Upcoming."
+msgstr ""
+
+#: includes/privacy.php:380
 msgid "You can download your data or delete your account at any time under Your Data in the notebook."
 msgstr ""
 
@@ -3526,6 +3549,54 @@ msgstr[1] ""
 #: build/index.js:1
 #: build/index.js:14
 msgid "Upcoming"
+msgstr ""
+
+#: build/index.js:1
+msgid "Could not load the calendar address."
+msgstr ""
+
+#: build/index.js:1
+msgid "Add to my calendar"
+msgstr ""
+
+#: build/index.js:1
+msgid "Your dates from every workspace you are in show up in your phone or computer calendar, and stay up to date. Calendar apps check for changes every few hours."
+msgstr ""
+
+#: build/index.js:1
+msgid "Subscribe"
+msgstr ""
+
+#: build/index.js:1
+msgid "Google Calendar"
+msgstr ""
+
+#: build/index.js:1
+msgid "Calendar address"
+msgstr ""
+
+#: build/index.js:1
+msgid "Copy this address:"
+msgstr ""
+
+#: build/index.js:1
+msgid "Subscribe opens Apple Calendar or Outlook. In other apps, add a calendar \"from URL\" and paste the address. Keep it private: anyone with it can see your dates."
+msgstr ""
+
+#: build/index.js:1
+msgid "Make a new address? Calendars that use the current one stop getting your dates until you add the new one."
+msgstr ""
+
+#: build/index.js:1
+msgid "Make a new address"
+msgstr ""
+
+#: build/index.js:1
+msgid "Turn off the calendar address? Calendars that use it stop getting your dates."
+msgstr ""
+
+#: build/index.js:1
+msgid "Turn off"
 msgstr ""
 
 #: build/index.js:1
