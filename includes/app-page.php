@@ -68,6 +68,8 @@ function famnb_render_app_page_box() {
 		<h2 class="title"><?php esc_html_e( 'Notebook page', 'family-notebook' ); ?></h2>
 		<?php if ( 'created' === $notice && $page ) : ?>
 			<div class="notice notice-success inline"><p><?php esc_html_e( 'Notebook page created and App Login URL saved.', 'family-notebook' ); ?></p></div>
+		<?php elseif ( 'layout' === $notice ) : ?>
+			<div class="notice notice-success inline"><p><?php esc_html_e( 'Page layout saved.', 'family-notebook' ); ?></p></div>
 		<?php elseif ( 'used' === $notice ) : ?>
 			<div class="notice notice-success inline"><p><?php esc_html_e( 'App Login URL saved.', 'family-notebook' ); ?></p></div>
 		<?php endif; ?>
@@ -104,6 +106,8 @@ function famnb_render_app_page_box() {
 				<?php submit_button( __( 'Create the notebook page', 'family-notebook' ), 'primary', 'submit', false ); ?>
 			</form>
 		<?php endif; ?>
+		<hr />
+		<?php famnb_render_page_layout_form(); ?>
 	</div>
 	<?php
 }
@@ -118,6 +122,15 @@ function famnb_handle_app_page() {
 	$do   = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
 	$page = famnb_find_app_page();
 	$back = admin_url( 'admin.php?page=family-notebook' );
+
+	if ( 'layout' === $do ) {
+		$layout = isset( $_POST['famnb_page_layout'] ) ? sanitize_key( wp_unslash( $_POST['famnb_page_layout'] ) ) : '';
+		if ( in_array( $layout, array( 'app', 'theme' ), true ) ) {
+			update_option( 'famnb_page_layout', $layout );
+		}
+		wp_safe_redirect( add_query_arg( 'famnb_page', 'layout', $back ) . '#famnb-app-page-box' );
+		exit;
+	}
 
 	if ( 'create' === $do && ! $page ) {
 		$title = famnb_app_name();
@@ -161,4 +174,70 @@ function famnb_app_page_notice() {
 		esc_url( admin_url( 'admin.php?page=family-notebook#famnb-app-page-box' ) ),
 		esc_html__( 'Create the notebook page', 'family-notebook' )
 	);
+}
+
+/**
+ * How the notebook page is laid out: 'app' shows only the notebook, full width, with a small
+ * link back to the site (no theme header, page title or footer); 'theme' keeps the theme's
+ * page around it. New sites start with 'app'; sites that already had a notebook page when
+ * this setting arrived (1.3.2) keep 'theme' until someone switches.
+ *
+ * @return string 'app' or 'theme'.
+ */
+function famnb_page_layout() {
+	$layout = get_option( 'famnb_page_layout', '' );
+	if ( 'app' !== $layout && 'theme' !== $layout ) {
+		$layout = '' !== (string) get_option( 'famnb_app_login_url', '' ) && famnb_find_app_page() ? 'theme' : 'app';
+		update_option( 'famnb_page_layout', $layout );
+	}
+	/**
+	 * Filters the notebook page layout.
+	 *
+	 * @param string $layout 'app' or 'theme'.
+	 */
+	$layout = apply_filters( 'famnb_page_layout', $layout );
+	return 'theme' === $layout ? 'theme' : 'app';
+}
+
+/** Whether this request shows the notebook on the plugin's own screen. */
+function famnb_uses_app_screen() {
+	return famnb_is_app_page() && ! famnb_in_page_builder() && ( 'app' === famnb_page_layout() || famnb_is_installed_view() );
+}
+
+add_filter( 'template_include', 'famnb_app_screen_template', 99 );
+/** Serves the notebook page with the plugin's own screen when the layout is 'app' (or for the installed app). */
+function famnb_app_screen_template( $template ) {
+	return famnb_uses_app_screen() ? FAMNB_PLUGIN_DIR . 'includes/app-screen.php' : $template;
+}
+
+add_filter( 'body_class', 'famnb_app_screen_body_class' );
+function famnb_app_screen_body_class( $classes ) {
+	if ( famnb_uses_app_screen() ) {
+		$classes[] = 'famnb-app-screen';
+	}
+	return $classes;
+}
+
+/** The layout choice in the Notebook page box. */
+function famnb_render_page_layout_form() {
+	$layout = famnb_page_layout();
+	?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="famnb-page-layout">
+		<input type="hidden" name="action" value="famnb_app_page" />
+		<input type="hidden" name="do" value="layout" />
+		<?php wp_nonce_field( 'famnb_app_page', 'famnb_page_nonce' ); ?>
+		<fieldset>
+			<legend style="font-weight: 600; margin-bottom: 6px;"><?php esc_html_e( 'Page layout', 'family-notebook' ); ?></legend>
+			<label style="display: block; margin-bottom: 6px;">
+				<input type="radio" name="famnb_page_layout" value="app" <?php checked( 'app', $layout ); ?> />
+				<?php esc_html_e( 'App screen (recommended): only the notebook, full width, with a small link back to your site', 'family-notebook' ); ?>
+			</label>
+			<label style="display: block; margin-bottom: 6px;">
+				<input type="radio" name="famnb_page_layout" value="theme" <?php checked( 'theme', $layout ); ?> />
+				<?php esc_html_e( 'Inside my theme: your site\'s menu, page title and footer around the notebook (the installed app still shows only the notebook)', 'family-notebook' ); ?>
+			</label>
+		</fieldset>
+		<?php submit_button( __( 'Save layout', 'family-notebook' ), 'secondary', 'submit', false ); ?>
+	</form>
+	<?php
 }

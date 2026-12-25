@@ -82,7 +82,16 @@ function famnb_note_app_url( $note_id ) {
 
 /** The app page address. */
 function famnb_app_url() {
-	return (string) get_option( 'famnb_app_login_url', site_url() );
+	$url = (string) get_option( 'famnb_app_login_url', '' );
+	// Not set, or the site's front page (what the settings form used to fill in): use the page
+	// that really shows the notebook when there is one.
+	if ( '' === $url || in_array( famnb_app_page_url_key( $url ), array( famnb_app_page_url_key( home_url() ), famnb_app_page_url_key( site_url() ) ), true ) ) {
+		$page = famnb_find_app_page();
+		if ( $page ) {
+			return (string) get_permalink( $page );
+		}
+	}
+	return '' !== $url ? $url : site_url();
 }
 
 /** Workspace name by id. */
