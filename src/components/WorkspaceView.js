@@ -74,6 +74,8 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
     const isOwner = role === 'owner';
     const canManageUsers = ['owner', 'organizer'].includes(role);
     const canEdit = ['owner', 'organizer', 'user'].includes(role);
+    // Contributors read, tick checklists, chore charts and ingredients, and comment.
+    const canTick = canEdit || role === 'contributor';
     
     // EDIT WORKSPACE STATE
     const [isEditingWorkspace, setIsEditingWorkspace] = useState(false);
@@ -616,6 +618,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
             workspaceColor={displayColor}
             onClose={() => goBack()}
             canEdit={canEdit}
+            canTick={canTick}
             canManage={canManageUsers}
             onNoteCreated={(newNote) => {
                 setItems([...items, newNote]);
@@ -876,6 +879,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
                                             {(isOwner || user.is_owner) && <option value="owner">{__('Owner', 'family-notebook')}</option>}
                                             <option value="organizer">{__('Organizer', 'family-notebook')}</option>
                                             <option value="user">{__('User', 'family-notebook')}</option>
+                                            <option value="contributor">{__('Contributor', 'family-notebook')}</option>
                                             <option value="viewer">{__('Viewer', 'family-notebook')}</option>
                                         </select>
                                     ) : (

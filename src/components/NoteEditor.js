@@ -17,7 +17,7 @@ const storedTabs = (res, sent) => {
     return stored.length ? stored : sent;
 };
 
-const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspaceColor, onClose, onNoteCreated, onNoteUpdated, onTemplateSaved, canEdit = true, canManage = false }) => {
+const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspaceColor, onClose, onNoteCreated, onNoteUpdated, onTemplateSaved, canEdit = true, canTick = canEdit, canManage = false }) => {
     const [title, setTitle] = useState('');
     const [tabs, setTabs] = useState([]);
     
@@ -244,7 +244,8 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
     // Saves made while viewing (ticking items, renaming a page) run one at a time, so
     // quick taps never conflict with each other.
     const silentAutoSave = (currentTabs) => {
-        if (!canEdit) return;
+        // Contributors save too: the server keeps only their ticks.
+        if (!canEdit && !canTick) return;
         const editBase = baseRef.current;
         const viewing = !isEditMode;
         pendingSaves.current += 1;
@@ -590,7 +591,7 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                                 const def = getBlockType(block.type);
                                 if (!def) return <UnknownBlock block={block} />;
                                 const BlockComponent = def.Component;
-                                return <BlockComponent block={block} updateBlock={updateBlock} isEditMode={isEditMode} canEdit={canEdit} canTick={canEdit} workspaceId={workspaceId} noteId={noteId} workspaceName={workspaceName} noteTitle={title} availableCategories={availableCategories} />;
+                                return <BlockComponent block={block} updateBlock={updateBlock} isEditMode={isEditMode} canEdit={canEdit} canTick={canEdit || canTick} workspaceId={workspaceId} noteId={noteId} workspaceName={workspaceName} noteTitle={title} availableCategories={availableCategories} />;
                             })()}
 
                             {isEditMode && canEdit && (

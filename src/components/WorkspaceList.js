@@ -48,6 +48,7 @@ const WorkspaceList = ({ workspaces, onSelect, onCreateWorkspace, onJoined, onSt
         owner: __('Owner', 'family-notebook'),
         organizer: __('Organizer', 'family-notebook'),
         user: __('User', 'family-notebook'),
+        contributor: __('Contributor', 'family-notebook'),
         viewer: __('Viewer', 'family-notebook'),
     };
 
