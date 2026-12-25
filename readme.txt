@@ -71,9 +71,8 @@ The app's JavaScript in the `build/` folder is compiled from the React source in
 == Installation ==
 
 1. In WordPress, go to **Plugins > Add New**, search for "Family Notebook", then click **Install Now** and **Activate**.
-2. Create a page with the `[family_notebook_app]` shortcode in its content and publish it.
-3. Go to **Family Notebook** in the admin menu, paste the page's address into **App Login URL** and click **Save Changes**.
-4. To invite family members who don't have an account yet, allow registration (**Settings > General > Anyone can register**) or use a social login plugin, and make sure your site can send email.
+2. Go to **Family Notebook** in the admin menu and click **Create the notebook page**. This publishes a page with the `[family_notebook_app]` shortcode and saves its address as **App Login URL**. (To use a page of your own instead, add the shortcode to it, publish it and paste its address into **App Login URL**.)
+3. Make sure your site can send email. Family members you invite by email get a link to create their account, even when your site's registration is closed.
 
 == Frequently Asked Questions ==
 

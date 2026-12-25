@@ -89,6 +89,7 @@ site-tests:
     - python3 tests/site/invite_signup_test.py
     - python3 tests/site/sign_in_test.py
     - node tests/site/sign_in_ui.js
+    - node tests/site/app_page_ui.js
     - python3 tests/site/uninstall_test.py
     - node tests/site/theme_check.js
 

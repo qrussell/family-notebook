@@ -53,6 +53,10 @@ Activating the plugin creates its database tables.
 
 ### Create the app page
 
+The quick way: open **Family Notebook** in the admin menu and click **Create the notebook page**. It publishes a page with the shortcode and fills in **App Login URL** for you. Until a page shows the notebook, the Plugins screen reminds you.
+
+To use a page of your own instead (for example one already in your menu):
+
 1. Create a new page (for example *Notebook*).
 2. Add the shortcode `[family_notebook_app]` to the page content. In the block editor use a **Shortcode** block; in Divi use a **Code Module**; other builders have a text or shortcode module.
 3. Publish the page.
@@ -65,7 +69,7 @@ Signed-out visitors to this page see a Family Notebook login form (with a Google
 
 Open **Family Notebook** in the admin menu. (There's a screenshot of this screen under [Backups, migration and recovery](#12-backups-migration-and-recovery-administrators).)
 
-* **App Login URL:** paste the URL of your app page and save. Invitation emails link here, and the installed phone app opens here. If you skip this, links point to your site's home page instead.
+* **App Login URL:** the URL of your app page (the **Notebook page** box fills it in, or paste it yourself and save). Invitation emails link here, and the installed phone app opens here. If you skip this, links point to your site's home page instead.
 * **Starter Kit Workspace:** choose a workspace whose folders and notes are copied into every **new** workspace. This is a handy way to give each family a ready-made grocery list, chore chart and so on. Choose *None (Start Empty)* to turn it off. Existing workspaces are not changed.
 * **Offline Use:** tick *Let people use the app without a connection* to let each person keep a copy on their device (see [Using the app offline](#using-the-app-offline)). It is off until you turn it on. Turning it off later removes the copy from each device the next time the app opens there.
 * **Email Alerts:** tick *Send email alerts to members* to let people get emails about mentions, comments, date reminders and an optional weekly digest. Each person chooses which ones they want in the app. Emails are sent by your site, so it must be able to send email.
