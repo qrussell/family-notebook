@@ -42,7 +42,6 @@ function famnb_find_app_page() {
 			'numberposts'      => 20,
 			'orderby'          => 'ID',
 			'order'            => 'ASC',
-			'suppress_filters' => true,
 		)
 	);
 	foreach ( $pages as $page ) {

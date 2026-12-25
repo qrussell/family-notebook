@@ -4,7 +4,7 @@ Tags: family, notes, checklist, chores, recipes
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,7 +116,7 @@ Yes. Put the shortcode in the page's own content (a Shortcode block, or a Code o
 
 = What happens when I delete the plugin? =
 
-Deactivating keeps your data. Deleting the plugin from the Plugins screen permanently removes all workspaces, notes, templates, photos and files, and settings, so export a backup first if you might want it back.
+Deactivating or deleting keeps your data, so you can delete the plugin and install it again (from a zip, for example) without losing anything. To remove everything when the plugin is deleted, tick "When the plugin is deleted" in Settings > Family Notebook first: deleting then permanently removes all workspaces, notes, templates, photos and files, and settings, so export a backup first if you might want it back.
 
 == Screenshots ==
 
@@ -131,6 +131,20 @@ Deactivating keeps your data. Deleting the plugin from the Plugins screen perman
 9. The settings page in the WordPress admin.
 
 == Changelog ==
+
+= 1.3.2 =
+* Feature: Trash for notes and folders (30 days) and note history to see and restore earlier versions.
+* Feature: Backups include note comments, and optionally photos and files and the settings.
+* Feature: Contributor role (can tick lists and comment, not edit), and a person and due date on checklist items.
+* Feature: Invited people can create their account from the invitation even when registration is closed.
+* Feature: Forgot password and Signed-in Devices inside the app.
+* Feature: One-click notebook page, a full-screen app layout, and a phone layout with a tab bar, workspace home and switcher.
+* Feature: Faster first load (the app file is half the size and data comes with the page).
+* Feature: Site Health checks and Send test email; translation template; Multisite per site.
+* Feature: Your Data (download my data, delete my account) and suggested privacy policy text.
+* Feature: Duplicate a workspace.
+* Fix: Better contrast and keyboard access throughout (checked with axe).
+* Change: Deleting the plugin keeps your data unless you turn on full removal in the settings.
 
 = 1.3.1 =
 * Fix: The notebook page works on WordPress 6.2 to 6.5 (it was blank).

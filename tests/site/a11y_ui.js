@@ -3,12 +3,13 @@
 // workspace, a note with its blocks, Edit Layout and Add Block, the main sheets, and the phone
 // layout with its tab bar and Me sheet. Fails on any serious or critical issue; moderate and minor
 // ones are listed. Only the app is checked (#family-notebook-root and its sheets), not the theme.
-// axe-core comes from AXE_PATH, else the repo's node_modules (a dev dependency of wp-scripts).
+// axe-core comes from AXE_PATH, else Node's search path (CI installs it next to Playwright), else
+// the repo's node_modules (a dev dependency of wp-scripts).
 // node tests/site/a11y_ui.js (CHROMIUM_PATH: a Chromium to use)
 const { chromium } = require('playwright');
 const fs = require('fs'); const path = require('path');
 const U = 'http://localhost:8099';
-const axePath = process.env.AXE_PATH || (() => { try { return require.resolve('axe-core/axe.min.js', { paths: [path.join(__dirname, '..', '..')] }); } catch (e) { return path.join(__dirname, '..', '..', 'node_modules', 'axe-core', 'axe.min.js'); } })();
+const axePath = process.env.AXE_PATH || (() => { for (const paths of [undefined, [path.join(__dirname, '..', '..')]]) { try { return require.resolve('axe-core/axe.min.js', paths ? { paths } : undefined); } catch (e) { /* next */ } } return path.join(__dirname, '..', '..', 'node_modules', 'axe-core', 'axe.min.js'); })();
 const AXE = fs.readFileSync(axePath, 'utf8');
 (async () => {
   const b = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});

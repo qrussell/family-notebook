@@ -76,7 +76,7 @@ site-tests:
     PLAYWRIGHT_VERSION: "1.63.0"
   before_script:
     - apt-get update -qq && apt-get install -y -qq php-cli php-sqlite3 php-gd php-zip php-xml php-mbstring php-curl php-intl python3-requests unzip zip git curl > /dev/null
-    - npm install --prefix /opt/pw --no-save --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}" > /dev/null
+    - npm install --prefix /opt/pw --no-save --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}" axe-core@4.12.1 > /dev/null
     - /opt/pw/node_modules/.bin/playwright install --with-deps chromium > /dev/null
     - export NODE_PATH=/opt/pw/node_modules
   script:
@@ -128,7 +128,7 @@ theme-compat:
     REPORTS: "$CI_PROJECT_DIR/theme-reports"
   before_script:
     - apt-get update -qq && apt-get install -y -qq php-cli php-sqlite3 php-gd php-zip php-xml php-mbstring php-curl php-intl unzip zip git curl > /dev/null
-    - npm install --prefix /opt/pw --no-save --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}" > /dev/null
+    - npm install --prefix /opt/pw --no-save --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}" axe-core@4.12.1 > /dev/null
     - /opt/pw/node_modules/.bin/playwright install --with-deps chromium > /dev/null
     - export NODE_PATH=/opt/pw/node_modules
   script:

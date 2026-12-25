@@ -131,7 +131,7 @@ try:
     m = browser('member', 'member-pass-123')
     codes = [rest(m, '/me/export').status_code for _ in range(6)]
     check('Download my data is limited to 5 an hour', codes[:5] == [200] * 5 and codes[5] == 429, codes)
-    policy = php("require_once ABSPATH . 'wp-admin/includes/misc.php'; require_once ABSPATH . 'wp-admin/includes/class-wp-privacy-policy-content.php'; global $wp_current_filter; $wp_current_filter[] = 'admin_init'; famnb_privacy_policy_content(); echo WP_Privacy_Policy_Content::get_suggested_policy_text() ? wp_json_encode( WP_Privacy_Policy_Content::get_suggested_policy_text() ) : '';", admin=True)
+    policy = php("require_once ABSPATH . 'wp-admin/includes/plugin.php'; require_once ABSPATH . 'wp-admin/includes/misc.php'; require_once ABSPATH . 'wp-admin/includes/class-wp-privacy-policy-content.php'; global $wp_actions; $wp_actions['admin_init'] = 1; famnb_privacy_policy_content(); $r = new ReflectionProperty( 'WP_Privacy_Policy_Content', 'policy_content' ); $r->setAccessible( true ); echo wp_json_encode( $r->getValue() );", admin=True)
     check('suggested privacy policy text is offered', 'Family Notebook' in policy and 'Your Data' in policy, policy[:200])
 finally:
     clear_limits()

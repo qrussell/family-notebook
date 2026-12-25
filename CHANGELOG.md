@@ -2,6 +2,45 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## 1.3.2 (2026-12-25)
+
+A big update built from what Professional Notebook added on the same code: a trash and note history, sign-up from invitations, a real app screen on phones, a faster start, privacy tools and more.
+
+### New
+
+- **Trash and note history.** Deleted notes and folders go to a trash for 30 days, where the workspace's owners, organizers and users can restore them. **Note history** shows earlier versions of a note and restores one.
+- **Fuller backups.** Settings > Export Backup now also holds note comments, and can include the private photos and files and the notebook's settings. Older backups still import.
+- **Contributor role.** Contributors can tick checklists, chores and ingredients and comment, but not change notes. Good for kids.
+- **Who and when on checklist items.** Give an item a person and a due date; due items show in Upcoming.
+- **Sign up from an invitation.** An emailed invitation is a single-use link (14 days) that lets the person create their account even when your site's registration is closed.
+- **Forgot password in the app.** The reset happens on the notebook page, with a branded email. **Signed-in Devices** shows where else you're signed in and signs you out there.
+- **One-click notebook page.** The settings page creates the notebook page for you, or uses the one you have.
+- **App screen.** New sites show the notebook full screen, without the theme's header and footer (a setting switches back to the theme layout). The installed app always opens full screen.
+- **Phone layout.** A tab bar with Home, Search, Upcoming and Me, a home screen for each workspace with what's coming up and what changed, and a quick workspace switcher.
+- **Site Health checks** for the notebook page, email and scheduled jobs, and a **Send test email** button in the settings.
+- **Your Data.** Everyone can download a zip of their notebook data, and delete their account after confirming through an emailed link. Their workspaces that others use pass to the next member. Suggested privacy policy text is under Settings > Privacy.
+- **Duplicate a workspace** with its folders, notes, templates, photos, files and card, for next year's school folder or another trip. **Start fresh** unticks lists and clears due dates.
+- **Licenses and updates through Cielo Cloud's license store** (the GitHub release only; the WordPress.org version is unchanged). A license changes nothing in how Family Notebook works: every site keeps every feature and gets updates.
+
+### Faster
+
+- **The app starts about twice as fast.** The main app file went from 402 KB to 196 KB; the note editor, big blocks and templates load when first used. The workspace list comes with the page, and the member table has indexes.
+
+### Accessibility
+
+- **Better contrast and keyboard access**, checked with axe-core on 15 screens. Grey text is darker, links in a workspace's colour are darkened enough to read, and header text on a workspace colour is picked by contrast, so some mid-tone colours (including the old default sky blue) now get dark text.
+
+### Translations and Multisite
+
+- A translation template ships in `languages/`, and translations also reach the parts of the app that load later.
+- On Multisite, Family Notebook is activated on each site that needs it (network activation is refused), and uninstall cleans up every site.
+
+### Upgrading
+
+- **Deleting the plugin now keeps your data.** To remove everything when it is deleted, tick **When the plugin is deleted** in Settings > Family Notebook first.
+- **Updates now come through Cielo Cloud's license store** (cielocloud.org) instead of a direct check of GitHub. The zip still downloads from GitHub. No action needed, and no license is required.
+- The settings page offers to create the notebook page if it can't find one. Existing sites keep the theme layout; switch to the app screen in the settings if you like.
+
 ## 1.3.1 (2026-12-24)
 
 Fixes and security hardening, many of them found while building Professional Notebook from the same code.
