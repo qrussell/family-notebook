@@ -143,7 +143,6 @@ Deactivating or deleting keeps your data, so you can delete the plugin and insta
 * Feature: Site Health checks and Send test email; translation template; Multisite per site.
 * Feature: Your Data (download my data, delete my account) and suggested privacy policy text.
 * Feature: Duplicate a workspace.
-* Feature: Licenses and updates through Cielo Cloud's license store (GitHub release only).
 * Fix: Better contrast and keyboard access throughout (checked with axe).
 * Change: Deleting the plugin keeps your data unless you turn on full removal in the settings.
 
