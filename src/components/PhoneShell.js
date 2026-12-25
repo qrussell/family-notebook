@@ -81,7 +81,7 @@ const isIos = () => /iphone|ipad|ipod/i.test(window.navigator.userAgent);
 export const isInstalled = () => !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
 
 /** The Me sheet on phones. */
-export const MeSheet = ({ onClose, installPrompt, onInstall, onEmailAlerts, onDevices, onAllWorkspaces }) => {
+export const MeSheet = ({ onClose, installPrompt, onInstall, onEmailAlerts, onDevices, onYourData, onAllWorkspaces }) => {
     const me = config().currentUser || {};
     const [iosHelp, setIosHelp] = useState(false);
     const canInstall = !isInstalled() && (installPrompt || isIos());
@@ -103,6 +103,7 @@ export const MeSheet = ({ onClose, installPrompt, onInstall, onEmailAlerts, onDe
                 {row('🗂️', __('All workspaces', 'family-notebook'), onAllWorkspaces)}
                 {config().emailAlerts && row('✉️', __('Email Alerts', 'family-notebook'), onEmailAlerts)}
                 {row('🔐', __('Signed-in Devices', 'family-notebook'), onDevices)}
+                {onYourData && row('📦', __('Your Data', 'family-notebook'), onYourData)}
                 {canInstall && row('📱', __('Install App', 'family-notebook'), () => { if (installPrompt) onInstall(); else setIosHelp(!iosHelp); })}
                 {iosHelp && (
                     <p className="fn-search-note fn-ios-help">

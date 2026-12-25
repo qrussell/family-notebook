@@ -99,6 +99,8 @@ site-tests:
     - python3 tests/site/site_health_test.py
     - python3 tests/site/i18n_test.py
     - node tests/site/i18n_ui.js
+    - python3 tests/site/privacy_test.py
+    - node tests/site/privacy_ui.js
     - python3 tests/site/uninstall_test.py
     - node tests/site/theme_check.js
 
