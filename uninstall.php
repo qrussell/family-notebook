@@ -94,7 +94,7 @@ function famnb_uninstall_site() {
 	/**
 	 * 3. DELETE PLUGIN OPTIONS
 	 */
-	foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'email_alerts', 'join_roles', 'media_quota_mb', 'media_file_mb', 'disabled_blocks', 'trashed_workspaces', 'delete_data', 'invites', 'page_layout', 'schema_version', 'mail_failed' ) as $famnb_option ) {
+	foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'email_alerts', 'join_roles', 'media_quota_mb', 'media_file_mb', 'disabled_blocks', 'trashed_workspaces', 'delete_data', 'invites', 'page_layout', 'schema_version', 'mail_failed', 'calendar_feed', 'email_link', 'web_push', 'push_vapid' ) as $famnb_option ) {
 		delete_option( 'famnb_' . $famnb_option );
 		delete_option( 'fn_' . $famnb_option );
 	}
@@ -107,7 +107,7 @@ function famnb_uninstall_site() {
 	/**
 	 * 4. EMAIL ALERT SETTINGS (the scheduled jobs went in step 0)
 	 */
-	foreach ( array( 'famnb_email_prefs', 'famnb_reminders_sent', 'famnb_digest_sent', 'famnb_delete_token', 'famnb_calendar_token', 'famnb_signin_link' ) as $famnb_meta_key ) {
+	foreach ( array( 'famnb_email_prefs', 'famnb_reminders_sent', 'famnb_digest_sent', 'famnb_delete_token', 'famnb_calendar_token', 'famnb_signin_link', 'famnb_push_subs' ) as $famnb_meta_key ) {
 		delete_metadata( 'user', 0, $famnb_meta_key, '', true );
 	}
 

@@ -109,10 +109,27 @@ function famnb_workspace_name( $ws_id ) {
  * @param string  $body_html Body HTML, already escaped.
  * @param string  $button    Button label.
  * @param string  $url       Button link.
+ * @param string  $kind      mention, comment, reminders or digest (for famnb_alert_sent).
+ * @param string  $text      A short plain-text version (for notifications on devices).
  * @return bool
  */
-function famnb_send_alert_email( $user, $subject, $body_html, $button = '', $url = '' ) {
-	if ( ! $user || ! is_email( $user->user_email ) ) {
+function famnb_send_alert_email( $user, $subject, $body_html, $button = '', $url = '', $kind = '', $text = '' ) {
+	if ( ! $user ) {
+		return false;
+	}
+	if ( $kind ) {
+		/**
+		 * An alert is going out to this person (web-push.php also sends it to their devices).
+		 *
+		 * @param WP_User $user    Recipient.
+		 * @param string  $subject Plain-text subject.
+		 * @param string  $url     Where it leads in the app.
+		 * @param string  $text    Short plain text.
+		 * @param string  $kind    mention, comment, reminders or digest.
+		 */
+		do_action( 'famnb_alert_sent', $user, $subject, $url, $text, $kind );
+	}
+	if ( ! is_email( $user->user_email ) ) {
 		return false;
 	}
 	$app    = function_exists( 'famnb_app_name' ) ? famnb_app_name() : __( 'Family Notebook', 'family-notebook' );
@@ -205,7 +222,7 @@ function famnb_send_comment_alerts( $comment_id, $mentions = array(), $with_thre
 			/* translators: 1: person's name, 2: note title */
 			$subject = sprintf( __( '%1$s commented on "%2$s"', 'family-notebook' ), $name, $note->post_title );
 		}
-		famnb_send_alert_email( $user, $subject, '<p>' . esc_html( $subject ) . '</p>' . $quote, __( 'Open the note', 'family-notebook' ), famnb_note_app_url( $note->ID ) );
+		famnb_send_alert_email( $user, $subject, '<p>' . esc_html( $subject ) . '</p>' . $quote, __( 'Open the note', 'family-notebook' ), famnb_note_app_url( $note->ID ), $why, $c->comment_content );
 	}
 }
 
@@ -284,12 +301,12 @@ function famnb_run_daily_emails( $today = '' ) {
 			_n( '%d date coming up', '%d dates coming up', count( $lines ), 'family-notebook' ),
 			count( $lines )
 		);
-		if ( famnb_send_alert_email( get_userdata( $uid ), $subject, '<p><strong>' . esc_html( $subject ) . '</strong></p><ul style="padding-left:18px">' . implode( '', $lines ) . '</ul>', __( 'Open the app', 'family-notebook' ), famnb_app_url() ) ) {
+		if ( famnb_send_alert_email( get_userdata( $uid ), $subject, '<p><strong>' . esc_html( $subject ) . '</strong></p><ul style="padding-left:18px">' . implode( '', $lines ) . '</ul>', __( 'Open the app', 'family-notebook' ), famnb_app_url(), 'reminders', implode( ' · ', array_map( 'trim', array_map( 'wp_strip_all_tags', $lines ) ) ) ) ) {
 			update_user_meta( $uid, 'famnb_reminders_sent', $today );
 		}
 	}
 	foreach ( $digests as $uid => $sections ) {
-		if ( famnb_send_alert_email( get_userdata( $uid ), __( 'Your week in the notebook', 'family-notebook' ), implode( '', $sections ), __( 'Open the app', 'family-notebook' ), famnb_app_url() ) ) {
+		if ( famnb_send_alert_email( get_userdata( $uid ), __( 'Your week in the notebook', 'family-notebook' ), implode( '', $sections ), __( 'Open the app', 'family-notebook' ), famnb_app_url(), 'digest' ) ) {
 			update_user_meta( $uid, 'famnb_digest_sent', $today );
 		}
 	}

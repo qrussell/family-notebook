@@ -75,7 +75,7 @@ site-tests:
   variables:
     PLAYWRIGHT_VERSION: "1.63.0"
   before_script:
-    - apt-get update -qq && apt-get install -y -qq php-cli php-sqlite3 php-gd php-zip php-xml php-mbstring php-curl php-intl python3-requests poppler-utils unzip zip git curl > /dev/null
+    - apt-get update -qq && apt-get install -y -qq php-cli php-sqlite3 php-gd php-zip php-xml php-mbstring php-curl php-intl python3-requests python3-cryptography poppler-utils unzip zip git curl > /dev/null
     - npm install --prefix /opt/pw --no-save --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}" axe-core@4.12.1 > /dev/null
     - /opt/pw/node_modules/.bin/playwright install --with-deps chromium > /dev/null
     - export NODE_PATH=/opt/pw/node_modules
@@ -115,6 +115,8 @@ site-tests:
     - python3 tests/site/email_link_test.py
     - node tests/site/email_link_ui.js
     - node tests/site/edit_in_place_ui.js
+    - python3 tests/site/web_push_test.py
+    - node tests/site/web_push_ui.js
     - python3 tests/site/uninstall_test.py
     - node tests/site/theme_check.js
 

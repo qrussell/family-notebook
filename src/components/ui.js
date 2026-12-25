@@ -354,6 +354,9 @@ td.is-number .fn-cell-input { text-align: right; min-width: 70px; }
 .fn-pref { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
 .fn-pref input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--fn-accent, #0284c7); }
 .fn-pref-help { display: block; color: #475569; font-size: 14px; margin-top: 2px; }
+.fn-push-box { margin-top: 16px; padding-top: 4px; border-top: 1px solid #e2e8f0; }
+.fn-push-title { font-size: 16px !important; margin: 12px 0 4px !important; }
+.fn-push-test { margin: 8px 0; }
 .fn-invite { background: var(--fn-soft, #f8fafc); border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 22px; }
 .fn-invite-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 .fn-cal-sub { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e2e8f0; }

@@ -329,6 +329,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/site-health.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/privacy.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/workspace-copy.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/calendar-feed.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/web-push.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/changes.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/workspace-templates.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/email-link.php';
@@ -416,6 +417,7 @@ function famnb_enqueue_react_app() {
                 'logoutUrl' => wp_logout_url( famnb_app_url() ),
                 'emailAlerts' => famnb_email_alerts_enabled(),
                 'calendarFeed' => famnb_calendar_feed_enabled(),
+                'webPush' => famnb_web_push_enabled(),
                 'mediaUrl'  => home_url( '/' ),
                 'startOfWeek' => (int) get_option( 'start_of_week', 0 ),
                 'disabledBlocks' => famnb_disabled_blocks(),
