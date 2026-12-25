@@ -306,6 +306,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/sign-in.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/app-page.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/installed-app.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/app-data.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/site-health.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -1117,6 +1118,7 @@ function famnb_render_admin_settings() {
         <p><?php esc_html_e('Global settings management for the Family Notebook application.', 'family-notebook'); ?></p>
 
         <?php famnb_render_app_page_box(); ?>
+        <?php famnb_render_health_box(); ?>
 
         <form method="post" action="options.php">
             <?php 
