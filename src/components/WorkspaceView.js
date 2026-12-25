@@ -1,6 +1,7 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
+import { subscribeChanges } from '../changes';
 import { lazyComponent } from '../lazy';
 import { useNav, navigate, goBack, getDirection, level as navLevel, setPendingPage } from '../nav';
 import SearchSheet, { SearchButton } from './SearchSheet';
@@ -155,6 +156,23 @@ const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange, 
             })
             .catch(console.error);
     }, [workspace.id]);
+
+    // Notes others add, rename, move or delete show up without reloading (light change check).
+    useEffect(() => subscribeChanges(workspace.id, ({ notes, countChanged }) => {
+        setItems((list) => {
+            let next = list;
+            notes.forEach((n) => {
+                const meta = { title: n.title, parent_id: n.parent_id, modified: n.modified, comments: n.comments };
+                next = next.some(item => Number(item.id) === Number(n.id))
+                    ? next.map(item => (Number(item.id) === Number(n.id) ? { ...item, ...meta } : item))
+                    : [...next, { id: n.id, ...meta }];
+            });
+            return next;
+        });
+        if (countChanged) {
+            apiFetch({ path: `/family-notebook/v1/notes?workspace_id=${workspace.id}` }).then((data) => { if (Array.isArray(data)) setItems(data); }).catch(() => {});
+        }
+    }), [workspace.id]);
 
     useEffect(() => {
         if (isManagingUsers) {

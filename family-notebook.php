@@ -329,6 +329,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/site-health.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/privacy.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/workspace-copy.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/calendar-feed.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/changes.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/settings-page.php';
 
 /**
