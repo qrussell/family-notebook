@@ -116,7 +116,7 @@ Yes. Put the shortcode in the page's own content (a Shortcode block, or a Code o
 
 = What happens when I delete the plugin? =
 
-Deactivating or deleting keeps your data, so you can delete the plugin and install it again (from a zip, for example) without losing anything. To remove everything when the plugin is deleted, tick "When the plugin is deleted" in Settings > Family Notebook first: deleting then permanently removes all workspaces, notes, templates, photos and files, and settings, so export a backup first if you might want it back.
+Deactivating or deleting keeps your data, so you can delete the plugin and install it again (from a zip, for example) without losing anything. To remove everything when the plugin is deleted, tick "When the plugin is deleted" on the Advanced tab of the Family Notebook admin screen first: deleting then permanently removes all workspaces, notes, templates, photos and files, and settings, so export a backup first if you might want it back.
 
 == Screenshots ==
 

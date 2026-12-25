@@ -53,7 +53,7 @@ Activating the plugin creates its database tables.
 
 ### Create the app page
 
-The quick way: open **Family Notebook** in the admin menu and click **Create the notebook page**. It publishes a page with the shortcode and fills in **App Login URL** for you. Until a page shows the notebook, the Plugins screen reminds you.
+The quick way: open **Family Notebook** in the admin menu and, on the **Overview** tab, click **Create the notebook page**. It publishes a page with the shortcode and fills in **App Login URL** for you. Until a page shows the notebook, the Plugins screen reminds you.
 
 The same box has **Page layout**. *App screen* (the default on new sites) shows only the notebook, full width, with a small link back to your site. *Inside my theme* keeps your site's menu, page title and footer around it; sites that had a notebook page before 1.3.2 start with this one. The installed phone app always shows only the notebook.
 
@@ -69,7 +69,15 @@ Signed-out visitors to this page see a Family Notebook login form (with a Google
 
 ### Configure the plugin
 
-Open **Family Notebook** in the admin menu. (There's a screenshot of this screen under [Backups, migration and recovery](#12-backups-migration-and-recovery-administrators).)
+Open **Family Notebook** in the admin menu. The settings are in five tabs:
+
+* **Overview:** a health check (the notebook page, email and scheduled jobs) with **Send a test email**, and the **Notebook page** box with the page layout.
+* **App:** app name and icon, App Login URL, Starter Kit Workspace, WordPress Toolbar, Offline Use and Offline Notice.
+* **Notes and email:** Blocks, Photos and Files, and Email Alerts.
+* **Backup:** export and import (see [Backups, migration and recovery](#12-backups-migration-and-recovery-administrators)).
+* **Advanced:** what happens when the plugin is deleted, and Emergency Workspace Reassignment.
+
+**Save Changes** saves the App, Notes and email and Advanced settings together, so you can change things on several tabs and save once. The main ones:
 
 * **App Login URL:** the URL of your app page (the **Notebook page** box fills it in, or paste it yourself and save). Invitation emails link here, and the installed phone app opens here. If you skip this, links point to your site's home page instead.
 * **Starter Kit Workspace:** choose a workspace whose folders and notes are copied into every **new** workspace. This is a handy way to give each family a ready-made grocery list, chore chart and so on. Choose *None (Start Empty)* to turn it off. Existing workspaces are not changed.
@@ -81,7 +89,7 @@ Open **Family Notebook** in the admin menu. (There's a screenshot of this screen
 
 ### A tip for a cleaner look
 
-On the notebook page, the plugin hides the WordPress toolbar for Subscribers and for anyone whose roles aren't one of WordPress's editing roles. For Administrators, Editors, Authors and Contributors, pick **Show**, **Show on desktop only** (the default, which hides it on phone-sized screens) or **Hide** under **Family Notebook → WordPress Toolbar**. The toolbar on the rest of your site is left to WordPress. When the app is opened from a phone's home screen, it also hides common theme headers and footers (including Divi's) and shows its own slim title bar. If you want the same distraction-free look in a normal browser, give the app page a blank template with no header or footer.
+On the notebook page, the plugin hides the WordPress toolbar for Subscribers and for anyone whose roles aren't one of WordPress's editing roles. For Administrators, Editors, Authors and Contributors, pick **Show**, **Show on desktop only** (the default, which hides it on phone-sized screens) or **Hide** under **Family Notebook → App → WordPress Toolbar**. The toolbar on the rest of your site is left to WordPress. When the app is opened from a phone's home screen, it also hides common theme headers and footers (including Divi's) and shows its own slim title bar. If you want the same distraction-free look in a normal browser, give the app page a blank template with no header or footer.
 
 ---
 
@@ -528,9 +536,9 @@ Open a note and click **🖨️ Print** (in view mode). Buttons and toolbars are
 
 ## 12. Backups, migration and recovery (administrators)
 
-All of these are on the **Family Notebook** admin screen. Standard WordPress backup and migration plugins (such as UpdraftPlus) already include Family Notebook's data, so these tools are mainly for moving workspaces between sites or keeping a separate copy.
+Export and import are on the **Backup** tab of the **Family Notebook** admin screen, and reassignment is on the **Advanced** tab. Standard WordPress backup and migration plugins (such as UpdraftPlus) already include Family Notebook's data, so these tools are mainly for moving workspaces between sites or keeping a separate copy.
 
-<img src="images/admin-settings.png" width="700" alt="The Family Notebook administration screen">
+<img src="images/admin-settings.png" width="700" alt="The Backup tab of the Family Notebook admin screen">
 
 ### Export a backup
 
@@ -558,7 +566,7 @@ Family Notebook checks its GitHub releases for new versions. When one is availab
 ### Deactivating vs. deleting
 
 * **Deactivate** stops the app but keeps all your data.
-* **Delete** (from the Plugins screen, after deactivating) **permanently removes** every workspace, member list, folder, note, template and setting. Export a backup first if there's any chance you'll want it.
+* **Delete** (from the Plugins screen, after deactivating) also keeps your data, so you can install the plugin again without losing anything. To remove everything, tick **When the plugin is deleted** on the **Advanced** tab first: deleting then **permanently removes** every workspace, member list, folder, note, template, photo, file and setting. Export a backup first if there's any chance you'll want it.
 
 ---
 

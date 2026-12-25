@@ -120,7 +120,7 @@ function famnb_handle_app_page() {
 	check_admin_referer( 'famnb_app_page', 'famnb_page_nonce' );
 	$do   = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
 	$page = famnb_find_app_page();
-	$back = admin_url( 'admin.php?page=family-notebook' );
+	$back = famnb_settings_url( 'overview' );
 
 	if ( 'layout' === $do ) {
 		$layout = isset( $_POST['famnb_page_layout'] ) ? sanitize_key( wp_unslash( $_POST['famnb_page_layout'] ) ) : '';
@@ -170,7 +170,7 @@ function famnb_app_page_notice() {
 	printf(
 		'<div class="notice notice-info"><p>%s <a href="%s">%s</a></p></div>',
 		esc_html__( 'Family Notebook is active. Add it to a page so people can open it.', 'family-notebook' ),
-		esc_url( admin_url( 'admin.php?page=family-notebook#famnb-app-page-box' ) ),
+		esc_url( famnb_settings_url( 'overview', 'famnb-app-page-box' ) ),
 		esc_html__( 'Create the notebook page', 'family-notebook' )
 	);
 }
