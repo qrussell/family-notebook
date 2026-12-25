@@ -150,6 +150,15 @@ The top of each workspace shows its card: a logo (an emoji or a small picture), 
 
 **🔍 Search** in the colored bar finds notes in the workspace by their words, including list items, links and contacts. The **📅** button shows **Upcoming**: dates, reminders and due board cards from every note in the workspace.
 
+### Duplicate a workspace (Owners and Organizers)
+
+Tap **•••** and choose **📋 Duplicate Workspace** to start a new workspace from this one, for example next year's school folder or another camping trip. The copy gets the folders, notes, templates, photos, files, the workspace card and the colour, and you are its owner.
+
+- **Start fresh** (on at first) unticks checklists, chores and ingredients and clears due dates.
+- **Copy the people too** (off at first) gives everyone the same role in the copy. Otherwise only you are in it, and you can invite people as usual.
+
+Comments, note history and the trash are not copied.
+
 ### Edit or delete a workspace (Owners)
 
 Owners open the **•••** menu at the right of the workspace's colored bar:

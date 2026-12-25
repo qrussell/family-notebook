@@ -248,6 +248,7 @@ const App = () => {
                         workspaces={workspaces}
                         onBack={() => navigate({})} 
                         onWorkspaceChange={(patch) => setWorkspaces(list => list.map(w => String(w.id) === String(patch.id) ? { ...w, ...patch } : w))}
+                        onDuplicated={(ws) => apiFetch({ path: '/family-notebook/v1/workspaces' }).catch(() => null).then((data) => { setWorkspaces(data || (list => [...list, ws])); navigate({ ws: String(ws.id) }); })}
                     />
                 ) : (
                     <div className="fn-app-list-padding">

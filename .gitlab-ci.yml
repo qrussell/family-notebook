@@ -101,6 +101,8 @@ site-tests:
     - node tests/site/i18n_ui.js
     - python3 tests/site/privacy_test.py
     - node tests/site/privacy_ui.js
+    - python3 tests/site/workspace_copy_test.py
+    - node tests/site/workspace_copy_ui.js
     - python3 tests/site/uninstall_test.py
     - node tests/site/theme_check.js
 

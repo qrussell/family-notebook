@@ -15,6 +15,7 @@ const TemplateGallery = lazyComponent(() => import(/* webpackChunkName: "templat
 import EmailPrefs from './EmailPrefs';
 import OtherDevices from './OtherDevices';
 import YourData from './YourData';
+import DuplicateWorkspace from './DuplicateWorkspace';
 import { PhoneTabs, MeSheet, HomeSummary, WorkspaceSwitcher, phoneStyles } from './PhoneShell';
 import { TrashSheet, HistorySheet } from './Trash';
 import { InviteLink } from './Invite';
@@ -40,7 +41,7 @@ const getContrastTextColor = (hexColor) => {
     return luminance > 0.5 ? '#0f172a' : '#ffffff';
 };
 
-const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange }) => {
+const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange, onDuplicated = null }) => {
     const [items, setItems] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     
@@ -107,6 +108,7 @@ const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange }
     const [isEmailPrefsOpen, setIsEmailPrefsOpen] = useState(false);
     const [isDevicesOpen, setIsDevicesOpen] = useState(false);
     const [isYourDataOpen, setIsYourDataOpen] = useState(false);
+    const [isDuplicating, setIsDuplicating] = useState(false);
     const [isTrashOpen, setIsTrashOpen] = useState(false);
     const [historyNote, setHistoryNote] = useState(null);
     const [noteReload, setNoteReload] = useState(0);
@@ -477,6 +479,7 @@ const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange }
         { label: __('Signed-in Devices', 'family-notebook'), icon: '🔐', onClick: () => setIsDevicesOpen(true) },
         { label: __('Your Data', 'family-notebook'), icon: '📦', onClick: () => setIsYourDataOpen(true) },
         { label: __('Edit Workspace', 'family-notebook'), icon: '✏️', onClick: () => setIsEditingWorkspace(true), hidden: !isOwner },
+        { label: __('Duplicate Workspace', 'family-notebook'), icon: '📋', onClick: () => setIsDuplicating(true), hidden: !canManageUsers || !onDuplicated },
         { label: __('Delete Workspace', 'family-notebook'), icon: '🗑️', onClick: deleteWorkspace, danger: true, hidden: !isOwner },
     ];
 
@@ -679,6 +682,7 @@ const WorkspaceView = ({ workspace, workspaces = [], onBack, onWorkspaceChange }
             {isEmailPrefsOpen && <EmailPrefs onClose={() => setIsEmailPrefsOpen(false)} />}
             {isDevicesOpen && <OtherDevices onClose={() => setIsDevicesOpen(false)} />}
             {isYourDataOpen && <YourData onClose={() => setIsYourDataOpen(false)} />}
+            {isDuplicating && <DuplicateWorkspace workspace={workspace} onClose={() => setIsDuplicating(false)} onDone={(ws) => { setIsDuplicating(false); onDuplicated(ws); }} />}
             {isMeOpen && (
                 <MeSheet onClose={() => setIsMeOpen(false)} installPrompt={installPrompt}
                     onInstall={() => { setIsMeOpen(false); handleInstallApp(); }}
