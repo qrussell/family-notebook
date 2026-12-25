@@ -12,6 +12,8 @@ every merge request and on `main`.
 | `theme-matrix.sh` | Runs the check on the default theme, then on each theme zip (or Divi 4 and Divi 5 from a fixtures clone), comparing their styles with the default theme's. |
 | `pn_fixes_test.py` | REST and page checks for the fixes carried over from Professional Notebook (1.3.1): numbers and unknown blocks, date chips, frame headers, invite links that wait for a tap, the sign-in card with other plugins' fields, private file caching, failed invitation emails, deleted accounts. Needs Python 3 with `requests`. |
 | `pn_fixes_ui.js` | Browser checks for the same release: category order and Edit Layout's Category order, Viewers' disabled boxes, the Join card from an invite link, 16 px fields on phones, the + button in a narrow column. |
+| `trash_test.py` | REST checks for trash and note history (1.4.0): deleted notes and workspaces go to trash, who can see, restore and empty it, the purge after the set days, saved versions and restoring one. Needs Python 3 with `requests`. |
+| `trash_ui.js` | Browser checks for the same: delete a note and restore it from Trash, restore an earlier version from History, delete a workspace and bring it back from Recently deleted. |
 | `install.php`, `setup.php`, `wp-config.php`, `router.php`, `mail-log.php` | Pieces of the site. `mail-log.php` writes emails to `wp-content/mail.log` instead of sending them. |
 
 ## What the theme check looks at

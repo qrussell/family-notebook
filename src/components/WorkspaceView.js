@@ -8,6 +8,7 @@ import UpcomingSheet, { UpcomingButton, useSoonCount } from './UpcomingSheet';
 import { Sheet, ActionMenu, Icon, useIsMobile } from './ui';
 import { TemplateGallery, TemplateField } from './TemplateGallery';
 import EmailPrefs from './EmailPrefs';
+import { TrashSheet, HistorySheet } from './Trash';
 import { InviteLink } from './Invite';
 import { WorkspaceCard } from './WorkspaceCard';
 import { StorageUsage } from '../blocks/media';
@@ -91,6 +92,9 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
     // Upcoming dates; the badge counts dates inside their reminder window and refreshes on navigation.
     const [isUpcomingOpen, setIsUpcomingOpen] = useState(false);
     const [isEmailPrefsOpen, setIsEmailPrefsOpen] = useState(false);
+    const [isTrashOpen, setIsTrashOpen] = useState(false);
+    const [historyNote, setHistoryNote] = useState(null);
+    const [noteReload, setNoteReload] = useState(0);
     const [cardEditRequest, setCardEditRequest] = useState(0);
     const soonCount = useSoonCount(workspace.id, `${activeNoteId}-${isUpcomingOpen}`);
     const activeNotes = selectedFolder ? items.filter(item => item.parent_id === selectedFolder.id) : [];
@@ -339,7 +343,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
     
     const handleDeleteFolder = () => {
         if (!selectedFolder) return;
-        if (!window.confirm(sprintf(__('Are you sure you want to delete the folder "%s" and ALL notes inside it?', 'family-notebook'), selectedFolder.title))) return;
+        if (!window.confirm(sprintf(__('Move the folder "%s" and all notes inside it to the trash? You can restore them from Trash in the workspace menu.', 'family-notebook'), selectedFolder.title))) return;
 
         apiFetch({ path: `/family-notebook/v1/notes/${selectedFolder.id}`, method: 'DELETE' })
             .then(() => {
@@ -366,7 +370,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
 
     const handleDeleteNote = (e, noteId, noteTitle) => {
         if (e) e.stopPropagation();
-        if (!window.confirm(sprintf(__('Delete the note "%s"?', 'family-notebook'), noteTitle))) return;
+        if (!window.confirm(sprintf(__('Move the note "%s" to the trash? You can restore it from Trash in the workspace menu.', 'family-notebook'), noteTitle))) return;
 
         apiFetch({ path: `/family-notebook/v1/notes/${noteId}`, method: 'DELETE' })
             .then(() => setItems(items.filter(item => Number(item.id) !== Number(noteId))))
@@ -439,7 +443,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
     const viewAnim = `fn-view-${isMobile ? getDirection() : 'fade'}`;
 
     const deleteWorkspace = () => {
-        if (window.confirm(__("Are you sure you want to delete this workspace and ALL notes? This cannot be undone.", 'family-notebook'))) {
+        if (window.confirm(__("Delete this workspace and all its notes? Everyone loses access at once. You can restore it from Recently deleted under your workspaces until it is deleted for good.", 'family-notebook'))) {
             apiFetch({ path: `/family-notebook/v1/workspaces/${workspace.id}`, method: 'DELETE' })
                 .then(() => { navigate({}, { replace: true }); window.location.reload(); })
                 .catch(() => alert(__('Failed to delete workspace.', 'family-notebook')));
@@ -451,6 +455,8 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
         { label: __('Manage Access', 'family-notebook'), icon: '👥', onClick: () => setIsManagingUsers(true), hidden: !canManageUsers || !isMobile },
         { label: __('New Folder', 'family-notebook'), icon: '📁', onClick: () => { setQuickAddType('folder'); setIsQuickAddOpen(true); }, hidden: !canEdit || !isMobile },
         { label: isImporting ? __('Importing...', 'family-notebook') : __('Upload Template', 'family-notebook'), icon: '⬆️', onClick: () => fileInputRef.current && fileInputRef.current.click(), hidden: !canEdit },
+        { label: __('Note history', 'family-notebook'), icon: '🕘', onClick: () => activeNote && setHistoryNote({ id: activeNote.id, title: activeNote.title }), hidden: !canEdit || !activeNote },
+        { label: __('Trash', 'family-notebook'), icon: '♻️', onClick: () => setIsTrashOpen(true), hidden: !canEdit },
         { label: __('Workspace Card', 'family-notebook'), icon: '🪪', onClick: () => { if (nav.folder) toWorkspace(); setCardEditRequest(n => n + 1); }, hidden: !canManageUsers },
         { label: __('Email Alerts', 'family-notebook'), icon: '✉️', onClick: () => setIsEmailPrefsOpen(true), hidden: !(window.famnbAppConfig && window.famnbAppConfig.emailAlerts) },
         { label: __('Edit Workspace', 'family-notebook'), icon: '✏️', onClick: () => setIsEditingWorkspace(true), hidden: !isOwner },
@@ -466,6 +472,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
     const noteActions = (note) => [
         { label: __('Copy Note', 'family-notebook'), icon: '⎘', onClick: () => setActionNote({ id: note.id, type: 'copy' }) },
         { label: __('Move Note', 'family-notebook'), icon: '➡️', onClick: () => setActionNote({ id: note.id, type: 'move' }) },
+        { label: __('History', 'family-notebook'), icon: '🕘', onClick: () => setHistoryNote({ id: note.id, title: note.title }) },
         { label: __('Delete Note', 'family-notebook'), icon: '🗑️', onClick: () => handleDeleteNote(null, note.id, note.title), danger: true },
     ];
 
@@ -601,7 +608,7 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
 
     const noteView = activeNoteId && (
         <NoteEditor
-            key={activeNoteId}
+            key={`${activeNoteId}-${noteReload}`}
             noteId={activeNoteId}
             workspaceId={workspace.id}
             workspaceName={workspace.name}
@@ -645,6 +652,19 @@ const WorkspaceView = ({ workspace, onBack, onWorkspaceChange }) => {
             `}</style>
 
             {isEmailPrefsOpen && <EmailPrefs onClose={() => setIsEmailPrefsOpen(false)} />}
+
+            {isTrashOpen && (
+                <TrashSheet workspaceId={workspace.id} onClose={() => setIsTrashOpen(false)}
+                    onRestored={() => apiFetch({ path: `/family-notebook/v1/notes?workspace_id=${workspace.id}` }).then(setItems).catch(console.error)} />
+            )}
+
+            {historyNote && (
+                <HistorySheet noteId={historyNote.id} title={historyNote.title} onClose={() => setHistoryNote(null)}
+                    onRestored={(r) => {
+                        setItems(list => list.map(item => Number(item.id) === Number(historyNote.id) ? { ...item, title: r.title } : item));
+                        if (Number(historyNote.id) === activeNoteId) setNoteReload(n => n + 1);
+                    }} />
+            )}
 
             {isUpcomingOpen && (
                 <UpcomingSheet workspaceId={workspace.id} folders={folders} onClose={() => setIsUpcomingOpen(false)}

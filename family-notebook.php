@@ -212,7 +212,8 @@ function famnb_count_workspace_owners( $workspace_id ) {
 /** Workspace id of a note, or 0 if the id isn't a Family Notebook note. */
 function famnb_get_note_workspace_id( $note_id ) {
     $post = get_post( $note_id );
-    if ( ! $post || 'famnb_note_page' !== $post->post_type ) return 0;
+    // Notes in the trash belong to no workspace until restored (includes/trash.php).
+    if ( ! $post || 'famnb_note_page' !== $post->post_type || 'trash' === $post->post_status ) return 0;
     return intval( get_post_meta( $note_id, '_famnb_workspace_id', true ) );
 }
 
@@ -240,6 +241,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/invites.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/workspace-card.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/media.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/hardening.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/trash.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -648,10 +650,9 @@ function famnb_api_delete_note($request) {
     $id = intval($request['id']);
     $ws = famnb_get_note_workspace_id($id);
     if ( ! famnb_user_can_edit_workspace( $ws ) ) return famnb_forbidden();
-    // Delete the notes inside a folder too (get_posts defaults to post_type 'post', so name it).
-    foreach(get_posts(['post_type' => 'famnb_note_page', 'post_parent' => $id, 'post_status' => 'any', 'posts_per_page' => -1]) as $c) wp_delete_post($c->ID, true);
-    wp_delete_post($id, true);
-    return rest_ensure_response(['deleted' => true]);
+    // To the trash, with a folder's notes (includes/trash.php); restorable for famnb_trash_days().
+    famnb_trash_note( $id );
+    return rest_ensure_response(['deleted' => true, 'trash_days' => famnb_trash_days()]);
 }
 
 function famnb_api_get_templates($request) {
@@ -976,15 +977,9 @@ function famnb_api_delete_workspace($request) {
     $role = $wpdb->get_var($wpdb->prepare("SELECT app_role FROM {$wpdb->prefix}famnb_workspace_members WHERE workspace_id = %d AND user_id = %d", $ws, $current_user_id));
     if ($role !== 'owner') return famnb_forbidden( __('Only owners can delete workspaces.', 'family-notebook') );
 
-    $wpdb->delete($wpdb->prefix . 'famnb_workspaces', ['id' => $ws]);
-    $wpdb->delete($wpdb->prefix . 'famnb_workspace_members', ['workspace_id' => $ws]);
-    famnb_delete_workspace_card($ws);
-    famnb_delete_workspace_media($ws);
-    
-    $notes = get_posts(['post_type' => ['famnb_note_page', 'famnb_template'], 'post_status' => 'any', 'meta_key' => '_famnb_workspace_id', 'meta_value' => $ws, 'posts_per_page' => -1]);
-    foreach($notes as $n) wp_delete_post($n->ID, true);
-
-    return rest_ensure_response(['deleted' => true]);
+    // To the trash (includes/trash.php): restorable for famnb_trash_days(), then deleted for good.
+    famnb_trash_workspace( $ws );
+    return rest_ensure_response(['deleted' => true, 'trash_days' => famnb_trash_days()]);
 }
 
 // 7. Admin Panel
@@ -1615,6 +1610,7 @@ register_deactivation_hook( __FILE__, 'famnb_plugin_deactivation' );
 function famnb_plugin_deactivation() {
     wp_clear_scheduled_hook( 'famnb_daily_emails' );
     wp_clear_scheduled_hook( 'famnb_media_cleanup' );
+    wp_clear_scheduled_hook( 'famnb_trash_purge' );
 }
 function famnb_plugin_activation() {
     $moved = famnb_migrate_legacy_data();

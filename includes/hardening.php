@@ -95,7 +95,7 @@ function famnb_delete_workspace_everything( $ws ) {
 	$posts = get_posts(
 		array(
 			'post_type'      => array( 'famnb_note_page', 'famnb_template' ),
-			'post_status'    => 'any',
+			'post_status'    => array( 'any', 'trash' ),
 			'meta_key'       => '_famnb_workspace_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 			'meta_value'     => $ws, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 			'posts_per_page' => -1,

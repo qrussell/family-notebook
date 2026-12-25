@@ -21,6 +21,16 @@ global $wpdb;
  */
 $famnb_post_types = array( 'famnb_note_page', 'famnb_template', 'famnb_media', 'fn_note_page', 'fn_template' );
 
+// Note history: WordPress revisions of the notes (post_type 'revision'), before the notes go.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE post_id IN ( SELECT ID FROM {$wpdb->posts} WHERE post_type = 'revision' AND post_parent IN ( SELECT ID FROM {$wpdb->posts} WHERE post_type = %s ) )", 'famnb_note_page' ) );
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
+$famnb_revisions = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'revision' AND post_parent IN ( SELECT ID FROM {$wpdb->posts} WHERE post_type = %s )", 'famnb_note_page' ) );
+foreach ( array_chunk( array_map( 'intval', (array) $famnb_revisions ), 500 ) as $famnb_chunk ) {
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- One-time cleanup on uninstall; integers only.
+	$wpdb->query( "DELETE FROM {$wpdb->posts} WHERE ID IN (" . implode( ',', $famnb_chunk ) . ')' );
+}
+
 foreach ( $famnb_post_types as $famnb_post_type ) {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
 	$wpdb->query(
@@ -58,7 +68,7 @@ foreach ( array( 'famnb_workspaces', 'famnb_workspace_members', 'fn_workspaces',
 /**
  * 3. DELETE PLUGIN OPTIONS
  */
-foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'email_alerts', 'join_roles', 'media_quota_mb', 'media_file_mb', 'disabled_blocks' ) as $famnb_option ) {
+foreach ( array( 'app_login_url', 'starter_workspace_id', 'offline_mode', 'offline_notice', 'toolbar_roles', 'app_name', 'app_icon_id', 'email_alerts', 'join_roles', 'media_quota_mb', 'media_file_mb', 'disabled_blocks', 'trashed_workspaces' ) as $famnb_option ) {
 	delete_option( 'famnb_' . $famnb_option );
 	delete_option( 'fn_' . $famnb_option );
 }
@@ -76,6 +86,7 @@ foreach ( array( 'famnb_email_prefs', 'famnb_reminders_sent', 'famnb_digest_sent
 }
 wp_clear_scheduled_hook( 'famnb_daily_emails' );
 wp_clear_scheduled_hook( 'famnb_media_cleanup' );
+wp_clear_scheduled_hook( 'famnb_trash_purge' );
 
 /**
  * 5. PRIVATE PHOTOS AND FILES (uploads/family-notebook)

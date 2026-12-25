@@ -36,7 +36,8 @@ function famnb_join_workspace_by_code( $user_id, $code ) {
 	}
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own table.
 	$ws = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}famnb_workspaces WHERE join_code = %s", $code ) );
-	if ( ! $ws ) {
+	// A workspace in the trash takes nobody in (includes/trash.php).
+	if ( ! $ws || ( function_exists( 'famnb_is_workspace_trashed' ) && famnb_is_workspace_trashed( $ws ) ) ) {
 		return 0;
 	}
 	$table = $wpdb->prefix . 'famnb_workspace_members';

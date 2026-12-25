@@ -79,6 +79,8 @@ site-tests:
     - tests/site/setup-site.sh
     - python3 tests/site/pn_fixes_test.py
     - node tests/site/pn_fixes_ui.js
+    - python3 tests/site/trash_test.py
+    - node tests/site/trash_ui.js
     - node tests/site/theme_check.js
 
 # Theme compatibility: the app, its settings page and the Divi Builder on a throwaway
