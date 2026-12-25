@@ -27,6 +27,8 @@ every merge request and on `main`.
 | `phone_shell_ui.js` | Phone shell (1.3.2): tab bar (Home, Search, Upcoming, Me) on phones, hidden while typing, + above it; workspace home with Coming up and Recently changed; Me with name, Signed-in Devices, Sign out and All workspaces; Switch Workspace menu on a laptop. |
 | `speed_ui.js` | Speed (1.3.2): main file under 260 KB; note editor, template gallery, Table/Board/Meal plan and QR code load when first needed; the page carries the workspace list; every chunk listed and served; the offline copy keeps them; members table indexes added on update. |
 | `site_health_test.py` | Site Health (1.3.2): the notebook page, email (failures remembered 7 days; Send test email clears or records them; admins only) and late scheduled jobs. Puts everything back. |
+| `i18n_test.py` | Translations and Multisite (1.3.2): the .pot is shipped and up to date (bin/make-pot.sh --check), PHP uses a translation in languages/, network activation is refused, uninstall runs per site. |
+| `i18n_ui.js` | Browser check: with French JSON translations, the main app file and the note editor chunk both show French. |
 | `uninstall_test.py` | Deleting the plugin (1.4.0), on a throwaway copy of the site: with *Delete all notebook data too* off (default) workspaces, notes, files and settings stay and only the scheduled jobs stop (one-off comment alerts too); with it on, everything goes. |
 | `install.php`, `setup.php`, `wp-config.php`, `router.php`, `mail-log.php` | Pieces of the site. `mail-log.php` writes emails to `wp-content/mail.log` instead of sending them. |
 

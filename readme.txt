@@ -76,6 +76,14 @@ The app's JavaScript in the `build/` folder is compiled from the React source in
 
 == Frequently Asked Questions ==
 
+= Can it be translated? =
+
+Yes. The translation template is languages/family-notebook.pot. Put family-notebook-LOCALE.mo, and the JSON files that WP-CLI's `wp i18n make-json` writes for the app's texts, in wp-content/languages/plugins/.
+
+= Does it work on WordPress Multisite? =
+
+Yes, one notebook per site. Activate Family Notebook on each site that needs it (network activation is refused). Each site gets its own workspaces, settings and data.
+
 = Where is my family's data stored? =
 
 In your own WordPress database. Nothing is sent to the plugin author or to any other service.

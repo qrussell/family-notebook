@@ -11,6 +11,7 @@
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       family-notebook
+ * Domain Path:       /languages
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -405,6 +406,10 @@ function famnb_enqueue_react_app() {
                 'chunks'    => famnb_app_chunk_urls(),
             ]);
             // The signed-in person's workspace list, so the first screen draws without waiting for REST.
+            $famnb_chunk_i18n = famnb_chunk_translations_script();
+            if ( '' !== $famnb_chunk_i18n ) {
+                wp_add_inline_script( 'family-notebook-app', $famnb_chunk_i18n, 'before' );
+            }
             $famnb_preload = famnb_app_preload_script();
             if ( '' !== $famnb_preload ) {
                 wp_add_inline_script( 'family-notebook-app', $famnb_preload, 'before' );
@@ -1703,6 +1708,12 @@ function famnb_render_app_shortcode() {
 }
 
 register_activation_hook( __FILE__, 'famnb_plugin_activation' );
+
+/** Translations shipped in languages/ (a translation from translate.wordpress.org, if any, comes first). */
+add_action( 'init', 'famnb_load_textdomain', 1 );
+function famnb_load_textdomain() {
+    load_plugin_textdomain( 'family-notebook', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- The GitHub build ships its own languages folder.
+}
 register_deactivation_hook( __FILE__, 'famnb_plugin_deactivation' );
 /** Stop the daily email job; it is scheduled again on the next page load after reactivation. */
 function famnb_plugin_deactivation() {
@@ -1710,7 +1721,16 @@ function famnb_plugin_deactivation() {
     wp_clear_scheduled_hook( 'famnb_media_cleanup' );
     wp_clear_scheduled_hook( 'famnb_trash_purge' );
 }
-function famnb_plugin_activation() {
+function famnb_plugin_activation( $network_wide = false ) {
+    // Multisite: each site keeps its own notebook, so the plugin is activated on each site that
+    // needs it, never for the whole network at once.
+    if ( is_multisite() && $network_wide ) {
+        wp_die(
+            esc_html__( 'Family Notebook keeps one notebook per site. Activate it on each site that needs it (Sites > the site > Plugins), not for the whole network.', 'family-notebook' ),
+            esc_html__( 'Activate per site', 'family-notebook' ),
+            array( 'back_link' => true )
+        );
+    }
     $moved = famnb_migrate_legacy_data();
     famnb_create_custom_tables();
     if ( $moved ) {
