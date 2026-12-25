@@ -1,6 +1,6 @@
 // Accessibility checks (1.3.2, from Professional Notebook !70): axe-core (WCAG 2.1 A and AA rules)
 // on the app's main screens: the sign-in and forgot-password cards, the workspace list, a
-// workspace, a note with its blocks, Edit Layout and Add Block, the main sheets, and the phone
+// workspace, a note with its blocks, a block being edited and Add Block, the main sheets, and the phone
 // layout with its tab bar and Me sheet. Fails on any serious or critical issue; moderate and minor
 // ones are listed. Only the app is checked (#family-notebook-root and its sheets), not the theme.
 // axe-core comes from AXE_PATH, else Node's search path (CI installs it next to Playwright), else
@@ -66,9 +66,10 @@ const AXE = fs.readFileSync(axePath, 'utf8');
     await sheet(o, 'Duplicate Workspace', 'Duplicate Workspace sheet');
     await o.goto('about:blank'); await o.goto(`${U}/notebook/#/w/${ws.id}/f/${f.id}/n/${n.id}`); await o.getByText('Boxes').first().waitFor({ timeout: 30000 });
     await scan(o, 'note with text, checklist, chores, links and dates');
-    if (await o.getByRole('button', { name: /Edit Layout/ }).count()) {
-      await o.getByRole('button', { name: /Edit Layout/ }).first().click(); await o.waitForTimeout(800);
-      await scan(o, 'Edit Layout');
+    if (await o.getByRole('button', { name: /^Edit / }).count()) {
+      await o.getByRole('button', { name: /^Edit / }).first().click(); await o.waitForTimeout(800);
+      await scan(o, 'a block being edited');
+      await o.getByRole('button', { name: /Done/ }).first().click(); await o.waitForTimeout(300);
       await o.getByRole('button', { name: '+ Add Block' }).click(); await o.locator('.fn-add-tile').first().waitFor({ timeout: 15000 });
       await scan(o, 'Add Block sheet');
       await o.keyboard.press('Escape'); await o.waitForTimeout(300);

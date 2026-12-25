@@ -1,4 +1,4 @@
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { getBlockType, createBlock, cloneBlock, categoriesIn, BLOCK_GROUPS, blocksInGroup, UnknownBlock } from '../blocks';
@@ -14,6 +14,32 @@ import { subscribeChanges } from '../changes';
 import { markPrintPath, clearPrintPath, whenPrintReady, printStyles } from '../print';
 
 // What the server stored after cleaning the HTML; the base for later merges.
+const blockToolStyles = `
+    .fn-block-shell { position: relative; border-radius: 10px; }
+    .fn-block-shell.has-tools { padding-top: 6px; }
+    .fn-block-tools { position: absolute; top: -12px; right: 12px; display: flex; gap: 0; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; box-shadow: 0 2px 6px rgba(15,23,42,.08); overflow: hidden; z-index: 10; opacity: 0; transition: opacity .15s; }
+    .fn-block-shell:hover > .fn-block-tools, .fn-block-shell:focus-within > .fn-block-tools, .fn-block-shell.is-editing > .fn-block-tools, .fn-block-tools.is-review { opacity: 1; }
+    @media (hover: none) { .fn-block-tools { opacity: 1; } }
+    .fn-block-tool { background: transparent; border: 0; border-right: 1px solid #e2e8f0; padding: 6px 11px; min-height: 32px; cursor: pointer; color: #334155; font-size: 13px; font-weight: 600; line-height: 1; }
+    .fn-block-tool:last-child { border-right: 0; }
+    .fn-block-tool:disabled { opacity: .3; cursor: not-allowed; }
+    .fn-block-tool.is-danger { color: #b91c1c; font-size: 17px; }
+    .fn-block-tool.is-done { color: #fff; background: var(--fn-accent, #0284c7); }
+    .fn-block-tool:focus-visible { outline: 2px solid var(--fn-accent, #0284c7); outline-offset: -2px; }
+    .fn-block-shell.is-editing { box-shadow: 0 0 0 2px var(--fn-accent, #0284c7); }
+    .fn-insert-block { position: absolute; top: -14px; left: 12px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #cbd5e1; background: #fff; color: #475569; font-size: 18px; line-height: 1; cursor: pointer; z-index: 9; opacity: 0; transition: opacity .15s; display: flex; align-items: center; justify-content: center; padding: 0; }
+    .fn-block-shell:hover > .fn-insert-block, .fn-insert-block:focus-visible { opacity: 1; }
+    @media (hover: none) { .fn-insert-block { display: none; } }
+    .fn-add-block-bar { padding: 15px; background-color: #f1f5f9; border-radius: 8px; }
+    .fn-add-block-bar .fn-search-note { margin: 10px 0 0; }
+    .fn-note-title-input { font-size: 28px; font-weight: bold; color: #0f172a; border: 1px solid transparent; border-radius: 8px; padding: 2px 6px; margin: 0 0 18px -7px; width: calc(100% + 7px); background: transparent; outline: none; font-family: inherit; }
+    .fn-note-title-input:hover { border-color: #e2e8f0; }
+    .fn-note-title-input:focus { border-color: var(--fn-accent, #0284c7); background: #fff; }
+    @media (max-width: 768px) { .fn-note-title-input { font-size: 22px; margin-bottom: 12px; } }
+    .fn-print-title-only { display: none; }
+    @media print { .fn-print-zone .fn-print-title-only { display: block !important; } .fn-print-zone .fn-note-title-input { display: none !important; } }
+`;
+
 const storedTabs = (res, sent) => {
     const stored = res && res.content ? toTabs(res.content) : [];
     return stored.length ? stored : sent;
@@ -32,7 +58,14 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
     const [activeTabId, setActiveTabId] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
-    const [isEditMode, setIsEditMode] = useState(false); 
+    // Edit in place: people who may edit change blocks where they are, one block at a time, and
+    // every change saves by itself. isEditMode is only the review of offline changes that could
+    // not be combined automatically (openOfflineConflict).
+    const [isEditMode, setIsEditMode] = useState(false);
+    const [editingBlockId, setEditingBlockId] = useState(null);
+    const editingRef = useRef(null);
+    editingRef.current = editingBlockId;
+    const [insertAt, setInsertAt] = useState(null); // where Add Block puts the new block
     const [syncNotice, setSyncNotice] = useState('');
     const [isAddingBlock, setIsAddingBlock] = useState(false);
     // Print or save as PDF: printAll renders every page for the print; the sheet asks which.
@@ -51,6 +84,11 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
     // unmounts) never build on a stale copy.
     const tabsRef = useRef(tabs);
     tabsRef.current = tabs;
+    const titleRef = useRef(title);
+    titleRef.current = title;
+    // Typing saves after a short pause; leaving the note, hiding the app or Done saves at once.
+    const saveTimer = useRef(null);
+    const queuedTabs = useRef(null);
 
     useEffect(() => {
         if (!syncNotice) return;
@@ -82,9 +120,6 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                 const wantPage = takePendingPage(Number(noteId));
                 setActiveTabId(initialTabs.some(t => t.id === wantPage) ? wantPage : initialTabs[0].id);
 
-                if (canEdit && (!data.content || (Array.isArray(data.content) && data.content.length === 0) || (data.content.tabs && data.content.tabs.length === 0))) {
-                    setIsEditMode(true);
-                }
                 setIsLoading(false);
                 // Offline edits to this note that could not be merged automatically.
                 return offline.getConflict(Number(noteId)).then(openOfflineConflict);
@@ -136,12 +171,13 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
         if (isEditMode || isMergeMode) return undefined;
 
         const fetchUpdates = () => {
-            if (document.visibilityState !== 'visible' || pendingSaves.current > 0 || isTextEditing()) return;
+            const busy = () => pendingSaves.current > 0 || saveTimer.current || editingRef.current || isTextEditing();
+            if (document.visibilityState !== 'visible' || busy()) return;
 
             apiFetch({ path: `/family-notebook/v1/notes/${noteId}` })
                 .then((data) => {
-                    // Skip if nothing changed, or if a save of ours started meanwhile.
-                    if (!data || data.last_modified === lastModRef.current || pendingSaves.current > 0 || isTextEditing()) return;
+                    // Skip if nothing changed, or if a change of ours started meanwhile.
+                    if (!data || data.last_modified === lastModRef.current || busy()) return;
                     const serverTabs = toTabs(data.content);
                     if (serverTabs.length) {
                         setTabs(serverTabs);
@@ -181,15 +217,32 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
     };
     const onPrintClick = () => (tabs.length > 1 ? setIsPrintSheetOpen(true) : startPrint(false));
 
-    // Unsaved Edit Layout changes: ask before leaving the note (Back button, swipe, links).
+    // Changes save by themselves: leaving the note or the page saves what is still waiting.
+    // Only the review of offline changes (isEditMode) asks before leaving without saving.
     const hasUnsavedLayout = () => isEditMode && canEdit && (title !== savedTitleRef.current || JSON.stringify(tabs) !== JSON.stringify(baseRef.current));
     const guardRef = useRef(hasUnsavedLayout);
     guardRef.current = hasUnsavedLayout;
+    const flushRef = useRef(() => {});
     useEffect(() => {
-        setLeaveGuard(() => !guardRef.current() || window.confirm(__('You have unsaved layout changes. Leave without saving them?', 'family-notebook')));
-        const onUnload = (e) => { if (guardRef.current()) { e.preventDefault(); e.returnValue = ''; } };
+        setLeaveGuard(() => {
+            flushRef.current();
+            return !guardRef.current() || window.confirm(__('You have unsaved changes. Leave without saving them?', 'family-notebook'));
+        });
+        const onUnload = (e) => {
+            flushRef.current();
+            if (guardRef.current() || pendingSaves.current > 0) { e.preventDefault(); e.returnValue = ''; }
+        };
+        const onHide = () => { if (document.visibilityState === 'hidden') flushRef.current(); };
         window.addEventListener('beforeunload', onUnload);
-        return () => { setLeaveGuard(null); window.removeEventListener('beforeunload', onUnload); };
+        window.addEventListener('pagehide', onHide);
+        document.addEventListener('visibilitychange', onHide);
+        return () => {
+            flushRef.current();
+            setLeaveGuard(null);
+            window.removeEventListener('beforeunload', onUnload);
+            window.removeEventListener('pagehide', onHide);
+            document.removeEventListener('visibilitychange', onHide);
+        };
     }, []);
 
     const cancelLayoutEdit = () => {
@@ -283,12 +336,13 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
             return apiFetch({
                 path: `/family-notebook/v1/notes/${noteId}`,
                 method: 'PUT',
-                data: { title: title, content: { tabs: toSend }, last_modified: lastModRef.current }
+                data: { title: titleRef.current, content: { tabs: toSend }, last_modified: lastModRef.current }
             })
             .then(res => {
                 setLM(res.last_modified);
                 setBase(storedTabs(res, toSend));
-                if (toSend !== currentTabs && pendingSaves.current === 1) setTabs(toSend);
+                savedTitleRef.current = titleRef.current;
+                if (toSend !== currentTabs && pendingSaves.current === 1 && !saveTimer.current) setTabs(toSend);
             })
             .catch(err => {
                 if (err.code === 'conflict' || err.status === 409) {
@@ -298,6 +352,38 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
             });
         }).catch(console.error).then(() => { pendingSaves.current -= 1; });
     };
+
+    // Typing in a block saves after a short pause, so a word is one save, not one per letter.
+    const flushSave = () => {
+        if (!saveTimer.current) return;
+        clearTimeout(saveTimer.current);
+        saveTimer.current = null;
+        const queued = queuedTabs.current;
+        queuedTabs.current = null;
+        if (queued) silentAutoSave(queued);
+    };
+    flushRef.current = flushSave;
+    const queueSave = (currentTabs, delay = 700) => {
+        queuedTabs.current = currentTabs;
+        if (saveTimer.current) clearTimeout(saveTimer.current);
+        saveTimer.current = setTimeout(flushSave, delay);
+    };
+    const saveNow = (currentTabs) => {
+        if (saveTimer.current) { clearTimeout(saveTimer.current); saveTimer.current = null; queuedTabs.current = null; }
+        silentAutoSave(currentTabs);
+    };
+
+    // The note's title, renamed in place: saved when the field is left.
+    const commitTitle = () => {
+        if (!canEdit || title === savedTitleRef.current) return;
+        if (!title.trim()) { setTitle(savedTitleRef.current); return; }
+        saveNow(tabsRef.current);
+        if (onNoteUpdated) onNoteUpdated(noteId, title);
+    };
+
+    // Done with a block: save it now and show it as it reads.
+    const finishEditing = () => { flushSave(); setEditingBlockId(null); };
+    const startEditing = (blockId) => { flushSave(); setEditingBlockId(blockId); };
 
     const handleSave = (forceOverwrite = false) => {
         if (!canEdit) return;
@@ -433,9 +519,22 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
         if (!canEdit) return;
         const newBlock = createBlock(type);
         setIsAddingBlock(false);
-        const updatedTabs = tabs.map(t => t.id === activeTabId ? { ...t, blocks: [...(t.blocks || []), newBlock] } : t);
+        const at = insertAt;
+        setInsertAt(null);
+        const updatedTabs = tabsRef.current.map(t => {
+            if (t.id !== activeTabId) return t;
+            const blocks = [...(t.blocks || [])];
+            blocks.splice(at === null || at > blocks.length ? blocks.length : at, 0, newBlock);
+            return { ...t, blocks };
+        });
+        tabsRef.current = updatedTabs;
         setTabs(updatedTabs);
+        if (isEditMode) return;
+        saveNow(updatedTabs);
+        // A new block opens for editing (text blocks are always editable).
+        if (newBlock.type !== 'rich-text') setEditingBlockId(newBlock.id);
     };
+    const openAddBlock = (index) => { flushSave(); setInsertAt(index); setIsAddingBlock(true); };
 
     const moveBlock = (index, direction) => {
         if (!canEdit) return;
@@ -446,9 +545,10 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
             [newActiveBlocks[index + 1], newActiveBlocks[index]] = [newActiveBlocks[index], newActiveBlocks[index + 1]];
         }
         
-        const updatedTabs = tabs.map(t => t.id === activeTabId ? { ...t, blocks: newActiveBlocks } : t);
+        const updatedTabs = tabsRef.current.map(t => t.id === activeTabId ? { ...t, blocks: newActiveBlocks } : t);
+        tabsRef.current = updatedTabs;
         setTabs(updatedTabs);
-        silentAutoSave(updatedTabs); 
+        if (!isEditMode) saveNow(updatedTabs);
     };
 
     const updateBlock = (blockId, updatedBlockData) => {
@@ -460,18 +560,27 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
         ));
         tabsRef.current = updatedTabs;
         setTabs(updatedTabs);
-        if (!isEditMode) silentAutoSave(updatedTabs);
+        if (isEditMode) return;
+        // Typing in the block being edited waits for a pause; a tick elsewhere saves at once.
+        if (editingRef.current === blockId) queueSave(updatedTabs);
+        else saveNow(updatedTabs);
     };
 
     const removeBlock = (blockId) => {
         if (!canEdit) return;
-        const updatedTabs = tabs.map(t => {
+        // Saved at once; Note history in the workspace menu can bring it back.
+        if (!isEditMode && !window.confirm(__('Delete this block? Note history can bring it back.', 'family-notebook'))) return;
+        flushSave();
+        const updatedTabs = tabsRef.current.map(t => {
             if (t.id === activeTabId) {
                 return { ...t, blocks: t.blocks.filter(b => b.id !== blockId) };
             }
             return t;
         });
+        tabsRef.current = updatedTabs;
         setTabs(updatedTabs);
+        if (editingRef.current === blockId) setEditingBlockId(null);
+        if (!isEditMode) saveNow(updatedTabs);
     };
 
     const allBlocks = tabs.reduce((acc, tab) => acc.concat(tab.blocks || []), []);
@@ -523,39 +632,47 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
         );
     }
 
-    // One block, with its move and delete buttons in Edit Layout (only on the page being edited).
-    const renderBlock = (block, index, editable) => (
-        <div key={block.id} style={{ position: 'relative' }}>
-            {(() => {
-                const def = getBlockType(block.type);
-                if (!def) return <UnknownBlock block={block} />;
-                const BlockComponent = def.Component;
-                return <BlockComponent block={block} updateBlock={updateBlock} isEditMode={isEditMode} canEdit={canEdit} canTick={canEdit || canTick} workspaceId={workspaceId} noteId={noteId} workspaceName={workspaceName} noteTitle={title} availableCategories={availableCategories} />;
-            })()}
-
-            {isEditMode && canEdit && editable && (
-                <div 
-                    className="fn-hide-print" 
-                    style={{ 
-                        position: 'absolute', 
-                        top: '-10px', 
-                        right: '15px', 
-                        display: 'flex', 
-                        background: 'white', 
-                        border: '1px solid #cbd5e1', 
-                        borderRadius: '20px', 
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.05)', 
-                        overflow: 'hidden', 
-                        zIndex: 10 
-                    }}
-                >
-                    <button onClick={() => moveBlock(index, 'up')} disabled={index === 0} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === 0 ? 'not-allowed' : 'pointer', opacity: index === 0 ? 0.3 : 1, color: '#475569' }} title={__("Move Up", 'family-notebook')}>↑</button>
-                    <button onClick={() => moveBlock(index, 'down')} disabled={index === activeBlocks.length - 1} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === activeBlocks.length - 1 ? 'not-allowed' : 'pointer', opacity: index === activeBlocks.length - 1 ? 0.3 : 1, color: '#475569' }} title={__("Move Down", 'family-notebook')}>↓</button>
-                    <button onClick={() => removeBlock(block.id)} style={{ background: 'transparent', border: 'none', padding: '4px 10px', cursor: 'pointer', color: '#ef4444', fontWeight: 'bold' }} title={__("Delete Block", 'family-notebook')}>&times;</button>
-                </div>
-            )}
-        </div>
-    );
+    // One block. People who may edit get its tools: Edit / Done (text blocks are always
+    // editable), move up and down, and delete; and a + to add a block above it.
+    const renderBlock = (block, index, editable, count) => {
+        const def = getBlockType(block.type);
+        const editing = isEditMode || editingBlockId === block.id;
+        const tools = canEdit && editable && !isEditMode;
+        const label = def ? def.label : __('Block', 'family-notebook');
+        const alwaysEditable = block.type === 'rich-text';
+        return (
+            <div key={block.id} className={`fn-block-shell ${tools ? 'has-tools' : ''} ${editingBlockId === block.id ? 'is-editing' : ''}`}
+                onKeyDown={editingBlockId === block.id ? (e) => { if (e.key === 'Escape') { e.stopPropagation(); finishEditing(); } } : undefined}>
+                {tools && (
+                    <button type="button" className="fn-hide-print fn-insert-block" onClick={() => openAddBlock(index)} aria-label={sprintf(__('Add a block above %s', 'family-notebook'), label)} title={__('Add a block here', 'family-notebook')}><span aria-hidden="true">+</span></button>
+                )}
+                {tools && (
+                    <div className="fn-hide-print fn-block-tools" role="group" aria-label={sprintf(__('%s block', 'family-notebook'), label)}>
+                        {def && !alwaysEditable && (
+                            editingBlockId === block.id
+                                ? <button type="button" className="fn-block-tool is-done" onClick={finishEditing}>✓ {__('Done', 'family-notebook')}</button>
+                                : <button type="button" className="fn-block-tool" onClick={() => startEditing(block.id)} aria-label={sprintf(__('Edit %s', 'family-notebook'), label)}>✏️ {__('Edit', 'family-notebook')}</button>
+                        )}
+                        <button type="button" className="fn-block-tool" onClick={() => moveBlock(index, 'up')} disabled={index === 0} aria-label={sprintf(__('Move %s up', 'family-notebook'), label)} title={__('Move up', 'family-notebook')}>↑</button>
+                        <button type="button" className="fn-block-tool" onClick={() => moveBlock(index, 'down')} disabled={index === count - 1} aria-label={sprintf(__('Move %s down', 'family-notebook'), label)} title={__('Move down', 'family-notebook')}>↓</button>
+                        <button type="button" className="fn-block-tool is-danger" onClick={() => removeBlock(block.id)} aria-label={sprintf(__('Delete %s', 'family-notebook'), label)} title={__('Delete block', 'family-notebook')}>&times;</button>
+                    </div>
+                )}
+                {(() => {
+                    if (!def) return <UnknownBlock block={block} />;
+                    const BlockComponent = def.Component;
+                    return <BlockComponent block={block} updateBlock={updateBlock} isEditMode={editing} canEdit={canEdit} canTick={canEdit || canTick} workspaceId={workspaceId} noteId={noteId} workspaceName={workspaceName} noteTitle={title} availableCategories={availableCategories} />;
+                })()}
+                {isEditMode && canEdit && editable && (
+                    <div className="fn-hide-print fn-block-tools is-review">
+                        <button type="button" className="fn-block-tool" onClick={() => moveBlock(index, 'up')} disabled={index === 0} title={__('Move up', 'family-notebook')}>↑</button>
+                        <button type="button" className="fn-block-tool" onClick={() => moveBlock(index, 'down')} disabled={index === count - 1} title={__('Move down', 'family-notebook')}>↓</button>
+                        <button type="button" className="fn-block-tool is-danger" onClick={() => removeBlock(block.id)} title={__('Delete block', 'family-notebook')}>&times;</button>
+                    </div>
+                )}
+            </div>
+        );
+    };
 
     // --- STANDARD EDITOR UI ---
     return (
@@ -570,6 +687,7 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                 }
 
                 ${printStyles}
+                ${blockToolStyles}
 
                 /* NATIVE APP MOBILE EDGE-TO-EDGE OVERRIDE */
                 @media (max-width: 768px) {
@@ -593,17 +711,16 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
             <div className="fn-hide-print fn-action-bar fn-note-toolbar">
                 {isEditMode && canEdit ? (
                     <>
-                        <span className="fn-note-mode">✏️ {__('Editing layout', 'family-notebook')}</span>
+                        <span className="fn-note-mode">✏️ {__('Reviewing your offline changes', 'family-notebook')}</span>
                         <div className="fn-note-tools">
                             <button className="fn-btn" onClick={cancelLayoutEdit}>{__('Cancel', 'family-notebook')}</button>
-                            <button className="fn-btn" onClick={handleSaveToLibrary} title={__('Save as Template', 'family-notebook')} aria-label={__('Save as Template', 'family-notebook')}>💾 <span className="fn-hide-narrow">{__('Save as Template', 'family-notebook')}</span></button>
                             <button className="fn-btn fn-btn-primary" onClick={() => handleSave(false)} disabled={isSaving}>{isSaving ? __('Saving...', 'family-notebook') : __('Save Changes', 'family-notebook')}</button>
                         </div>
                     </>
                 ) : (
                     <div className="fn-note-tools" style={{ marginLeft: 'auto' }}>
                         <button className="fn-btn" onClick={onPrintClick} title={__('Print or save as PDF', 'family-notebook')} aria-label={__('Print or save as PDF', 'family-notebook')}>🖨️ <span className="fn-hide-narrow">{__('Print', 'family-notebook')}</span></button>
-                        {canEdit && <button className="fn-btn" onClick={() => setIsEditMode(true)}>✏️ {__('Edit Layout', 'family-notebook')}</button>}
+                        {canEdit && <button className="fn-btn" onClick={handleSaveToLibrary} title={__('Save as Template', 'family-notebook')} aria-label={__('Save as Template', 'family-notebook')}>💾 <span className="fn-hide-narrow">{__('Save as Template', 'family-notebook')}</span></button>}
                     </div>
                 )}
             </div>
@@ -617,6 +734,13 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
             <div className="fn-print-zone">
                 {isEditMode ? (
                     <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={__("Untitled Note", 'family-notebook')} style={{ fontSize: '28px', fontWeight: 'bold', border: 'none', paddingBottom: '10px', marginBottom: '20px', width: '100%', outline: 'none', color: '#0f172a', borderBottom: '1px dashed #cbd5e1' }} />
+                ) : canEdit ? (
+                    <>
+                        <h2 className="fn-print-title-only fn-note-title-view">{title}</h2>
+                        <input type="text" className="fn-hide-print fn-note-title-input" value={title} onChange={(e) => setTitle(e.target.value)} onBlur={commitTitle}
+                            onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { setTitle(savedTitleRef.current); } }}
+                            placeholder={__('Untitled Note', 'family-notebook')} aria-label={__('Note title', 'family-notebook')} maxLength={200} />
+                    </>
                 ) : (
                     <h2 className="fn-note-title-view" style={{ fontSize: '28px', margin: '0 0 20px 0', color: '#0f172a' }}>{title}</h2>
                 )}
@@ -639,7 +763,7 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                     <div key={tab.id} className="fn-print-page">
                         {tabs.length > 1 && <h3 className="fn-print-page-title">{tab.title || __('Untitled', 'family-notebook')}</h3>}
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '40px' }}>
-                            {(tab.blocks || []).map((block, index) => renderBlock(block, index, tab.id === (activeTab && activeTab.id)))}
+                            {(tab.blocks || []).map((block, index, list) => renderBlock(block, index, tab.id === (activeTab && activeTab.id), list.length))}
                         </div>
                     </div>
                 ))}
@@ -649,9 +773,10 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                 <Comments noteId={noteId} workspaceId={workspaceId} tabs={tabs} activeTabId={activeTab ? activeTab.id : ''} onSelectTab={setActiveTabId} canManage={canManage} />
             )}
 
-            {isEditMode && canEdit && (
-                <div className="fn-hide-print" style={{ padding: '15px', backgroundColor: '#f1f5f9', borderRadius: '8px' }}>
-                    <button type="button" className="fn-add-block-open" onClick={() => setIsAddingBlock(true)}>+ {__('Add Block', 'family-notebook')}</button>
+            {canEdit && (
+                <div className="fn-hide-print fn-add-block-bar">
+                    <button type="button" className="fn-add-block-open" onClick={() => openAddBlock(null)}>+ {__('Add Block', 'family-notebook')}</button>
+                    {!isEditMode && activeBlocks.length === 0 && <p className="fn-search-note">{__('This page is empty. Add a block to start: a checklist, some text, a table and more. Changes save by themselves.', 'family-notebook')}</p>}
                 </div>
             )}
 
@@ -677,7 +802,7 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
             )}
 
             {isAddingBlock && (
-                <Sheet title={__('Add Block', 'family-notebook')} onClose={() => setIsAddingBlock(false)} wide>
+                <Sheet title={__('Add Block', 'family-notebook')} onClose={() => { setIsAddingBlock(false); setInsertAt(null); }} wide>
                     {BLOCK_GROUPS.filter(group => blocksInGroup(group.id).length > 0).map(group => (
                         <div key={group.id} className="fn-add-group">
                             <h4>{group.label}</h4>

@@ -1,5 +1,5 @@
 // Checklist to-dos in the browser (1.4.0, from Professional Notebook): an owner gives a checklist
-// item a person and a due date in Edit Layout; that person sees them on the item and in Upcoming
+// item a person and a due date with the block's Edit button; that person sees them on the item and in Upcoming
 // (marked For you), and ticks it off.
 // node tests/site/todos_ui.js (CHROMIUM_PATH: a Chromium to use)
 const { chromium } = require('playwright');
@@ -26,14 +26,14 @@ const U = 'http://localhost:8099';
     await o.api(`/notes/${n.id}`, { title: 'Jobs', content: { tabs: [{ id: 't1', title: 'Page 1', blocks: [{ id: 'b1', type: 'checklist', items: [{ id: 'i1', text: 'Clean room', category: '', completed: false }, { id: 'i2', text: 'Feed fish', category: '', completed: false }] }] }] } }, 'PUT');
     const url = `${U}/notebook/#/w/${ws.id}/f/${f.id}/n/${n.id}`;
     await o.goto(url); await o.reload();
-    await o.getByRole('button', { name: /Edit Layout/ }).click();
+    await o.getByRole('button', { name: /^Edit / }).first().click();
     const fields = o.locator('.fn-todo-fields').first();
     await fields.locator('option', { hasText: /member/i }).waitFor({ state: 'attached', timeout: 15000 });
     const who = await fields.locator('option', { hasText: /member/i }).getAttribute('value');
     await fields.locator('select').selectOption(who);
     const day = await o.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
     await fields.locator('input[type="date"]').fill(day);
-    await o.getByRole('button', { name: /Save Changes/ }).click();
+    await o.getByRole('button', { name: /Done/ }).first().click();
     check('the item shows its person and due date', await seen(o.locator('.fn-todo-meta', { hasText: 'Due' })) && await o.locator('.fn-todo-meta').count() === 1 && /member/i.test(await o.locator('.fn-todo-meta').innerText()));
     const c = await signIn('member', { width: 390, height: 844 });
     await c.goto(url);
