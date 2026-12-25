@@ -378,7 +378,7 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 </ol>
 <p>Activating the plugin creates its database tables.</p>
 <h3 id="create-the-app-page">Create the app page</h3>
-<p>The quick way: open <strong>Family Notebook</strong> in the admin menu and click <strong>Create the notebook page</strong>. It publishes a page with the shortcode and fills in <strong>App Login URL</strong> for you. Until a page shows the notebook, the Plugins screen reminds you.</p>
+<p>The quick way: open <strong>Family Notebook</strong> in the admin menu and, on the <strong>Overview</strong> tab, click <strong>Create the notebook page</strong>. It publishes a page with the shortcode and fills in <strong>App Login URL</strong> for you. Until a page shows the notebook, the Plugins screen reminds you.</p>
 <p>The same box has <strong>Page layout</strong>. <em>App screen</em> (the default on new sites) shows only the notebook, full width, with a small link back to your site. <em>Inside my theme</em> keeps your site's menu, page title and footer around it; sites that had a notebook page before 1.3.2 start with this one. The installed phone app always shows only the notebook.</p>
 <p>To use a page of your own instead (for example one already in your menu):</p>
 <ol>
@@ -389,7 +389,15 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 <p>The shortcode must be in the page's own content. If you put it in a theme-builder template, a global header or a widget, the app will not load.</p>
 <p>Signed-out visitors to this page see a Family Notebook login form (with a Google button if the <em>Nextend Social Login</em> plugin is installed). Signed-in users see the app.</p>
 <h3 id="configure-the-plugin">Configure the plugin</h3>
-<p>Open <strong>Family Notebook</strong> in the admin menu. (There's a screenshot of this screen under <a href="#12-backups-migration-and-recovery-administrators">Backups, migration and recovery</a>.)</p>
+<p>Open <strong>Family Notebook</strong> in the admin menu. The settings are in five tabs:</p>
+<ul>
+<li><strong>Overview:</strong> a health check (the notebook page, email and scheduled jobs) with <strong>Send a test email</strong>, and the <strong>Notebook page</strong> box with the page layout.</li>
+<li><strong>App:</strong> app name and icon, App Login URL, Starter Kit Workspace, WordPress Toolbar, Offline Use and Offline Notice.</li>
+<li><strong>Notes and email:</strong> Blocks, Photos and Files, and Email Alerts.</li>
+<li><strong>Backup:</strong> export and import (see <a href="#12-backups-migration-and-recovery-administrators">Backups, migration and recovery</a>).</li>
+<li><strong>Advanced:</strong> what happens when the plugin is deleted, and Emergency Workspace Reassignment.</li>
+</ul>
+<p><strong>Save Changes</strong> saves the App, Notes and email and Advanced settings together, so you can change things on several tabs and save once. The main ones:</p>
 <ul>
 <li><strong>App Login URL:</strong> the URL of your app page (the <strong>Notebook page</strong> box fills it in, or paste it yourself and save). Invitation emails link here, and the installed phone app opens here. If you skip this, links point to your site's home page instead.</li>
 <li><strong>Starter Kit Workspace:</strong> choose a workspace whose folders and notes are copied into every <strong>new</strong> workspace. This is a handy way to give each family a ready-made grocery list, chore chart and so on. Choose <em>None (Start Empty)</em> to turn it off. Existing workspaces are not changed.</li>
@@ -400,7 +408,7 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 <li><strong>Offline Notice:</strong> the message people see before they turn offline use on, telling them their data will be stored on the device. Leave it empty to use the built-in wording.</li>
 </ul>
 <h3 id="a-tip-for-a-cleaner-look">A tip for a cleaner look</h3>
-<p>On the notebook page, the plugin hides the WordPress toolbar for Subscribers and for anyone whose roles aren't one of WordPress's editing roles. For Administrators, Editors, Authors and Contributors, pick <strong>Show</strong>, <strong>Show on desktop only</strong> (the default, which hides it on phone-sized screens) or <strong>Hide</strong> under <strong>Family Notebook → WordPress Toolbar</strong>. The toolbar on the rest of your site is left to WordPress. When the app is opened from a phone's home screen, it also hides common theme headers and footers (including Divi's) and shows its own slim title bar. If you want the same distraction-free look in a normal browser, give the app page a blank template with no header or footer.</p>
+<p>On the notebook page, the plugin hides the WordPress toolbar for Subscribers and for anyone whose roles aren't one of WordPress's editing roles. For Administrators, Editors, Authors and Contributors, pick <strong>Show</strong>, <strong>Show on desktop only</strong> (the default, which hides it on phone-sized screens) or <strong>Hide</strong> under <strong>Family Notebook → App → WordPress Toolbar</strong>. The toolbar on the rest of your site is left to WordPress. When the app is opened from a phone's home screen, it also hides common theme headers and footers (including Divi's) and shows its own slim title bar. If you want the same distraction-free look in a normal browser, give the app page a blank template with no header or footer.</p>
 <hr />
 <h2 id="3-signing-in-and-installing-the-app">3. Signing in and installing the app</h2>
 <h3 id="signing-in">Signing in</h3>
@@ -837,8 +845,8 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
       </section>
       <section id="admin" class="fn-part" aria-label="Administration">
 <h2 id="12-backups-migration-and-recovery-administrators">12. Backups, migration and recovery (administrators)</h2>
-<p>All of these are on the <strong>Family Notebook</strong> admin screen. Standard WordPress backup and migration plugins (such as UpdraftPlus) already include Family Notebook's data, so these tools are mainly for moving workspaces between sites or keeping a separate copy.</p>
-<p><img loading="lazy" src="../images/admin-settings.png" width="700" height="941" alt="The Family Notebook administration screen"></p>
+<p>Export and import are on the <strong>Backup</strong> tab of the <strong>Family Notebook</strong> admin screen, and reassignment is on the <strong>Advanced</strong> tab. Standard WordPress backup and migration plugins (such as UpdraftPlus) already include Family Notebook's data, so these tools are mainly for moving workspaces between sites or keeping a separate copy.</p>
+<p><img loading="lazy" src="../images/admin-settings.png" width="700" height="498" alt="The Backup tab of the Family Notebook admin screen"></p>
 <h3 id="export-a-backup">Export a backup</h3>
 <p>Under <strong>Export Backup</strong>, tick the workspaces you want (or <strong>Select All</strong>) and click <strong>Download Backup (.json)</strong>. The file contains the workspaces, their folders, notes and templates, and each member's email address and role.</p>
 <h3 id="import-a-backup">Import a backup</h3>
@@ -856,7 +864,7 @@ main .fn-btn-ghost:hover { border-color: var(--fn-muted); }
 <h3 id="deactivating-vs-deleting">Deactivating vs. deleting</h3>
 <ul>
 <li><strong>Deactivate</strong> stops the app but keeps all your data.</li>
-<li><strong>Delete</strong> (from the Plugins screen, after deactivating) <strong>permanently removes</strong> every workspace, member list, folder, note, template and setting. Export a backup first if there's any chance you'll want it.</li>
+<li><strong>Delete</strong> (from the Plugins screen, after deactivating) also keeps your data, so you can install the plugin again without losing anything. To remove everything, tick <strong>When the plugin is deleted</strong> on the <strong>Advanced</strong> tab first: deleting then <strong>permanently removes</strong> every workspace, member list, folder, note, template, photo, file and setting. Export a backup first if there's any chance you'll want it.</li>
 </ul>
 <hr />
 <h2 id="14-troubleshooting-and-faq">14. Troubleshooting and FAQ</h2>

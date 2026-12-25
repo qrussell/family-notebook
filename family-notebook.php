@@ -331,6 +331,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/workspace-copy.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/calendar-feed.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/changes.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/workspace-templates.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/settings-page.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
@@ -1148,20 +1149,28 @@ function famnb_render_admin_settings() {
     $workspaces = $wpdb->get_results("SELECT id, workspace_name FROM {$wpdb->prefix}famnb_workspaces ORDER BY workspace_name ASC");
     $workspaces = array_values( array_filter( (array) $workspaces, function ( $w ) { return ! famnb_is_workspace_trashed( (int) $w->id ); } ) );
     $starter_ws = get_option('famnb_starter_workspace_id', 0);
+    $current    = famnb_settings_current_tab();
     ?>
-    <div class="wrap">
-        <h1><?php esc_html_e('Family Notebook Administration', 'family-notebook'); ?></h1>
-        <p><?php esc_html_e('Global settings management for the Family Notebook application.', 'family-notebook'); ?></p>
+    <style>.famnb-tab-panel[hidden] { display: none; }</style>
+    <div class="wrap" id="famnb-settings">
+        <h1><?php esc_html_e('Family Notebook', 'family-notebook'); ?></h1>
+        <?php settings_errors(); ?>
+        <nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e('Settings sections', 'family-notebook'); ?>">
+            <?php foreach ( famnb_settings_tabs() as $famnb_tab => $famnb_label ) : ?>
+                <a class="nav-tab<?php echo $famnb_tab === $current ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( famnb_settings_url( $famnb_tab ) ); ?>" data-tab="<?php echo esc_attr( $famnb_tab ); ?>"<?php echo $famnb_tab === $current ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $famnb_label ); ?></a>
+            <?php endforeach; ?>
+        </nav>
 
-        <?php famnb_render_app_page_box(); ?>
-        <?php famnb_render_health_box(); ?>
+        <div <?php famnb_settings_panel( 'overview', $current ); ?>>
+            <?php famnb_render_health_box(); ?>
+            <?php famnb_render_app_page_box(); ?>
+        </div>
 
-        <form method="post" action="options.php">
-            <?php 
-                settings_fields( 'famnb_settings_group' ); 
-                do_settings_sections( 'famnb_settings_group' ); 
-            ?>
-            <table class="form-table">
+        <?php /* One form and one settings group for every plain setting: a setting left out of the form would be reset on save. */ ?>
+        <form method="post" action="options.php" id="famnb-settings-form">
+            <?php settings_fields( 'famnb_settings_group' ); ?>
+            <div <?php famnb_settings_panel( 'app', $current ); ?>>
+                <table class="form-table" role="presentation">
                 <tr valign="top">
                     <th scope="row"><label for="famnb-app-name"><?php esc_html_e('App Name', 'family-notebook'); ?></label></th>
                     <td>
@@ -1188,7 +1197,7 @@ function famnb_render_admin_settings() {
                         <input type="url" name="famnb_app_login_url" value="<?php echo esc_attr( famnb_app_url() ); ?>" style="width: 100%; max-width: 400px;" />
                         <p class="description"><?php
                         /* translators: %s: the [family_notebook_app] shortcode */
-                        echo sprintf(esc_html__('The address of the page with the %s shortcode. Sign-in links, invitations and emails point here. The Notebook page box above fills it in for you.', 'family-notebook'), '<code>[family_notebook_app]</code>'); ?></p>
+                        echo sprintf(esc_html__('The address of the page with the %s shortcode. Sign-in links, invitations and emails point here. The Notebook page box on the Overview tab fills it in for you.', 'family-notebook'), '<code>[family_notebook_app]</code>'); ?></p>
                     </td>
                 </tr>
                 <tr valign="top">
@@ -1206,6 +1215,26 @@ function famnb_render_admin_settings() {
                     </td>
                 </tr>
                 <tr valign="top">
+                    <th scope="row"><?php esc_html_e('WordPress Toolbar', 'family-notebook'); ?></th>
+                    <td>
+                        <fieldset>
+                            <legend class="screen-reader-text"><?php esc_html_e('WordPress toolbar on the notebook page', 'family-notebook'); ?></legend>
+                            <?php $famnb_toolbar = famnb_toolbar_settings(); ?>
+                            <?php foreach ( famnb_toolbar_roles() as $famnb_role => $famnb_label ) : ?>
+                                <p>
+                                    <label for="famnb-toolbar-<?php echo esc_attr( $famnb_role ); ?>" style="display: inline-block; min-width: 110px;"><?php echo esc_html( $famnb_label ); ?></label>
+                                    <select id="famnb-toolbar-<?php echo esc_attr( $famnb_role ); ?>" name="famnb_toolbar_roles[<?php echo esc_attr( $famnb_role ); ?>]">
+                                        <?php foreach ( famnb_toolbar_choices() as $famnb_value => $famnb_text ) : ?>
+                                            <option value="<?php echo esc_attr( $famnb_value ); ?>" <?php selected( $famnb_toolbar[ $famnb_role ], $famnb_value ); ?>><?php echo esc_html( $famnb_text ); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </p>
+                            <?php endforeach; ?>
+                        </fieldset>
+                        <p class="description"><?php esc_html_e('How the WordPress toolbar behaves on the notebook page for each role. Subscribers and other roles never see it there. The rest of your site is not affected.', 'family-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
                     <th scope="row"><?php esc_html_e('Offline Use', 'family-notebook'); ?></th>
                     <td>
                         <label>
@@ -1216,16 +1245,16 @@ function famnb_render_admin_settings() {
                     </td>
                 </tr>
                 <tr valign="top">
-                    <th scope="row"><?php esc_html_e('Email Alerts', 'family-notebook'); ?></th>
+                    <th scope="row"><?php esc_html_e('Offline Notice', 'family-notebook'); ?></th>
                     <td>
-                        <input type="hidden" name="famnb_email_alerts" value="0" />
-                        <label>
-                            <input type="checkbox" name="famnb_email_alerts" value="1" <?php checked( famnb_email_alerts_enabled() ); ?> />
-                            <?php esc_html_e('Send email alerts to members', 'family-notebook'); ?>
-                        </label>
-                        <p class="description"><?php esc_html_e('Mentions, comments on notes they take part in, date reminders and an optional weekly digest. Each person chooses which ones they get in the app (workspace menu, Email Alerts). Emails are sent by this site with wp_mail(); if your site cannot send email, install an SMTP plugin.', 'family-notebook'); ?></p>
+                        <textarea name="famnb_offline_notice" rows="3" style="width: 100%; max-width: 400px;" placeholder="<?php echo esc_attr( famnb_offline_default_notice() ); ?>"><?php echo esc_textarea( get_option( 'famnb_offline_notice', '' ) ); ?></textarea>
+                        <p class="description"><?php esc_html_e('Shown before someone turns on offline use, telling them their data will be stored locally on the device. Leave empty for the default text shown above.', 'family-notebook'); ?></p>
                     </td>
                 </tr>
+                </table>
+            </div>
+            <div <?php famnb_settings_panel( 'notes', $current ); ?>>
+                <table class="form-table" role="presentation">
                 <tr valign="top">
                     <th scope="row"><?php esc_html_e('Blocks', 'family-notebook'); ?></th>
                     <td>
@@ -1261,6 +1290,21 @@ function famnb_render_admin_settings() {
                     </td>
                 </tr>
                 <tr valign="top">
+                    <th scope="row"><?php esc_html_e('Email Alerts', 'family-notebook'); ?></th>
+                    <td>
+                        <input type="hidden" name="famnb_email_alerts" value="0" />
+                        <label>
+                            <input type="checkbox" name="famnb_email_alerts" value="1" <?php checked( famnb_email_alerts_enabled() ); ?> />
+                            <?php esc_html_e('Send email alerts to members', 'family-notebook'); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e('Mentions, comments on notes they take part in, date reminders and an optional weekly digest. Each person chooses which ones they get in the app (workspace menu, Email Alerts). Emails are sent by this site with wp_mail(); if your site cannot send email, install an SMTP plugin.', 'family-notebook'); ?></p>
+                    </td>
+                </tr>
+                </table>
+            </div>
+            <div <?php famnb_settings_panel( 'advanced', $current ); ?>>
+                <table class="form-table" role="presentation">
+                <tr valign="top">
                     <th scope="row"><?php esc_html_e('When the plugin is deleted', 'family-notebook'); ?></th>
                     <td>
                         <input type="hidden" name="famnb_delete_data" value="0" />
@@ -1269,39 +1313,14 @@ function famnb_render_admin_settings() {
                         <p class="description"><?php esc_html_e('Off (recommended): deleting the plugin keeps every workspace, note, photo, file and setting, so installing it again brings everything back. On: deleting the plugin removes all of it for good. People keep their WordPress accounts either way. Export a backup first if you might want it later.', 'family-notebook'); ?></p>
                     </td>
                 </tr>
-                <tr valign="top">
-                    <th scope="row"><?php esc_html_e('Offline Notice', 'family-notebook'); ?></th>
-                    <td>
-                        <textarea name="famnb_offline_notice" rows="3" style="width: 100%; max-width: 400px;" placeholder="<?php echo esc_attr( famnb_offline_default_notice() ); ?>"><?php echo esc_textarea( get_option( 'famnb_offline_notice', '' ) ); ?></textarea>
-                        <p class="description"><?php esc_html_e('Shown before someone turns on offline use, telling them their data will be stored locally on the device. Leave empty for the default text shown above.', 'family-notebook'); ?></p>
-                    </td>
-                </tr>
-                <tr valign="top">
-                    <th scope="row"><?php esc_html_e('WordPress Toolbar', 'family-notebook'); ?></th>
-                    <td>
-                        <fieldset>
-                            <legend class="screen-reader-text"><?php esc_html_e('WordPress toolbar on the notebook page', 'family-notebook'); ?></legend>
-                            <?php $famnb_toolbar = famnb_toolbar_settings(); ?>
-                            <?php foreach ( famnb_toolbar_roles() as $famnb_role => $famnb_label ) : ?>
-                                <p>
-                                    <label for="famnb-toolbar-<?php echo esc_attr( $famnb_role ); ?>" style="display: inline-block; min-width: 110px;"><?php echo esc_html( $famnb_label ); ?></label>
-                                    <select id="famnb-toolbar-<?php echo esc_attr( $famnb_role ); ?>" name="famnb_toolbar_roles[<?php echo esc_attr( $famnb_role ); ?>]">
-                                        <?php foreach ( famnb_toolbar_choices() as $famnb_value => $famnb_text ) : ?>
-                                            <option value="<?php echo esc_attr( $famnb_value ); ?>" <?php selected( $famnb_toolbar[ $famnb_role ], $famnb_value ); ?>><?php echo esc_html( $famnb_text ); ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </p>
-                            <?php endforeach; ?>
-                        </fieldset>
-                        <p class="description"><?php esc_html_e('How the WordPress toolbar behaves on the notebook page for each role. Subscribers and other roles never see it there. The rest of your site is not affected.', 'family-notebook'); ?></p>
-                    </td>
-                </tr>
-            </table>
-            
-            <?php submit_button(); ?>
+                </table>
+            </div>
+            <div <?php famnb_settings_panel( 'app notes advanced', $current ); ?>>
+                <?php submit_button(); ?>
+            </div>
         </form>
-        <hr style="margin: 40px 0;">
 
+        <div <?php famnb_settings_panel( 'backup', $current ); ?>>
         <h2><?php esc_html_e('Data Management & Backups', 'family-notebook'); ?></h2>
         <p><?php
         /* translators: %s: a note about other migration plugins */
@@ -1363,7 +1382,13 @@ function famnb_render_admin_settings() {
                     </td>
             </tr>
         </table>
-        <hr style="margin: 40px 0;">
+        </div>
+
+        <div <?php famnb_settings_panel( 'advanced', $current ); ?>>
+            <hr style="margin: 32px 0;">
+            <?php if ( isset( $_GET['message'] ) && 'reassigned' === $_GET['message'] ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks which notice to show. ?>
+                <div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'The workspace has its new owner.', 'family-notebook' ); ?></p></div>
+            <?php endif; ?>
         <h2><?php esc_html_e('Emergency Workspace Reassignment', 'family-notebook'); ?></h2>
         <p><?php esc_html_e('If an owner is deleted from your WordPress site, use this tool to assign a workspace to a new user account.', 'family-notebook'); ?></p>
         
@@ -1391,6 +1416,7 @@ function famnb_render_admin_settings() {
             <?php submit_button(__('Assign New Owner', 'family-notebook'), 'secondary'); ?>
         </form>
         </div>
+    </div>
     <?php
 }
 
@@ -1627,7 +1653,7 @@ function famnb_reassign_workspace() {
         $wpdb->insert($table, ['workspace_id' => $ws_id, 'user_id' => $user->ID, 'app_role' => 'owner']);
     }
 
-    wp_safe_redirect(admin_url('admin.php?page=family-notebook&message=reassigned')); exit;
+    wp_safe_redirect(admin_url('admin.php?page=family-notebook&tab=advanced&message=reassigned')); exit;
 }
 
 add_action('wp_head', 'famnb_inject_pwa_meta_tags');
@@ -2114,7 +2140,7 @@ function famnb_import_app_data() {
 
     $extras = famnb_backup_import_extras( $data, $workspace_map, $note_map, ! empty( $_POST['famnb_import_settings'] ) );
 
-    wp_safe_redirect(admin_url('admin.php?page=family-notebook&import=success&files=' . (int) $extras['media'] . '&comments=' . (int) $extras['comments'])); exit;
+    wp_safe_redirect(admin_url('admin.php?page=family-notebook&tab=backup&import=success&files=' . (int) $extras['media'] . '&comments=' . (int) $extras['comments'])); exit;
 }
 
 
