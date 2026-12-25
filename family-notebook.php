@@ -1254,6 +1254,17 @@ function famnb_render_admin_settings() {
                         <p class="description"><?php esc_html_e('Shown before someone turns on offline use, telling them their data will be stored locally on the device. Leave empty for the default text shown above.', 'family-notebook'); ?></p>
                     </td>
                 </tr>
+                <tr valign="top" id="famnb-email-link">
+                    <th scope="row"><?php esc_html_e('Sign-in Link by Email', 'family-notebook'); ?></th>
+                    <td>
+                        <input type="hidden" name="famnb_email_link" value="0" />
+                        <label>
+                            <input type="checkbox" name="famnb_email_link" value="1" <?php checked( '0' !== (string) get_option( 'famnb_email_link', '1' ) ); ?> />
+                            <?php esc_html_e('Let people sign in with a link sent to their email', 'family-notebook'); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e('The sign-in card offers to email a sign-in link. The link works once, for 15 minutes. Administrators always use their password. People who installed the app stay signed in for 90 days.', 'family-notebook'); ?></p>
+                    </td>
+                </tr>
                 </table>
             </div>
             <div <?php famnb_settings_panel( 'notes', $current ); ?>>
@@ -1301,6 +1312,29 @@ function famnb_render_admin_settings() {
                             <?php esc_html_e('Send email alerts to members', 'family-notebook'); ?>
                         </label>
                         <p class="description"><?php esc_html_e('Mentions, comments on notes they take part in, date reminders and an optional weekly digest. Each person chooses which ones they get in the app (workspace menu, Email Alerts). Emails are sent by this site with wp_mail(); if your site cannot send email, install an SMTP plugin.', 'family-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top" id="famnb-calendar-feed">
+                    <th scope="row"><?php esc_html_e('Calendar Subscriptions', 'family-notebook'); ?></th>
+                    <td>
+                        <input type="hidden" name="famnb_calendar_feed" value="0" />
+                        <label>
+                            <input type="checkbox" name="famnb_calendar_feed" value="1" <?php checked( '0' !== (string) get_option( 'famnb_calendar_feed', '1' ) ); ?> />
+                            <?php esc_html_e('Let people add the notebook\'s dates to their own calendar', 'family-notebook'); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e('Each person gets a private calendar address under Upcoming, with the dates from the workspaces they belong to, for Apple, Google or Outlook calendars. Turning this off stops every address.', 'family-notebook'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top" id="famnb-web-push">
+                    <th scope="row"><?php esc_html_e('Notifications', 'family-notebook'); ?></th>
+                    <td>
+                        <input type="hidden" name="famnb_web_push" value="0" />
+                        <label>
+                            <input type="checkbox" name="famnb_web_push" value="1" <?php checked( '1' === (string) get_option( 'famnb_web_push', '0' ) ); ?> />
+                            <?php esc_html_e('Let people get alerts as notifications on their phones and computers', 'family-notebook'); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e('Each person turns them on per device under Email Alerts. They get the same alerts as by email (so Email Alerts must be on), and the emails still come. Notifications go encrypted through the browser\'s push service (Apple, Google, Mozilla or Microsoft), which cannot read them. iPhone and iPad need the app on the Home Screen (iOS 16.4 or later).', 'family-notebook'); ?></p>
+                        <?php if ( ! famnb_push_supported() ) : ?><p class="description"><strong><?php esc_html_e('This server\'s PHP cannot encrypt notifications (it needs PHP 7.3 or later with OpenSSL), so none will be sent.', 'family-notebook'); ?></strong></p><?php endif; ?>
                     </td>
                 </tr>
                 </table>
