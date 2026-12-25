@@ -357,6 +357,8 @@ td.is-number .fn-cell-input { text-align: right; min-width: 70px; }
 .fn-invite { background: var(--fn-soft, #f8fafc); border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 22px; }
 .fn-invite-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 .fn-cal-sub { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
+.fn-print-choices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.fn-print-choices .fn-btn { justify-content: flex-start; white-space: normal; text-align: left; }
 .fn-cal-sub .fn-invite-row + .fn-search-note { margin-top: 8px; }
 .fn-invite-url { flex: 1 1 220px; min-width: 0; font-size: 14px; }
 .fn-invite-meta { justify-content: space-between; font-size: 14px; color: #334155; }
