@@ -52,9 +52,9 @@ function famnb_uninstall_site() {
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE post_id IN ( SELECT ID FROM {$wpdb->posts} WHERE post_type = 'revision' AND post_parent IN ( SELECT ID FROM {$wpdb->posts} WHERE post_type = %s ) )", 'famnb_note_page' ) );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
 	$famnb_revisions = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'revision' AND post_parent IN ( SELECT ID FROM {$wpdb->posts} WHERE post_type = %s )", 'famnb_note_page' ) );
-	foreach ( array_chunk( array_map( 'intval', (array) $famnb_revisions ), 500 ) as $famnb_chunk ) {
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- One-time cleanup on uninstall; integers only.
-		$wpdb->query( "DELETE FROM {$wpdb->posts} WHERE ID IN (" . implode( ',', $famnb_chunk ) . ')' );
+	foreach ( array_map( 'intval', (array) $famnb_revisions ) as $famnb_revision ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup on uninstall.
+		$wpdb->delete( $wpdb->posts, array( 'ID' => $famnb_revision ), array( '%d' ) );
 	}
 
 	foreach ( $famnb_post_types as $famnb_post_type ) {
