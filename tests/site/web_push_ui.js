@@ -27,7 +27,8 @@ const FAKE = () => {
   };
 };
 (async () => {
-  const b = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  // The full Chromium (channel 'chromium'), not the headless shell, which always reports notifications as blocked.
+  const b = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chromium' });
   const ok = []; const check = (n, c) => { ok.push(!!c); console.log(c ? 'PASS' : 'FAIL', n); };
   const errs = [];
   const seen = (loc, timeout = 15000) => loc.first().waitFor({ timeout }).then(() => true, () => false);
@@ -73,10 +74,16 @@ const FAKE = () => {
     cdp.on('ServiceWorker.workerRegistrationUpdated', e => regs.push(...e.registrations));
     await cdp.send('ServiceWorker.enable');
     await p.evaluate(() => navigator.serviceWorker.ready);
-    await p.waitForTimeout(500);
-    const reg = regs.find(r => r.scopeURL.startsWith(U) && !r.isDeleted);
-    if (reg) await cdp.send('ServiceWorker.deliverPushMessage', { origin: U, registrationId: reg.registrationId, data: JSON.stringify({ title: 'Ann commented on "Camping"', body: 'Tent is in the garage', url: `${U}/notebook/#/w/${ws.id}`, tag: 'famnb-comment' }) });
-    const shown = await p.evaluate(async () => { for (let i = 0; i < 20; i++) { const n = await (await navigator.serviceWorker.ready).getNotifications(); if (n.length) return n.map(x => [x.title, x.body, x.tag]); await new Promise(r => setTimeout(r, 250)); } return []; });
+    const msg = JSON.stringify({ title: 'Ann commented on "Camping"', body: 'Tent is in the garage', url: `${U}/notebook/#/w/${ws.id}`, tag: 'famnb-comment' });
+    const notes = () => p.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(x => [x.title, x.body, x.tag]));
+    let reg = null; let shown = [];
+    // The registration events and the worker's start can lag: wait for them, and deliver again if needed.
+    for (let i = 0; i < 20 && !shown.length; i++) {
+      reg = regs.filter(r => r.scopeURL.startsWith(U) && !r.isDeleted).pop() || null;
+      if (reg && i % 4 === 0) await cdp.send('ServiceWorker.deliverPushMessage', { origin: U, registrationId: reg.registrationId, data: msg }).catch(() => {});
+      await p.waitForTimeout(500);
+      shown = await notes();
+    }
     check('the service worker shows the message', !!reg && shown.some(([t, body, tag]) => t === 'Ann commented on "Camping"' && body === 'Tent is in the garage' && tag === 'famnb-comment'));
 
     await openPrefs(p);
