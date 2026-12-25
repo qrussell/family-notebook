@@ -10,6 +10,7 @@ import { isTextEditing } from './RichTextEditor';
 import PageTabs, { pageTabStyles, pageChipStyles } from './PageTabs';
 import { TemplateGallery, SaveTemplateSheet, pageFromTemplate } from './TemplateGallery';
 import Comments from './Comments';
+import { markPrintPath, clearPrintPath, whenPrintReady, printStyles } from '../print';
 
 // What the server stored after cleaning the HTML; the base for later merges.
 const storedTabs = (res, sent) => {
@@ -33,6 +34,9 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
     const [isEditMode, setIsEditMode] = useState(false); 
     const [syncNotice, setSyncNotice] = useState('');
     const [isAddingBlock, setIsAddingBlock] = useState(false);
+    // Print or save as PDF: printAll renders every page for the print; the sheet asks which.
+    const [printAll, setPrintAll] = useState(false);
+    const [isPrintSheetOpen, setIsPrintSheetOpen] = useState(false);
 
     // Refs so queued saves and the poller always see the latest server version.
     const lastModRef = useRef(null);
@@ -156,6 +160,27 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
             document.removeEventListener("visibilitychange", fetchUpdates);
         };
     }, [noteId, isEditMode, isMergeMode]);
+
+    // Printing (the Print button, Ctrl+P or the browser's menu) prints only the note.
+    useEffect(() => {
+        const before = () => markPrintPath();
+        const after = () => { clearPrintPath(); setPrintAll(false); };
+        window.addEventListener('beforeprint', before);
+        window.addEventListener('afterprint', after);
+        return () => { window.removeEventListener('beforeprint', before); window.removeEventListener('afterprint', after); clearPrintPath(); };
+    }, []);
+    useEffect(() => {
+        if (!printAll) return undefined;
+        let live = true;
+        whenPrintReady().then(() => { if (live) { markPrintPath(); window.print(); } });
+        return () => { live = false; };
+    }, [printAll]);
+    const startPrint = (all) => {
+        setIsPrintSheetOpen(false);
+        if (all) { setPrintAll(true); return; }
+        whenPrintReady().then(() => { markPrintPath(); window.print(); });
+    };
+    const onPrintClick = () => (tabs.length > 1 ? setIsPrintSheetOpen(true) : startPrint(false));
 
     // Unsaved Edit Layout changes: ask before leaving the note (Back button, swipe, links).
     const hasUnsavedLayout = () => isEditMode && canEdit && (title !== savedTitleRef.current || JSON.stringify(tabs) !== JSON.stringify(baseRef.current));
@@ -499,6 +524,40 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
         );
     }
 
+    // One block, with its move and delete buttons in Edit Layout (only on the page being edited).
+    const renderBlock = (block, index, editable) => (
+        <div key={block.id} style={{ position: 'relative' }}>
+            {(() => {
+                const def = getBlockType(block.type);
+                if (!def) return <UnknownBlock block={block} />;
+                const BlockComponent = def.Component;
+                return <BlockComponent block={block} updateBlock={updateBlock} isEditMode={isEditMode} canEdit={canEdit} canTick={canEdit || canTick} workspaceId={workspaceId} noteId={noteId} workspaceName={workspaceName} noteTitle={title} availableCategories={availableCategories} />;
+            })()}
+
+            {isEditMode && canEdit && editable && (
+                <div 
+                    className="fn-hide-print" 
+                    style={{ 
+                        position: 'absolute', 
+                        top: '-10px', 
+                        right: '15px', 
+                        display: 'flex', 
+                        background: 'white', 
+                        border: '1px solid #cbd5e1', 
+                        borderRadius: '20px', 
+                        boxShadow: '0 2px 4px rgba(0,0,0,0.05)', 
+                        overflow: 'hidden', 
+                        zIndex: 10 
+                    }}
+                >
+                    <button onClick={() => moveBlock(index, 'up')} disabled={index === 0} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === 0 ? 'not-allowed' : 'pointer', opacity: index === 0 ? 0.3 : 1, color: '#475569' }} title={__("Move Up", 'family-notebook')}>↑</button>
+                    <button onClick={() => moveBlock(index, 'down')} disabled={index === activeBlocks.length - 1} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === activeBlocks.length - 1 ? 'not-allowed' : 'pointer', opacity: index === activeBlocks.length - 1 ? 0.3 : 1, color: '#475569' }} title={__("Move Down", 'family-notebook')}>↓</button>
+                    <button onClick={() => removeBlock(block.id)} style={{ background: 'transparent', border: 'none', padding: '4px 10px', cursor: 'pointer', color: '#ef4444', fontWeight: 'bold' }} title={__("Delete Block", 'family-notebook')}>&times;</button>
+                </div>
+            )}
+        </div>
+    );
+
     // --- STANDARD EDITOR UI ---
     return (
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -511,14 +570,7 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                     box-sizing: border-box !important;
                 }
 
-                /* THE SMART PRINT CSS ENGINE */
-                @media print {
-                    @page { margin: 0.5in; }
-                    #wpadminbar, #main-header, #top-header, #main-footer, footer { display: none !important; }
-                    .et_pb_section:not(:has(.fn-print-zone)), .et_pb_row:not(:has(.fn-print-zone)), .et_pb_column:not(:has(.fn-print-zone)), .et_pb_module:not(:has(.fn-print-zone)) { display: none !important; }
-                    html, body, #page-container, #et-main-area, #main-content, .et_pb_section, .et_pb_row, .et_pb_column, .et_pb_module { padding: 0 !important; margin: 0 !important; min-height: auto !important; }
-                    .fn-hide-print, button { display: none !important; }
-                }
+                ${printStyles}
 
                 /* NATIVE APP MOBILE EDGE-TO-EDGE OVERRIDE */
                 @media (max-width: 768px) {
@@ -551,7 +603,7 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                     </>
                 ) : (
                     <div className="fn-note-tools" style={{ marginLeft: 'auto' }}>
-                        <button className="fn-btn" onClick={() => window.print()} title={__('Print', 'family-notebook')} aria-label={__('Print', 'family-notebook')}>🖨️ <span className="fn-hide-narrow">{__('Print', 'family-notebook')}</span></button>
+                        <button className="fn-btn" onClick={onPrintClick} title={__('Print or save as PDF', 'family-notebook')} aria-label={__('Print or save as PDF', 'family-notebook')}>🖨️ <span className="fn-hide-narrow">{__('Print', 'family-notebook')}</span></button>
                         {canEdit && <button className="fn-btn" onClick={() => setIsEditMode(true)}>✏️ {__('Edit Layout', 'family-notebook')}</button>}
                     </div>
                 )}
@@ -584,40 +636,14 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                     onSaveAsTemplate={handleSavePageAsTemplate}
                 />
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '40px' }}>
-                    {activeBlocks.map((block, index) => (
-                        <div key={block.id} style={{ position: 'relative' }}>
-                            {(() => {
-                                const def = getBlockType(block.type);
-                                if (!def) return <UnknownBlock block={block} />;
-                                const BlockComponent = def.Component;
-                                return <BlockComponent block={block} updateBlock={updateBlock} isEditMode={isEditMode} canEdit={canEdit} canTick={canEdit || canTick} workspaceId={workspaceId} noteId={noteId} workspaceName={workspaceName} noteTitle={title} availableCategories={availableCategories} />;
-                            })()}
-
-                            {isEditMode && canEdit && (
-                                <div 
-                                    className="fn-hide-print" 
-                                    style={{ 
-                                        position: 'absolute', 
-                                        top: '-10px', 
-                                        right: '15px', 
-                                        display: 'flex', 
-                                        background: 'white', 
-                                        border: '1px solid #cbd5e1', 
-                                        borderRadius: '20px', 
-                                        boxShadow: '0 2px 4px rgba(0,0,0,0.05)', 
-                                        overflow: 'hidden', 
-                                        zIndex: 10 
-                                    }}
-                                >
-                                    <button onClick={() => moveBlock(index, 'up')} disabled={index === 0} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === 0 ? 'not-allowed' : 'pointer', opacity: index === 0 ? 0.3 : 1, color: '#475569' }} title={__("Move Up", 'family-notebook')}>↑</button>
-                                    <button onClick={() => moveBlock(index, 'down')} disabled={index === activeBlocks.length - 1} style={{ background: 'transparent', border: 'none', borderRight: '1px solid #e2e8f0', padding: '4px 10px', cursor: index === activeBlocks.length - 1 ? 'not-allowed' : 'pointer', opacity: index === activeBlocks.length - 1 ? 0.3 : 1, color: '#475569' }} title={__("Move Down", 'family-notebook')}>↓</button>
-                                    <button onClick={() => removeBlock(block.id)} style={{ background: 'transparent', border: 'none', padding: '4px 10px', cursor: 'pointer', color: '#ef4444', fontWeight: 'bold' }} title={__("Delete Block", 'family-notebook')}>&times;</button>
-                                </div>
-                            )}
+                {(printAll ? tabs : (activeTab ? [activeTab] : [])).map(tab => (
+                    <div key={tab.id} className="fn-print-page">
+                        {tabs.length > 1 && <h3 className="fn-print-page-title">{tab.title || __('Untitled', 'family-notebook')}</h3>}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '40px' }}>
+                            {(tab.blocks || []).map((block, index) => renderBlock(block, index, tab.id === (activeTab && activeTab.id)))}
                         </div>
-                    ))}
-                </div>
+                    </div>
+                ))}
             </div>
 
             {!isEditMode && !isLoading && (
@@ -634,6 +660,16 @@ const NoteEditor = ({ noteId, workspaceId, workspaceName = '', folderId, workspa
                 <SaveTemplateSheet workspaceId={workspaceId} kind={saveTemplate.kind} defaultTitle={saveTemplate.title} content={saveTemplate.content}
                     onSaved={(tpl) => { if (onTemplateSaved) onTemplateSaved(tpl); }}
                     onClose={() => setSaveTemplate(null)} />
+            )}
+
+            {isPrintSheetOpen && (
+                <Sheet title={__('Print or save as PDF', 'family-notebook')} onClose={() => setIsPrintSheetOpen(false)}>
+                    <div className="fn-print-choices">
+                        <button type="button" className="fn-btn" onClick={() => startPrint(false)}>{__('Print this page', 'family-notebook')}{activeTab && activeTab.title ? `: ${activeTab.title}` : ''}</button>
+                        <button type="button" className="fn-btn fn-btn-primary" onClick={() => startPrint(true)}>{__('Print all pages', 'family-notebook')} ({tabs.length})</button>
+                    </div>
+                    <p className="fn-search-note">{__('To keep a PDF, choose Save as PDF in the print window (on an iPhone, Print and then Share).', 'family-notebook')}</p>
+                </Sheet>
             )}
 
             {isPageGalleryOpen && (
