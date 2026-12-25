@@ -58,10 +58,11 @@ try:
     try:
         import icalendar  # optional: a strict parser, when installed
         cal = icalendar.Calendar.from_ical(feed.content)
-        check('a strict iCalendar parser reads it (events, time zone)', len(list(cal.walk('VEVENT'))) == 5 and all(e['DTSTART'].dt for e in cal.walk('VEVENT')), feed.text[:300])
+        check('a strict iCalendar parser reads it (events, time zone)', len([e for e in cal.walk('VEVENT') if f'/w/{WS}/' in str(e.get('URL', ''))]) == 5 and all(e['DTSTART'].dt for e in cal.walk('VEVENT')), feed.text[:300])
     except ImportError:
         pass
-    ev = {e['SUMMARY']: e for e in events(feed.text)}
+    # Only this test's workspace: the CI site keeps workspaces from earlier tests that the member is also in.
+    ev = {e['SUMMARY']: e for e in events(feed.text) if f'/w/{WS}/' in e.get('URL', '')}
     check('Dates, to-dos and date chips are in it; done and long-past ones are not', set(ev) == {'Grandma\\, birthday', 'Dentist\\; bring card', 'Rent', 'Book flights (for %s)' % php(f'echo get_userdata({mid})->display_name;'), 'School play soon'}, list(ev))
     g = ev.get('Grandma\\, birthday', {})
     check('a yearly date is sent once, with a repeat rule from its first date', g.get('RRULE') == 'FREQ=YEARLY' and g.get('DTSTART') == '1950' + day(10)[5:].replace('-', '') and 'VALUE=DATE' in g['_raw'], g)
@@ -69,7 +70,7 @@ try:
     d = ev.get('Dentist\\; bring card', {})
     check('a date with a time lasts an hour in the site time zone', d.get('DTSTART', '').endswith(day(3).replace('-', '') + 'T143000') and d.get('DTEND', '').endswith('T153000') and 'RRULE' not in d, d.get('_raw'))
     check('each event links to its note in the app', f'#/w/{WS}/f/{F}/n/{N}' in d.get('URL', '') and 'Calendar family' in d.get('DESCRIPTION', ''), d)
-    check('UIDs are stable between refreshes', sorted(e['UID'] for e in events(requests.get(url).text)) == sorted(e['UID'] for e in ev.values()))
+    check('UIDs are stable between refreshes', sorted(e['UID'] for e in events(requests.get(url).text)) == sorted(e['UID'] for e in events(feed.text)))
 
     vurl = V.get(B + '/me/calendar', params={'create': 1}).json()['url']
     check('each person has their own address', vurl != url)
