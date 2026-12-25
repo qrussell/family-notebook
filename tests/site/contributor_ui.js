@@ -49,7 +49,7 @@ const login = async (page, user) => {
     await page.getByText('Walk the dog').first().waitFor({ timeout: 15000 });
     const box = page.getByRole('checkbox', { name: 'Walk the dog' });
     check('a Contributor sees the boxes enabled', !(await box.isDisabled()));
-    check('a Contributor gets no Edit Layout button', await page.getByRole('button', { name: /Edit Layout/ }).count() === 0);
+    check('a Contributor gets no block tools or Add Block', await page.locator('.fn-block-tools, .fn-insert-block, .fn-add-block-bar').count() === 0);
     check('and no + button to add notes', await page.locator('.fn-fab').count() === 0);
     await box.click();
     let saved = false;

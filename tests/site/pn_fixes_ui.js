@@ -67,7 +67,7 @@ const login = async (page, user) => {
     await ctx.close();
   }
 
-  // Editor: Edit Layout lists the categories with up and down buttons.
+  // Editor: editing a checklist lists the categories with up and down buttons.
   {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
     const page = await ctx.newPage();
@@ -75,14 +75,14 @@ const login = async (page, user) => {
     page.on('pageerror', (e) => errors.push(e.message));
     await login(page, 'admin');
     await page.goto(`${base}/notebook/#/w/${W}/f/${folder.id}/n/${note.id}`);
-    await page.getByRole('button', { name: /Edit Layout/ }).click();
+    await page.getByRole('button', { name: /^Edit / }).first().click();
     const box = page.locator('.fn-cat-order');
     await box.waitFor({ timeout: 10000 }).catch(() => {});
-    check('Edit Layout shows the Category order list', await box.isVisible());
+    check('editing the checklist shows the Category order list', await box.isVisible());
     await box.getByRole('button', { name: 'Move down: Morning' }).click();
     const cats = await box.locator('span').allInnerTexts();
     check('Move down puts Morning after Afternoon', cats.join(',') === 'Afternoon,Morning,Evening', cats.join(','));
-    check('no JavaScript errors in Edit Layout', errors.length === 0, errors.join('; '));
+    check('no JavaScript errors while editing a block', errors.length === 0, errors.join('; '));
     await ctx.close();
   }
 

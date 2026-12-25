@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T05:55:42+00:00\n"
+"POT-Creation-Date: 2026-12-25T06:06:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: family-notebook\n"
@@ -83,7 +83,7 @@ msgid "Note Page"
 msgstr ""
 
 #: family-notebook.php:174
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Templates"
 msgstr ""
 
@@ -139,7 +139,7 @@ msgstr ""
 
 #: family-notebook.php:733
 #: family-notebook.php:746
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "(Copy)"
 msgstr ""
 
@@ -384,7 +384,7 @@ msgstr ""
 
 #: family-notebook.php:1236
 #: build/block-table.677925d8.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Text"
 msgstr ""
@@ -400,7 +400,7 @@ msgstr ""
 #: family-notebook.php:1255
 #: includes/blocks.php:847
 #: includes/blocks.php:848
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Photos and Files"
 msgstr ""
@@ -598,7 +598,7 @@ msgstr ""
 #: family-notebook.php:1748
 #: build/index.js:1
 #: build/index.js:2
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Loading..."
 msgstr ""
@@ -837,7 +837,7 @@ msgid "Who does what"
 msgstr ""
 
 #: includes/blocks.php:838
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Checklist"
 msgstr ""
@@ -848,48 +848,48 @@ msgstr ""
 #: includes/blocks.php:841
 #: includes/blocks.php:842
 #: includes/blocks.php:843
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Lists"
 msgstr ""
 
 #: includes/blocks.php:839
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Chore Chart"
 msgstr ""
 
 #: includes/blocks.php:840
 #: build/block-meal-plan.2677c8af.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Recipe"
 msgstr ""
 
 #: includes/blocks.php:841
 #: build/block-table.677925d8.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Table"
 msgstr ""
 
 #: includes/blocks.php:842
 #: build/block-board.2d71812d.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Board"
 msgstr ""
 
 #: includes/blocks.php:843
 #: build/block-meal-plan.2677c8af.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Meal Plan"
 msgstr ""
 
 #: includes/blocks.php:844
 #: includes/template-packs.php:286
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Links"
 msgstr ""
@@ -897,34 +897,34 @@ msgstr ""
 #: includes/blocks.php:844
 #: includes/blocks.php:845
 #: includes/blocks.php:846
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Organize"
 msgstr ""
 
 #: includes/blocks.php:845
 #: includes/template-packs.php:284
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Contacts"
 msgstr ""
 
 #: includes/blocks.php:846
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Dates"
 msgstr ""
 
 #: includes/blocks.php:847
 #: includes/template-packs.php:130
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Photos"
 msgstr ""
 
 #: includes/blocks.php:848
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Files"
 msgstr ""
@@ -950,7 +950,7 @@ msgstr ""
 
 #: includes/comments.php:98
 #: includes/privacy.php:357
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Former member"
 msgstr ""
@@ -965,7 +965,7 @@ msgid "Write something first."
 msgstr ""
 
 #: includes/comments.php:197
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Could not save the comment."
 msgstr ""
 
@@ -1124,7 +1124,7 @@ msgstr ""
 #: includes/email-link.php:190
 #: includes/invite-signup.php:231
 #: includes/sign-in.php:97
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Email"
 msgstr ""
@@ -1865,7 +1865,7 @@ msgid "Internet"
 msgstr ""
 
 #: includes/template-packs.php:195
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Phone"
 msgstr ""
@@ -2399,7 +2399,7 @@ msgid "Only owners and organizers can save a workspace as a template."
 msgstr ""
 
 #: includes/workspace-templates.php:97
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Give the template a name."
 msgstr ""
@@ -2414,13 +2414,13 @@ msgid "Only the person who saved this template can delete it."
 msgstr ""
 
 #: build/block-board.2d71812d.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "To do"
 msgstr ""
 
 #: build/block-board.2d71812d.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Doing"
 msgstr ""
@@ -2428,7 +2428,7 @@ msgstr ""
 #: build/block-board.2d71812d.js:1
 #: build/index.js:1
 #: build/index.js:18
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Done"
 msgstr ""
@@ -2451,7 +2451,7 @@ msgid "Who (optional)"
 msgstr ""
 
 #: build/block-board.2d71812d.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Anyone"
 msgstr ""
@@ -2462,14 +2462,14 @@ msgstr ""
 
 #: build/block-board.2d71812d.js:1
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Note (optional)"
 msgstr ""
 
 #: build/block-board.2d71812d.js:1
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Delete"
 msgstr ""
@@ -2482,7 +2482,7 @@ msgstr ""
 #: build/index.js:13
 #: build/index.js:17
 #: build/index.js:18
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Cancel"
 msgstr ""
@@ -2492,7 +2492,7 @@ msgstr ""
 #: build/block-table.677925d8.js:1
 #: build/index.js:1
 #: build/index.js:17
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Save"
 msgstr ""
@@ -2510,7 +2510,7 @@ msgstr ""
 #: build/block-meal-plan.2677c8af.js:1
 #: build/block-table.677925d8.js:1
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Block title"
 msgstr ""
@@ -2521,14 +2521,14 @@ msgstr ""
 
 #: build/block-board.2d71812d.js:1
 #: build/block-table.677925d8.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Move Left"
 msgstr ""
 
 #: build/block-board.2d71812d.js:1
 #: build/block-table.677925d8.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Move Right"
 msgstr ""
@@ -2556,7 +2556,7 @@ msgstr ""
 
 #: build/block-board.2d71812d.js:1
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Edit"
 msgstr ""
@@ -2567,13 +2567,13 @@ msgid "Move to %s"
 msgstr ""
 
 #: build/block-board.2d71812d.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Move Up"
 msgstr ""
 
 #: build/block-board.2d71812d.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Move Down"
 msgstr ""
@@ -2641,7 +2641,7 @@ msgid "Clear"
 msgstr ""
 
 #: build/block-meal-plan.2677c8af.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Page 1"
 msgstr ""
@@ -2933,7 +2933,7 @@ msgid "%s used"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Blank Note"
 msgstr ""
@@ -2947,19 +2947,19 @@ msgid "Use a blank note instead"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Heading 1"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Heading 2"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Heading 3"
 msgstr ""
@@ -2977,7 +2977,7 @@ msgid "To-do list"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Quote"
 msgstr ""
@@ -3029,7 +3029,7 @@ msgstr ""
 #. translators: %d: days
 #: build/index.js:1
 #: build/index.js:17
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #, js-format
 msgid "%d day ago"
 msgid_plural "%d days ago"
@@ -3053,7 +3053,7 @@ msgid "Insert date"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Insert"
 msgstr ""
@@ -3080,7 +3080,7 @@ msgstr ""
 
 #: build/index.js:1
 #: build/index.js:17
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Save as Template"
 msgstr ""
 
@@ -3106,7 +3106,7 @@ msgid "Template name"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Description (optional)"
 msgstr ""
@@ -3128,13 +3128,13 @@ msgid "Otherwise only you see it when creating a workspace."
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Saving..."
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Save Template"
 msgstr ""
@@ -3181,7 +3181,7 @@ msgid "Delete the template \"%s\"? Workspaces already made from it stay as they 
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Could not delete the template."
 msgstr ""
@@ -3204,13 +3204,13 @@ msgid "Anyone with an account on this site who opens this link joins the workspa
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Copy this link:"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Copied"
 msgstr ""
@@ -3409,7 +3409,7 @@ msgid "someone"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Page %d"
@@ -3420,7 +3420,7 @@ msgid "(empty)"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Back"
 msgstr ""
@@ -3465,7 +3465,7 @@ msgstr ""
 
 #: build/index.js:1
 #: build/index.js:17
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Remove"
 msgstr ""
@@ -3596,13 +3596,13 @@ msgid "Steps"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Name"
 msgstr ""
 
 #: build/index.js:1
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Notes"
 msgstr ""
@@ -4030,7 +4030,7 @@ msgid "Just now"
 msgstr ""
 
 #: build/index.js:15
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #, js-format
 msgid "%d minute ago"
 msgid_plural "%d minutes ago"
@@ -4039,7 +4039,7 @@ msgstr[1] ""
 
 #. translators: %d: hours
 #: build/index.js:16
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #, js-format
 msgid "%d hour ago"
 msgid_plural "%d hours ago"
@@ -4204,7 +4204,7 @@ msgid "Create Note"
 msgstr ""
 
 #: build/index.js:17
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #, js-format
 msgid "%d comment"
 msgid_plural "%d comments"
@@ -4321,7 +4321,7 @@ msgid "Enter user's WordPress email..."
 msgstr ""
 
 #: build/index.js:17
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Sending..."
 msgstr ""
@@ -4364,7 +4364,7 @@ msgid "Failed to update workspace."
 msgstr ""
 
 #: build/index.js:17
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Save Changes"
 msgstr ""
 
@@ -4503,109 +4503,109 @@ msgstr ""
 msgid "Got it"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Category order"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Move up"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Move down"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Overdue, was due %s"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Due %s"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Enter a web address that starts with http:// or https://, like example.com."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Web address"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Title"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Defaults to the site name"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "e.g. Login is on the fridge list"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Category (optional)"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Add Link"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "That file is too big. Bookmark exports are usually well under 5 MB."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "No web links found in that file. Choose the HTML file your browser exported."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Could not read that file."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "In Chrome, Edge, Firefox or Safari, export your bookmarks to an HTML file (look for \"Export bookmarks\" in the bookmarks manager), then choose that file here. It is read on this device; only the links you import are saved."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Bookmarks file"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Or paste web addresses, one per line"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "No web addresses found. Put one address on each line."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Read Addresses"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Found %d link."
@@ -4613,28 +4613,28 @@ msgid_plural "Found %d links."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "They are in %d folders; untick any you want to leave out."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Folders to import"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Not in a folder"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Use folder names as categories"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "%d link is already in this block and will be skipped."
@@ -4642,13 +4642,13 @@ msgid_plural "%d links are already in this block and will be skipped."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Only the first %d links will be imported. Split big collections across several Links blocks."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Import %d Link"
@@ -4656,319 +4656,319 @@ msgid_plural "Import %d Links"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "That email address does not look right."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Add at least a name, a phone number or an email address."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "e.g. Dr. Patel"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Who they are (optional)"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "e.g. Pediatrician, Neighbour, Grandma"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Address (optional)"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "e.g. Call after 6 pm, gate code 1234"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Add Contact"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Photo %1$d of %2$d"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Previous photo"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Next photo"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Add a caption"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Caption"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Download"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Paste the album's web address, starting with https://"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Big collections can stay where they are: paste the share link of a Google Photos, iCloud or OneDrive album. Only the link is stored here."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Album link"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Name (optional)"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "e.g. Summer trip 2026"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Add Album"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "e.g. Renews every March"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Empty item"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Task description..."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "+ Add Category (optional)"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "New category..."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Who"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Due"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Add Item"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "+ Add Category"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Untitled Task"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Chore"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Add Task"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Recipe Prep"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Servings:"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Add to List"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "No compatible recipe data found on this page."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Failed to fetch URL."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Paste a recipe URL to auto-fill..."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Scanning..."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Import Recipe"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Multiple recipes found! Select which one to import:"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Send to:"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "-- Select Shopping List --"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Please select a destination list."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "No pending ingredients to push."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Ingredients successfully added to your shopping list!"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Failed to push ingredients."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Send Ingredients 🚀"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Ingredients"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Ingredient"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Add Ingredient"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Instructions"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Delete the link \"%s\"?"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "No links yet. Add sites you visit often, like the school portal or a bill account."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "No links yet."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Copy Link"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Unpin"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Pin to Top"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Pinned"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Link actions"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Import Bookmarks"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Edit Link"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Imported %d link."
@@ -4976,639 +4976,670 @@ msgid_plural "Imported %d links."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Delete the contact \"%s\"?"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "No contacts yet. Add the people your family calls: doctors, school, sitters, neighbours."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "No contacts yet."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Contact actions"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Call"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Map"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Edit Contact"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "No photos yet. Add kids' art, receipts or house projects. Photos are shrunk on this device and only members can see them."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "No photos yet."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Photo %d"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Remove this album link?"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Remove album link"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Add Photos"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Album Link"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Adding photo %1$d of %2$d…"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "\"%s\" could not be read on this device. Try a JPEG or PNG."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Remove this photo from the note?"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Add Album Link"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "No files yet. Add manuals, insurance papers or permission slips. Only members of this workspace can open them."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "No files yet."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Rename"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Remove \"%s\" from the note?"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "File actions"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Add Files"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Uploading %1$d of %2$d: %3$s"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Upload failed."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Rename File"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Write"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "This block needs a newer version of Family Notebook."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "It is kept as it is. Reload the page, or ask the site owner to update the plugin, to see it."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Press and hold for page options"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Untitled"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #, js-format
 msgid "Options for %s"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Pages"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Add Page"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "All pages"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Rename Page"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Reorder Pages"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Duplicate Page"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Save Page as Template"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Add Page from Template"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Delete Page"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #, js-format
 msgid "Move %s up"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #, js-format
 msgid "Move %s down"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Reorder"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "From Template"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "just now"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Mention someone"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Could not load comments."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Could not post the comment."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Comments"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Comments need an internet connection."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "edited"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Go to this page"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Delete this comment?"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Could not delete the comment."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Add a comment"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Add a comment. Type @ to mention someone."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Posting..."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Post"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
-msgid "You have unsaved layout changes. Leave without saving them?"
+#: build/note-editor.095aed03.js:1
+msgid "You have unsaved changes. Leave without saving them?"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Someone else changed this at the same time, so their version is shown. Check your last change."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "An error occurred while saving."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
+msgid "Delete this block? Note history can bring it back."
+msgstr ""
+
+#: build/note-editor.095aed03.js:1
 msgid "Loading note..."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "⚠️ Edit Conflict Detected!"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Someone else made complex changes to this note while you were editing, and the app could not automatically combine them safely. Please review the server version below."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Currently on Server (Other User)"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Your Version"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Discard My Changes & Reload"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Force Save (Overwrite Server)"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Cancel (Keep Editing)"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
-msgid "Editing layout"
+#: build/note-editor.095aed03.js:1
+msgid "Reviewing your offline changes"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Discard your layout changes?"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Print or save as PDF"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Print"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
-msgid "Edit Layout"
-msgstr ""
-
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Untitled Note"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
+msgid "Note title"
+msgstr ""
+
+#: build/note-editor.095aed03.js:1
 msgid "You must have at least one page."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Delete this entire page and all its blocks?"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 msgid "Page"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
-msgid "Delete Block"
+#: build/note-editor.095aed03.js:1
+msgid "Block"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
-msgid "Add Block"
-msgstr ""
-
-#: build/note-editor.528bd9b5.js:1
-msgid "Print this page"
-msgstr ""
-
-#: build/note-editor.528bd9b5.js:1
-msgid "Print all pages"
-msgstr ""
-
-#: build/note-editor.528bd9b5.js:1
-msgid "To keep a PDF, choose Save as PDF in the print window (on an iPhone, Print and then Share)."
-msgstr ""
-
-#: build/note-editor.528bd9b5.js:1
-msgid "Page from template"
-msgstr ""
-
-#: build/note-editor.528bd9b5.js:1
-#: build/template-gallery.102c5a46.js:1
+#: build/note-editor.095aed03.js:1
 #, js-format
-msgid "Delete the text template \"%s\"?"
+msgid "Add a block above %s"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
+msgid "Add a block here"
+msgstr ""
+
+#: build/note-editor.095aed03.js:1
+#, js-format
+msgid "%s block"
+msgstr ""
+
+#: build/note-editor.095aed03.js:1
+#, js-format
+msgid "Edit %s"
+msgstr ""
+
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Delete %s"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
+msgid "Delete block"
+msgstr ""
+
+#: build/note-editor.095aed03.js:1
+msgid "Add Block"
+msgstr ""
+
+#: build/note-editor.095aed03.js:1
+msgid "This page is empty. Add a block to start: a checklist, some text, a table and more. Changes save by themselves."
+msgstr ""
+
+#: build/note-editor.095aed03.js:1
+msgid "Print this page"
+msgstr ""
+
+#: build/note-editor.095aed03.js:1
+msgid "Print all pages"
+msgstr ""
+
+#: build/note-editor.095aed03.js:1
+msgid "To keep a PDF, choose Save as PDF in the print window (on an iPhone, Print and then Share)."
+msgstr ""
+
+#: build/note-editor.095aed03.js:1
+msgid "Page from template"
+msgstr ""
+
+#: build/note-editor.095aed03.js:1
+#: build/template-gallery.102c5a46.js:1
+#, js-format
+msgid "Delete the text template \"%s\"?"
+msgstr ""
+
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Text templates"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "This workspace"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Built-in"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Could not save the template."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Save the selected text as a template"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Template name, e.g. School pickup"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Tip: select some text before opening this to save it as a new template. Use {{date}}, {{time}}, {{me}}, {{note}} or {{workspace}} to fill them in when it is inserted."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Yellow"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Green"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Blue"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Pink"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Orange"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Red"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Purple"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Gray"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Normal text"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Text template…"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Text style"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Text formatting"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Undo"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Redo"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Bold"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Italic"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Underline"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Strikethrough"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Highlight"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Highlight colours"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "No highlight"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Text colour"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Automatic"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Bullets"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Numbering"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "To-do checkbox"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Decrease indent"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Increase indent"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Link"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Paste or type a link"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Link address"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Apply link"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Alignment"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Align left"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Center"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Align right"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Clear formatting"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Click here and start typing…"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Nothing matches. Keep typing, or press Esc."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "%d page"
@@ -5616,53 +5647,53 @@ msgid_plural "%d pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Could not load templates."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Saved in this workspace"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Add a page from a template"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Choose a template"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "All templates"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Saved in this workspace."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Built-in · %s"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Saved template"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Empty page"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "%d item"
@@ -5670,83 +5701,83 @@ msgid_plural "%d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Using a template makes a copy. Changing it later never changes the template."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 #, js-format
 msgid "Delete the template \"%s\"?"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Delete Template"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Use This Template"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Search templates"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Template categories"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "All"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Saved"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Start with an empty page."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "No templates match."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Save Note as Template"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "What is it for?"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "e.g. School"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Icon"
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Everyone who can edit this workspace can add this page to their notes. Ticked items are saved unticked."
 msgstr ""
 
-#: build/note-editor.528bd9b5.js:1
+#: build/note-editor.095aed03.js:1
 #: build/template-gallery.102c5a46.js:1
 msgid "Everyone who can edit this workspace can start a note from it. Ticked items are saved unticked."
 msgstr ""

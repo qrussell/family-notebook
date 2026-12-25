@@ -22,7 +22,7 @@ def php(code):
 pot = open(REPO + '/languages/family-notebook.pot').read()
 check('the .pot is in the repo', 'msgid "Family Notebook"' in pot)
 check('it has the PHP texts', '#: includes/trash.php' in pot and 'msgid "Activate per site"' in pot)
-check('and the app\'s texts from the built files, chunks included', re.search(r'#: build/index\.js', pot) and re.search(r'#: build/note-editor\.[0-9a-f]{8}\.js', pot) and 'msgid "Edit Layout"' in pot)
+check('and the app\'s texts from the built files, chunks included', re.search(r'#: build/index\.js', pot) and re.search(r'#: build/note-editor\.[0-9a-f]{8}\.js', pot) and 'msgid "Add a block above %s"' in pot)
 r = subprocess.run([REPO + '/bin/make-pot.sh', '--check'], capture_output=True, text=True)
 check('the .pot matches the code (bin/make-pot.sh --check)', r.returncode == 0, r.stdout + r.stderr)
 check('Domain Path header', php("require_once ABSPATH.'wp-admin/includes/plugin.php'; echo get_plugin_data(WP_PLUGIN_DIR.'/family-notebook/family-notebook.php', false, false)['DomainPath'];") == '/languages')
