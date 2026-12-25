@@ -250,11 +250,16 @@ const onTop = (page, sel) => page.evaluate((s) => {
       const vb = await ctx.newPage(); watch(vb, 'visual builder', vbErrors);
       await vb.goto(`${base}/divi-notebook/?et_fb=1&PageSpeed=off`);
       const ready = await vb.waitForSelector('#et-fb-app, #et-vb-app-frame', { state: 'attached', timeout: 30000 }).then(() => true, () => false);
-      await vb.waitForTimeout(8000);
       check('Divi Visual Builder opens on the app page', ready);
-      // The builder shows where the app goes instead of running it.
-      const holders = await Promise.all(vb.frames().map((f) => f.locator('.famnb-builder-placeholder').count().catch(() => 0)));
-      check('Divi Visual Builder shows the app placeholder', holders.some((n) => n > 0));
+      // The builder shows where the app goes instead of running it. On a slow runner the builder
+      // can take a while to draw the page, so look for the placeholder for up to 40 seconds.
+      let shown = false;
+      for (let i = 0; i < 20 && !shown; i++) {
+        await vb.waitForTimeout(2000);
+        const holders = await Promise.all(vb.frames().map((f) => f.locator('.famnb-builder-placeholder').count().catch(() => 0)));
+        shown = holders.some((n) => n > 0);
+      }
+      check('Divi Visual Builder shows the app placeholder', shown);
       await vb.screenshot({ path: `${out}/visual-builder.png` });
       check('Divi Visual Builder: no JavaScript errors', vbErrors.length === 0, vbErrors.slice(0, 5).join(' || '));
     }
