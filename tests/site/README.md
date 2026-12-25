@@ -31,6 +31,8 @@ every merge request and on `main`.
 | `i18n_ui.js` | Browser check: with French JSON translations, the main app file and the note editor chunk both show French. |
 | `privacy_test.py` | Download my data and Delete my account (1.3.2): the zip holds the person's data and own files, 5 an hour; the emailed link is single use and stored as a hash; deleting hands shared workspaces on, deletes the rest, keeps notes made elsewhere and removes the name from comments; administrators can't delete themselves here; privacy policy text. |
 | `privacy_ui.js` | Browser check: Your Data from the workspace menu and the phone's Me tab, the download is a zip, Delete my account asks first and emails the link. |
+| `workspace_copy_test.py` | Duplicate a workspace (1.3.2): owners and organizers only; folders, notes, templates, photos, card and colour copied; Start fresh unticks and clears due dates; people copied only when asked; note links and meal plan recipes point at the copies; no comments or trash. |
+| `workspace_copy_ui.js` | Browser check: Duplicate Workspace in the owner's menu (not a user's), the sheet's defaults, and the copy opens. |
 | `uninstall_test.py` | Deleting the plugin (1.4.0), on a throwaway copy of the site: with *Delete all notebook data too* off (default) workspaces, notes, files and settings stay and only the scheduled jobs stop (one-off comment alerts too); with it on, everything goes. |
 | `install.php`, `setup.php`, `wp-config.php`, `router.php`, `mail-log.php` | Pieces of the site. `mail-log.php` writes emails to `wp-content/mail.log` instead of sending them. |
 

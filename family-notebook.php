@@ -309,6 +309,7 @@ require_once FAMNB_PLUGIN_DIR . 'includes/installed-app.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/app-data.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/site-health.php';
 require_once FAMNB_PLUGIN_DIR . 'includes/privacy.php';
+require_once FAMNB_PLUGIN_DIR . 'includes/workspace-copy.php';
 
 /**
  * Note content as stored JSON: sanitize, encode, slash for wp_insert_post.
