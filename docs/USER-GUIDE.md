@@ -72,8 +72,8 @@ Signed-out visitors to this page see a Family Notebook login form (with a Google
 Open **Family Notebook** in the admin menu. The settings are in five tabs:
 
 * **Overview:** a health check (the notebook page, email and scheduled jobs) with **Send a test email**, and the **Notebook page** box with the page layout.
-* **App:** app name and icon, App Login URL, Starter Kit Workspace, WordPress Toolbar, Offline Use and Offline Notice.
-* **Notes and email:** Blocks, Photos and Files, and Email Alerts.
+* **App:** app name and icon, App Login URL, Starter Kit Workspace, WordPress Toolbar, Offline Use, Offline Notice and Sign-in Link by Email.
+* **Notes and email:** Blocks, Photos and Files, Email Alerts, Calendar Subscriptions and Notifications.
 * **Backup:** export and import (see [Backups, migration and recovery](#12-backups-migration-and-recovery-administrators)).
 * **Advanced:** what happens when the plugin is deleted, and Emergency Workspace Reassignment.
 
@@ -86,6 +86,9 @@ Open **Family Notebook** in the admin menu. The settings are in five tabs:
 * **Blocks:** untick any block type your family doesn't need. It disappears from the **Add Block** menu, and templates that use it are hidden. Blocks of that type already in notes are kept and still work. Text is always on.
 * **Photos and Files:** the storage allowed per workspace (500 MB by default, 0 for no limit) and the largest single file (15 MB by default). Photos and files are kept in a private folder inside your uploads folder, never in the Media Library, and only members of the workspace can open them. Files that no note uses any more are deleted after 30 days. On an Nginx server, add the rule shown in **Tools → Site Health** so that folder can't be opened directly; Apache needs nothing.
 * **Offline Notice:** the message people see before they turn offline use on, telling them their data will be stored on the device. Leave it empty to use the built-in wording.
+* **Sign-in Link by Email** (on by default): the sign-in card offers to email a one-time sign-in link, so nobody has to remember a password. Administrators always sign in with their password. See [Signing in](#signing-in).
+* **Calendar Subscriptions** (on by default): each person can add the notebook's dates to their own phone or computer calendar from **Upcoming**. Turning it off stops every calendar address at once.
+* **Notifications** (off by default): lets each person also get their alerts as notifications on their phone or computer (see [Notifications on your phone or computer](#notifications-on-your-phone-or-computer)). It needs **Email Alerts** on. Notifications travel encrypted through the push service of each person's browser (Apple, Google, Mozilla or Microsoft), which delivers them but can't read them.
 
 ### A tip for a cleaner look
 
@@ -98,6 +101,8 @@ On the notebook page, the plugin hides the WordPress toolbar for Subscribers and
 ### Signing in
 
 Open the app page and sign in with your email (or username) and password. Use **Forgot Password?** to reset it. Tick **Remember Me** on your own devices so you stay signed in.
+
+**No password handy?** Tap **Email me a sign-in link instead**, type your email, and open the link in the email within 15 minutes, then tap **Sign in**. Each link works once, and asking again replaces the older link. (Your administrator can turn this off, and administrators always use their password.) In the app installed on your home screen, you stay signed in for 90 days.
 
 <img src="images/m-login.png" width="260" alt="The Family Notebook sign-in form on a phone">
 
@@ -148,6 +153,8 @@ To create one yourself:
 
 You become the workspace's **Owner**. If your administrator set up a starter kit, the new workspace already contains its folders and notes.
 
+**Start from** offers your saved workspace templates: the new workspace gets the template's folders, notes, colour and card. Owners and Organizers save one with **Save as Template** in the workspace **•••** menu (people, comments, ticks, due dates, photos and files are left out), and can share it with everyone on the site.
+
 The theme color appears throughout the workspace. Text on top of it automatically switches between light and dark so it stays readable, so any color works.
 
 ### The workspace card
@@ -157,6 +164,8 @@ The top of each workspace shows its card: a logo (an emoji or a small picture), 
 ### Search and Upcoming
 
 **🔍 Search** in the colored bar finds notes in the workspace by their words, including list items, links and contacts. The **📅** button shows **Upcoming**: dates, reminders and due board cards from every note in the workspace.
+
+**Add to my calendar**, at the bottom of Upcoming, puts the dates from all your workspaces into your own calendar app: **Subscribe** for Apple Calendar or Outlook, **Google Calendar** for Google, or copy the address into any calendar that can subscribe to one. Your calendar refreshes it by itself (how often depends on the calendar app; Google can take several hours). The address is private to you: anyone who has it can see the dates, so **Make a new address** if it got shared by mistake (the old one stops working) or **Turn off** to remove it. Leaving a workspace takes its dates off your calendar too.
 
 ### Duplicate a workspace (Owners and Organizers)
 
@@ -265,34 +274,21 @@ A good habit is to keep a master note (say *Weekly Groceries*) and copy it each 
 
 ## 7. Editing a note
 
-A note has two modes.
+There is no separate edit mode: you change a note where you read it, and **everything saves by itself** a moment after you stop typing, and straight away when you leave the note. There is no Save button to remember.
 
-### View mode (the everyday mode)
+* **Text** blocks: click anywhere in the text and type.
+* **Tick** checklist items, chores, recipe ingredients and to-do boxes in text, and change a recipe's servings.
+* **The title:** click it and type. Press **Enter** to keep it or **Esc** to undo.
+* **Other blocks:** point at a block (on a phone, the buttons are always shown) and tap **✏️ Edit** to add or change its items, categories and settings, then **✓ Done**.
+* **Move or remove a block** with **↑**, **↓** and **×** on the block. A deleted block can be brought back from **Note history**.
+* **Add a block:** **+ Add Block** at the bottom of the page, or the **+** at the top left of a block to add one just above it. Pick from **Write**, **Lists**, **Organize** or **Photos and Files**, or add a whole page from a template. (Your administrator can turn some block types off.) A new block opens ready to edit.
+* **💾 Save as Template** saves the note as a reusable [template](#9-templates).
 
-This is how a note opens. You can:
+Viewers and Contributors see the note without these buttons.
 
-* type into **Text** blocks (click anywhere in the text and start typing),
-* tick checklist items, chores and recipe ingredients, and to-do boxes in text,
-* change a recipe's servings,
-* switch pages, and add, rename, reorder, duplicate or delete them (see [Pages](#pages-tabs)).
+![A note: tick items off as you shop](images/checklist.png)
 
-Changes in view mode **save automatically** the moment you make them. There is no Save button to remember.
-
-![A note in view mode: tick items off as you shop](images/checklist.png)
-
-Use **🖨️ Print** to print the current page. To go back, use the labeled back button at the top left (for example **‹ Groceries**), the breadcrumbs, or your browser's or phone's own back. On a phone, the path under the bar takes you to any level in one tap.
-
-### Edit Layout mode
-
-Click **✏️ Edit Layout** to change the structure of the note:
-
-* **Add Block:** click **+ Add Block** at the bottom of the page and pick a block from **Write**, **Lists**, **Organize** or **Photos and Files**, or add a whole page from a template. (Your administrator can turn some block types off.)
-* **Reorder or remove blocks:** use **Move Up**, **Move Down** and **Delete Block** on each block.
-* Add items and categories, and change the note's title. (Text blocks can be typed into any time, Edit Layout or not.)
-
-When you're done, click **Save Changes**. In Edit Layout mode nothing is saved until you do.
-
-<img src="images/edit-layout.png" width="700" alt="Edit Layout mode: each item gets a text box and a category"> **💾 Save to Library** saves the layout as a reusable [template](#9-templates).
+To go back, use the labeled back button at the top left (for example **‹ Groceries**), the breadcrumbs, or your browser's or phone's own back. On a phone, the path under the bar takes you to any level in one tap.
 
 ### Pages (tabs)
 
@@ -313,7 +309,7 @@ Use pages to split a long note, for example one page per week or one per child.
 
 ### Text
 
-A notebook page for notes, instructions, plans or journaling, and it works like OneNote: **click into the text and type**. There's no need for Edit Layout, and your changes save on their own a moment after you stop typing. (Viewers can read the text but not change it.)
+A notebook page for notes, instructions, plans or journaling, and it works like OneNote: **click into the text and type**. Your changes save on their own a moment after you stop typing. (Viewers can read the text but not change it.)
 
 While you type, a toolbar appears at the top of the block:
 
@@ -368,16 +364,16 @@ If someone else changes the same note while you're typing, their changes to othe
 
 Perfect for groceries, packing lists and to-dos.
 
-* In Edit Layout mode, type an item and press **Enter** to start the next one. Press **Backspace** on an empty item to remove it.
+* While editing the checklist, type an item and press **Enter** to start the next one. Press **Backspace** on an empty item to remove it.
 * Give items a **category** (for example *Produce*, *Dairy*, *Frozen*). Items are automatically grouped under their category headings, sorted alphabetically, with uncategorized items at the end. That turns a grocery list into an aisle-by-aisle list without any dragging. Use **+ Add Category** to start a new group; new items added inside a group inherit its category.
-* In view mode, tap an item to tick it off. It's crossed out and saved immediately for everyone.
+* Tap an item to tick it off. It's crossed out and saved immediately for everyone.
 
 ### Chore Chart
 
 A weekly grid with one row per chore and a box for each day from Monday to Sunday.
 
-* In Edit Layout mode, add tasks with **Add Task** and group them with **+ Add Category**. A category per child (*Emma*, *Jack*) works well.
-* In view mode, tap a day's box to mark the chore done.
+* While editing the chore chart, add tasks with **Add Task** and group them with **+ Add Category**. A category per child (*Emma*, *Jack*) works well.
+* Tap a day's box to mark the chore done.
 
 <img src="images/chore-chart.png" width="700" alt="A weekly chore chart grouped by child">
 
@@ -391,7 +387,7 @@ A recipe card with **Ingredients** on one side and **Instructions** on the other
 
 **Import a recipe from a website**
 
-1. Click **Edit Layout**.
+1. Click **✏️ Edit** on the recipe block.
 2. Paste the recipe page's address into **Paste a recipe URL to auto-fill...** and click **Import Recipe**.
 3. If the page has more than one recipe, pick the one you want.
 
@@ -399,17 +395,17 @@ The ingredients, instructions and serving count are filled in for you. The impor
 
 **Enter a recipe by hand**
 
-In Edit Layout mode, use **Add Ingredient** (each ingredient has a quantity, a name and an optional category) and type the steps under **Instructions**. Set the recipe's normal **Servings** number at the top.
+While editing the recipe, use **Add Ingredient** (each ingredient has a quantity, a name and an optional category) and type the steps under **Instructions**. Set the recipe's normal **Servings** number at the top.
 
 <img src="images/recipe-edit.png" width="700" alt="Editing a recipe: import from a URL, or enter quantities and ingredients">
 
 **Scale it**
 
-In view mode, use the **Servings** drop-down to switch between **½x**, **1x**, **2x** and **3x**. Ingredient quantities are recalculated for you. Quantities need to be numbers (like `2`, `0.5` or `1 1/2`) to scale.
+Use the **Servings** drop-down to switch between **½x**, **1x**, **2x** and **3x**. Ingredient quantities are recalculated for you. Quantities need to be numbers (like `2`, `0.5` or `1 1/2`) to scale.
 
 **Send ingredients to a shopping list**
 
-1. In view mode, tick off anything you already have.
+1. Tick off anything you already have.
 2. Click **🛒 Add to List**, choose the destination note under **Send to:** and click **Send Ingredients 🚀**.
 
 Every unticked ingredient, at the current serving size, is added to the first checklist in that note (one is created if the note has none). Each item is labeled with the recipe's name, for example *2 cups flour [Pancakes]*, and keeps its category so it lands in the right aisle.
@@ -426,7 +422,7 @@ Cards in columns, such as **To do**, **Doing** and **Done**. Each card can have 
 
 ### Meal Plan
 
-A week of meals, one row per day, starting on the day your site's week starts. In Edit Layout, choose which meals to plan (breakfast, lunch, dinner, snack). Tap **+ Plan** to add a meal: type it, or pick a recipe note and its name is filled in. **📖 Recipe** opens the linked note. **🛒 Add ingredients to a list** collects the ingredients still unticked in the linked recipes and adds them to the first checklist of the note you pick, such as your grocery list. **Clear week** starts over.
+A week of meals, one row per day, starting on the day your site's week starts. While editing it, choose which meals to plan (breakfast, lunch, dinner, snack). Tap **+ Plan** to add a meal: type it, or pick a recipe note and its name is filled in. **📖 Recipe** opens the linked note. **🛒 Add ingredients to a list** collects the ingredients still unticked in the linked recipes and adds them to the first checklist of the note you pick, such as your grocery list. **Clear week** starts over.
 
 ### Links
 
@@ -465,7 +461,7 @@ Templates let you reuse a layout instead of rebuilding it each time.
 
 ### Save a note as a template
 
-Open the note, click **Edit Layout**, then **💾 Save to Library** and give the template a name. Ticked checklist items and chore boxes are cleared in the saved template, so it always starts fresh. Templates you save are available to everyone in the same workspace.
+Open the note, click **💾 Save as Template** and give the template a name. Ticked checklist items and chore boxes are cleared in the saved template, so it always starts fresh. Templates you save are available to everyone in the same workspace.
 
 ### Start a note from a template
 
@@ -474,6 +470,10 @@ When creating a note (from Quick Add or **Create a New Note**), choose **Browse 
 ### Text templates
 
 In a text block, the **Insert** menu adds dividers, callouts (note, tip, warning), a collapsible section, code, a link to another note and today's date. Under **Text templates** you can insert saved pieces of text, or save the selected text as a new one. A text template can contain fill-ins that are replaced when you insert it: `{{date}}`, `{{time}}`, `{{me}}` (your name), `{{note}}` (the note's title) and `{{workspace}}`.
+
+### Save a whole workspace as a template
+
+Owners and Organizers can save a workspace's folders, notes, its own templates, colour and card with **Save as Template** in the workspace **•••** menu. Members, comments, ticks, due dates, photos and files are not included. Tick **Let everyone on this site use it** to let others use it too. To use it, pick it under **Start from** when you create a workspace.
 
 ### Share a whole folder
 
@@ -492,7 +492,7 @@ In the WordPress admin, open **Templates**. Each template has a **Template Scope
 
 Family Notebook is built for several people using the same notes at once.
 
-* **Live refresh:** while a note is open in view mode, it checks for other people's changes every 15 seconds and whenever you come back to the tab or app. While you're typing in a text block it waits, so the page never jumps under your cursor, and catches up when you click away.
+* **Live refresh:** while a note is open, a small check asks every 15 seconds whether anyone changed it, and downloads the note only when they did. It also checks whenever you come back to the tab or app. While you're typing in a text block it waits, so the page never jumps under your cursor, and catches up when you click away.
 * **Automatic merge:** if someone else saved the note while you were working on it, the app combines both sets of changes, for example two people adding different grocery items. You'll see *Changes from another user were automatically merged safely!*
 * **Edit conflicts:** if you both changed the **same** thing, you'll see **⚠️ Edit Conflict Detected!** with the server's version and your version side by side. You can:
   * **Discard My Changes & Reload** to keep the other person's version,
@@ -508,6 +508,14 @@ Every note has **💬 Comments** at the bottom. Everyone in the workspace can re
 ### Email alerts
 
 If your administrator turned them on, **✉️ Email Alerts** in the workspace **•••** menu chooses which emails you get: when someone mentions you, new comments on notes you take part in, date and due-card reminders, and a weekly digest of what changed. Reminders are sent once a day in the morning.
+
+### Notifications on your phone or computer
+
+If your administrator turned notifications on, **Email Alerts** also has **Notifications on this device**. Tick **Also notify me here** and allow notifications when your browser asks. The alerts you chose above (mentions, comments and reminders, not the weekly summary) then also pop up on that device, and tapping one opens the note. The emails still come. **Send a test** checks that it works. Turn it on separately on each phone or computer; untick it to stop.
+
+* **iPhone and iPad** (iOS 16.4 or later): add the app to your Home Screen first ([Installing on your home screen](#installing-on-your-home-screen)), open it from there, then turn notifications on in Email Alerts.
+* **Android, Windows, Mac and Linux:** Chrome, Edge, Firefox, Samsung Internet and Safari all work, in the browser or the installed app.
+* If you blocked notifications for the site, allow them again in your browser's or phone's settings first.
 
 ### Using the app offline
 
@@ -530,7 +538,7 @@ To stop, tap **✓ Available offline** and then **Turn off and delete local copy
 
 ## 11. Printing
 
-Open a note and click **🖨️ Print** (in view mode). Buttons and toolbars are left out of the printout, so you get a clean grocery list, chore chart or recipe card to stick on the fridge.
+Open a note and click **🖨️ Print**. A note with several pages asks **Print this page** or **Print all pages** (each page starts on a new sheet under its title). Only the note is printed, without the app's bars, buttons, page tabs, comments or your site's header and footer, so you get a clean grocery list, chore chart or recipe card to stick on the fridge. To keep a PDF, choose **Save as PDF** (or **Microsoft Print to PDF**) as the printer. Your browser's own Print menu gives the same result.
 
 ---
 

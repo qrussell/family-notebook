@@ -287,8 +287,8 @@ function famnb_send_signin_link( WP_User $user, $remember ) {
 		. '<p><a href="' . esc_url( $link ) . '" style="display: inline-block; padding: 12px 18px; background: #0284c7; color: #fff; border-radius: 8px; text-decoration: none; font-weight: bold;">' . esc_html__( 'Sign in', 'family-notebook' ) . '</a></p>'
 		. '<p style="font-size: 13px; color: #64748b;">' . esc_html__( 'If you did not ask for this, you can ignore this email. Nobody can sign in without the link, and your password stays the same.', 'family-notebook' ) . '</p>'
 		. '</body></html>';
-	/* translators: %s: app name */
 	// A failure is remembered for Site Health by wp_mail_failed (includes/site-health.php).
+	/* translators: %s: app name */
 	return wp_mail( $user->user_email, sprintf( __( 'Your sign-in link: %s', 'family-notebook' ), $app ), $html, array( 'Content-Type: text/html; charset=UTF-8' ) );
 }
 
