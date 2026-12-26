@@ -53,7 +53,7 @@ To use a page of your own instead:
 1. Open your app page. Visitors who are signed out see a login form; sign in with your WordPress account.
 2. Click **+ New Workspace**, give it a name (for example *The Smith Family*), pick a color and click **Create Workspace**.
 3. Open the workspace, click the round **+** button (Quick Add) and create a folder, then a note inside it.
-4. In the note, click **Edit Layout**, add a **Checklist**, **Chore Chart**, **Text** or **Recipe** block, and click **Save Changes**. After that, just click into a Text block to type in it.
+4. In the note, click **+ Add Block** and add a **Checklist**, **Chore Chart**, **Text** or **Recipe** block. It opens ready to edit; everything saves by itself.
 
 ![Your workspaces, each with its own color](docs/images/workspaces.png)
 
@@ -91,12 +91,16 @@ That's it. See the [User Guide](https://family-notebook.cielocloud.org/guide/) f
   * **Recipe** with ingredients, instructions, a ½×/1×/2×/3× servings switch, an importer that fills the recipe in from a recipe website's URL, and an **Add to List** button that sends the ingredients to a shopping list.
 
     <img src="docs/images/recipe.png" width="600" alt="Recipe block with servings scaling and Add to List">
-* **Working together:** open notes refresh every 15 seconds, and when two people save the same note the changes are merged automatically. If the app can't merge them safely, it shows both versions side by side so you can choose.
+* **Working together:** open notes check for changes every 15 seconds with a small request, and when two people save the same note the changes are merged automatically. If the app can't merge them safely, it shows both versions side by side so you can choose.
 * **Templates:** save any note layout to the template library, start new notes from a template, and export or import whole folders as `.json` files. Administrators can publish templates to every workspace.
+* **Workspace templates:** save a whole workspace (folders, notes, colour and card) and start new workspaces from it.
+* **Your own calendar:** each person can subscribe to the notebook's dates in Apple Calendar, Google Calendar or Outlook.
+* **Notifications (optional):** alerts can also pop up on phones and computers, as well as by email.
+* **Sign in with an email link:** no password needed, the link works once for 15 minutes.
 * **Starter kit:** pick a workspace as the *starter kit*, and every new workspace begins with a copy of its folders and notes.
 * **Installable app (PWA):** add it to a phone's home screen for a full-screen experience without your theme's header and footer, with a guided install prompt on iPhone.
 * **Offline use (optional):** when the administrator allows it, each person can keep their notebooks on their own device. Ticks and edits made without a signal sync and merge when the connection returns.
-* **Print-friendly notes:** a Print button gives you a clean copy without the buttons.
+* **Print or save as PDF:** a Print button gives you a clean copy of one page or the whole note, without the app around it.
 * **Backups and migration:** export some or all workspaces to JSON from the admin screen and import them on another site. Members are re-linked by email address automatically.
 * **Automatic updates:** new versions published on GitHub Releases show up in **Dashboard → Updates** like any other plugin.
 

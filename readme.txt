@@ -4,7 +4,7 @@ Tags: family, notes, checklist, chores, recipes
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -133,6 +133,15 @@ Deactivating or deleting keeps your data, so you can delete the plugin and insta
 9. The settings page in the WordPress admin.
 
 == Changelog ==
+
+= 1.4.0 =
+* Feature: Add the notebook's dates to your own calendar (private subscription address per person).
+* Feature: Sign in with a one-time link sent by email (not for administrators).
+* Feature: Print a note, or all its pages, without the app around it; save as PDF.
+* Feature: Save a workspace as a template and start new workspaces from it.
+* Feature: Optional notifications on phones and computers, as well as email (off by default).
+* Feature: Edit notes in place: no more Edit Layout, everything saves by itself.
+* Improvement: Open notes check for changes with a small request and download only what changed.
 
 = 1.3.2 =
 * Feature: Trash for notes and folders (30 days) and note history to see and restore earlier versions.

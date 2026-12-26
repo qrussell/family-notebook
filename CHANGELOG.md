@@ -2,6 +2,28 @@
 
 All notable changes to Family Notebook are listed here, newest first. Version numbers follow `MAJOR.MINOR.PATCH`. Download any release from the [Releases page](https://github.com/qrussell/family-notebook/releases).
 
+## 1.4.0 (2026-12-26)
+
+Seven new features: dates in your own calendar, signing in with an emailed link, printing and PDFs, workspace templates, notifications on phones and computers, lighter checks for changes, and editing notes without a separate edit mode.
+
+### New
+
+- **Add the notebook's dates to your calendar.** **Add to my calendar** in Upcoming gives each person a private calendar address with the dates, to-dos and due cards from every workspace they belong to, for Apple Calendar, Google Calendar, Outlook and others. Repeating dates repeat in the calendar too. **Make a new address** stops the old one; **Turn off** removes it. Administrators can turn the feature off under **Notes and email** in the settings.
+- **Sign in with an emailed link.** The sign-in card offers **Email me a sign-in link instead**. The link works once, for 15 minutes, and only after tapping **Sign in** on the page it opens. Administrators always use their password. It works when registration is closed, and CAPTCHA plugins that protect the lost-password form protect it too. People who use the app from their home screen stay signed in for 90 days. Turn it off under **App** in the settings.
+- **Print or save a note as a PDF.** **🖨️ Print** prints only the note, without the app's bars, buttons, comments or your theme's header and footer. A note with several pages asks **Print this page** or **Print all pages**, each page on its own sheet. Choose *Save as PDF* as the printer to keep a PDF.
+- **Workspace templates.** Owners and Organizers can save a workspace's folders, notes, templates, colour and card with **Save as Template** in the workspace menu, and share it with everyone on the site. **Start from** in **New Workspace** makes a new workspace from it. Members, comments, ticks, due dates, photos and files are not saved.
+- **Notifications on phones and computers (off by default).** When an administrator turns on **Notifications** under **Notes and email**, each person can tick **Also notify me here** in Email Alerts on each device. The alerts they chose (mentions, comments, date reminders) then also pop up there, and tapping one opens the note. The emails still come. On iPhone and iPad (iOS 16.4 or later), the app must be added to the Home Screen first. Notifications are encrypted for the device and go through the browser's push service (Apple, Google, Mozilla or Microsoft), which can't read them.
+- **Edit notes where you read them.** **Edit Layout** is gone. The title edits in place. Each block has **✏️ Edit**, **↑**, **↓** and **×**, and a **+** adds a block right above it. Everything saves by itself a moment after you stop typing, and straight away when you leave the note.
+
+### Faster
+
+- **Lighter checks for changes.** An open note, its comments and the workspace now ask the site one small question every 15 seconds ("what changed since…?") and download a note only when someone else saved it. Before, they downloaded the whole note each time.
+
+### Upgrading
+
+- No action needed. Calendar subscriptions and email sign-in links are on by default. Notifications stay off until you turn them on under **Notes and email** in Settings > Family Notebook.
+- The user guide's **Editing a note** section describes the new way of editing: https://family-notebook.cielocloud.org/guide/
+
 ## 1.3.2 (2026-12-25)
 
 A big update built from what Professional Notebook added on the same code: a trash and note history, sign-up from invitations, a real app screen on phones, a faster start, privacy tools and more.
