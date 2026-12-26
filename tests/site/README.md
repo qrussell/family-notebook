@@ -48,7 +48,7 @@ every merge request and on `main`.
 | `web_push_ui.js` | Browser check: Also notify me here in Email Alerts, Send a test, the service worker showing a pushed message, turning it off, and the Home Screen hint on an iPhone browser. Uses a stand-in push subscription. |
 | `settings_ui.js` | Settings page in tabs (Overview, App, Notes and email, Backup, Advanced): one tab shows at a time; ?tab= and #anchor links open the right one (?tab= also without JavaScript); saving from one tab keeps a change typed on another and every other setting; a field the browser refuses on a hidden tab brings that tab back; Send test email comes back to Overview. Puts the settings back. |
 | `uninstall_test.py` | Deleting the plugin (1.4.0), on a throwaway copy of the site: with *Delete all notebook data too* off (default) workspaces, notes, files and settings stay and only the scheduled jobs stop (one-off comment alerts too); with it on, everything goes. |
-| `install.php`, `setup.php`, `wp-config.php`, `router.php`, `mail-log.php` | Pieces of the site. `mail-log.php` writes emails to `wp-content/mail.log` instead of sending them. |
+| `install.php`, `setup.php`, `wp-config.php`, `router.php`, `mail-log.php`, `steady-login.php` | Pieces of the site. `mail-log.php` writes emails to `wp-content/mail.log` instead of sending them. `steady-login.php` stops the sign-in page moving the cursor to the username box while a test types the password. |
 
 ## What the theme check looks at
 
